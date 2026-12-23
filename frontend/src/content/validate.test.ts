@@ -5,7 +5,8 @@ import { enemies } from "./enemies";
 import { skillChoices } from "./skills";
 import type { GameContent } from "./validate";
 import { validateContent } from "./validate";
-import { validateCampaign } from "./validateEncounters";
+import { encounters, mapTiles } from "./encounters";
+import { validateCampaign, validateDeployment } from "./validateEncounters";
 
 const content: GameContent = {
   missions: campaign,
@@ -44,5 +45,25 @@ describe("validateContent", () => {
     };
 
     expect(validateContent(broken)).toContain("Mara Ell must have two distinct choices at tier 1.");
+  });
+});
+
+describe("encounter deployments", () => {
+  it("rejects overlapping or off-board placements and unknown reserve roles", () => {
+    const encounter = structuredClone(encounters[1]);
+    encounter.enemies[0].position = encounter.tasks[0].position;
+    encounter.enemies[1].position = { x: 12, y: 3 };
+    encounter.reinforcement = "unknown";
+    expect(validateDeployment(encounter, mapTiles(1))).toEqual([
+      "spawn or objective outside playable terrain.",
+      "overlapping spawn or objective.",
+      "unknown enemy.",
+    ]);
+  });
+
+  it("keeps six starting opponents and five hostile roles as upper bounds", () => {
+    const encounter = structuredClone(encounters[8]);
+    encounter.enemies.push({ id: "restraint-drone", position: { x: 3, y: 5 } });
+    expect(validateDeployment(encounter, mapTiles(8))).toContain("enemy budget exceeded.");
   });
 });

@@ -39,3 +39,12 @@ export interface SkillChoiceDefinition {
   readonly name: string;
   readonly effect: string;
 }
+
+export interface TaskDefinition {
+  id: string;
+  name: string;
+  position: Point;
+  needed: number;
+  optional: boolean;
+  flag: string | null;
+}

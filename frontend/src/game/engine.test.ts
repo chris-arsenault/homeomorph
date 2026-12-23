@@ -1,7 +1,8 @@
+import { activation } from "./trials/plan";
 import { describe, expect, it } from "vitest";
 import { transition } from "./actions";
-import { alive, distance, pathTo, same, setTile } from "./board";
-import { advance, debrief, deploy, dispatch, newSession, rewind } from "./campaign";
+import { pathTo, setTile } from "./board";
+import { advance, continueStory, debrief, deploy, dispatch, newSession, rewind } from "./campaign";
 import { describeIntent } from "./intents";
 import { checkOutcome, displacement, shiftPoint } from "./turns";
 import type { Battle, Session } from "./types";
@@ -99,10 +100,17 @@ describe("intent and round boundaries", () => {
     expect(battleOf(resolved).units[0].vitality).toBe(hero.vitality);
   });
 
+  it("starts each scheduled upper passage closed and leaves the epilogue open", () => {
+    encounters.forEach((encounterDefinition, index) => {
+      const battle = battleOf(encounter(index));
+      expect(battle.tiles[1][5]).toBe(encounterDefinition.shiftRound ? "#" : ".");
+    });
+  });
+
   it("advances peaceful rounds and performs the previewed displacement", () => {
     let session = encounter(0);
     const battle = battleOf(session);
-    battle.round = 2;
+    battle.round = encounters[0].shiftRound - 1;
     battle.units[0].position = shiftPoint(battle);
     const destination = displacement(battle);
     expect(destination).not.toBeNull();
@@ -110,7 +118,8 @@ describe("intent and round boundaries", () => {
       session = dispatch(session, { type: "select", unitId: unit.id });
       session = dispatch(session, { type: "end" });
     }
-    expect(battleOf(session).round).toBe(3);
+    expect(battleOf(session).round).toBe(encounters[0].shiftRound);
+    expect(battleOf(session).tiles[1][5]).toBe(".");
     expect(battleOf(session).shifted).toBe(true);
     expect(battleOf(session).units[0].position).toEqual(destination);
   });
@@ -118,7 +127,7 @@ describe("intent and round boundaries", () => {
   it("keeps a threshold open when every displacement destination is occupied", () => {
     let session = encounter(0);
     const battle = battleOf(session);
-    battle.round = 2;
+    battle.round = encounters[0].shiftRound - 1;
     battle.units[0].position = shiftPoint(battle);
     battle.units[1].position = { x: 6, y: 4 };
     battle.units[2].position = { x: 4, y: 4 };
@@ -130,19 +139,24 @@ describe("intent and round boundaries", () => {
     expect(battleOf(session).tiles[4][5]).toBe("+");
   });
 
-  it("requires sequential escort checkpoints and respects lock failure", () => {
+  it("lets the crew hear Eni first without racing a timer", () => {
     const session = dispatch(encounter(4), { type: "select", unitId: "mara" });
     const battle = battleOf(session);
     battle.units[0].position = { x: 10, y: 5 };
-    expect(
-      transition(
-        battle,
-        { type: "act", action: "interact", target: { x: 10, y: 6 } },
-        session.difficulty
-      ).legal
-    ).toBe(false);
+    const visit = dispatch(session, {
+      type: "act",
+      action: "interact",
+      target: { x: 10, y: 6 },
+    }).battle!;
+    expect(visit.log.join(" ")).toContain("Alive");
+    expect(visit.objectives[2].progress).toBe(visit.objectives[2].needed);
+    expect(visit.objectives[0].progress).toBe(0);
+  });
+  it("respects lock failure", () => {
+    const session = encounter(6);
+    const battle = battleOf(session);
     battle.pressure = 8;
-    checkOutcome(battle);
+    checkOutcome(battle, session.difficulty);
     expect(battle.outcome).toBe("lost");
   });
 });
@@ -177,51 +191,15 @@ describe("campaign progression", () => {
       battle.units = [crew];
       for (const objective of battle.objectives)
         expect(pathTo(battle, crew, objective.position, 100)).not.toBeNull();
+      if (encounters[mission].shiftRound) {
+        setTile(battle, shiftPoint(battle), "#");
+        setTile(battle, { x: 5, y: 1 }, ".");
+        for (const objective of battle.objectives)
+          expect(pathTo(battle, crew, objective.position, 100)).not.toBeNull();
+      }
     }
   });
 });
-
-// These helpers play real commands, without teleporting or weakening enemy statistics.
-function playActivation(session: Session): Session {
-  const battle = battleOf(session);
-  const hero = battle.units.find((unit) => unit.side === "crew" && unit.ready && alive(unit));
-  if (!hero) throw new Error("No ready hero");
-  let current = dispatch(session, { type: "select", unitId: hero.id });
-  for (let ap = 0; ap < 2; ap += 1) current = chooseAction(current);
-  if (battleOf(current).outcome === "playing") current = dispatch(current, { type: "end" });
-  return current;
-}
-
-function chooseAction(session: Session): Session {
-  const battle = battleOf(session);
-  const hero = battle.units.find((unit) => unit.id === battle.activeId)!;
-  if (battle.outcome !== "playing") return session;
-  const tasks = battle.objectives.filter((task) => !task.optional && task.progress < task.needed);
-  for (const task of tasks) {
-    const command = { type: "act", action: "interact", target: task.position } as const;
-    if (transition(battle, command, session.difficulty).legal) return dispatch(session, command);
-  }
-  const targets = battle.units
-    .filter((unit) => unit.side === "enemy" && alive(unit))
-    .sort((a, b) => a.vitality - b.vitality);
-  for (const target of targets) {
-    const command = { type: "act", action: "strike", target: target.position } as const;
-    if (transition(battle, command, session.difficulty).legal) return dispatch(session, command);
-  }
-  const goals = [4, 5].includes(battle.mission) ? tasks.slice(0, 1) : tasks;
-  const tiles = battle.tiles.flatMap((row, y) => [...row].map((_, x) => ({ x, y })));
-  const candidates = tiles.filter(
-    (point) => !same(point, hero.position) && pathTo(battle, hero, point, hero.movement)
-  );
-  candidates.sort(
-    (a, b) =>
-      Math.min(...goals.map((goal) => distance(a, goal.position))) -
-      Math.min(...goals.map((goal) => distance(b, goal.position)))
-  );
-  if (candidates[0] && goals.length)
-    return dispatch(session, { type: "act", action: "move", target: candidates[0] });
-  return dispatch(session, { type: "act", action: "guard", target: hero.position });
-}
 
 describe("authored campaign completion", () => {
   it("finishes a continuous campaign while round-tripping every activation through the save boundary", () => {
@@ -229,11 +207,17 @@ describe("authored campaign completion", () => {
     for (let mission = 0; mission < 10; mission += 1) {
       session = deploy(session);
       for (let turn = 0; turn < 48 && battleOf(session).outcome === "playing"; turn += 1) {
-        session = parseSession(JSON.stringify(playActivation(session)));
+        session = parseSession(JSON.stringify(activation(session)));
       }
       expect(battleOf(session).outcome, `Mission ${mission}`).toBe("won");
       session = advance(debrief(session), encounters[mission].choices[0][0]);
       session = parseSession(JSON.stringify(session));
+      if (mission < 9) {
+        expect(session.stage).toBe("interlude");
+        expect(deploy(session)).toBe(session);
+        session = continueStory(session);
+        expect(session.stage).toBe("briefing");
+      }
     }
     expect(session.stage).toBe("ending");
     expect(session.completed).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
@@ -245,7 +229,7 @@ describe("authored campaign completion", () => {
       const roster = ["mara", "iven", "sela", "tarn", "nera"].filter((id) => id !== omitted);
       let session = deploy({ ...newSession(), mission: 8, roster });
       for (let turn = 0; turn < 48 && battleOf(session).outcome === "playing"; turn += 1)
-        session = playActivation(session);
+        session = activation(session, { fixedOrder: true });
       expect(battleOf(session).outcome, battleOf(session).log.join("\n")).toBe("won");
     }
   );
@@ -253,12 +237,8 @@ describe("authored campaign completion", () => {
     "mission %i can be completed through legal commands on Standard",
     (mission) => {
       let session = encounter(mission);
-      for (
-        let activation = 0;
-        activation < 48 && battleOf(session).outcome === "playing";
-        activation += 1
-      )
-        session = playActivation(session);
+      for (let turn = 0; turn < 48 && battleOf(session).outcome === "playing"; turn += 1)
+        session = activation(session, { fixedOrder: mission === 8 });
       const battle = battleOf(session);
       expect(
         battle.outcome,
@@ -266,4 +246,32 @@ describe("authored campaign completion", () => {
       ).toBe("won");
     }
   );
+});
+
+describe("encounter routes", () => {
+  it.each([1, 2, 3, 5, 6, 7])(
+    "can complete the optional goal and still win mission %i",
+    (mission) => {
+      let session = encounter(mission);
+      for (let turn = 0; turn < 48 && battleOf(session).outcome === "playing"; turn++)
+        session = activation(session, { optional: true });
+      const battle = battleOf(session);
+      const optional = battle.objectives.find((task) => task.optional)!;
+      expect(optional.progress).toBe(optional.needed);
+      expect(battle.outcome).toBe("won");
+      expect(debrief(session).flags).toContain(optional.flag);
+    }
+  );
+
+  it.each([6, 7, 8, 9])("supports all rosters with earned skills in mission %i", (mission) => {
+    const heroes = ["mara", "iven", "sela", "tarn", "nera"];
+    const completed = Array.from({ length: mission }, (_, i) => i);
+    for (const omitted of heroes) {
+      const roster = heroes.filter((id) => id !== omitted);
+      let session = deploy({ ...newSession(), mission, roster, completed });
+      for (let turn = 0; turn < 48 && battleOf(session).outcome === "playing"; turn++)
+        session = activation(session, { fightFirst: mission === 8 });
+      expect(battleOf(session).outcome, `omitted ${omitted}`).toBe("won");
+    }
+  });
 });

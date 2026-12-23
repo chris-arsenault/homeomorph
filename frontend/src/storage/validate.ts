@@ -2,6 +2,7 @@ import { characters } from "../content/characters";
 import { enemies } from "../content/enemies";
 import { encounters } from "../content/encounters";
 import { skillChoices } from "../content/skills";
+import { deploy, restart } from "../game/campaign";
 import type { Session } from "../game/types";
 
 type Check = (value: unknown) => boolean;
@@ -95,7 +96,7 @@ const battle = shape({
 const difficulty = shape({
   name: oneOf(["Story", "Standard", "Exacting", "Custom"]),
   rewinds: number(-1, 20),
-  reinforcementDelay: number(0, 3),
+  reinforcementDelay: number(-1, 3),
   eliteVitality: number(0, 2),
   optionalRounds: number(-2, 4),
   preview: number(1, 2),
@@ -108,7 +109,7 @@ const skills: Check = (value) =>
   );
 const sessionShape = shape({
   version: oneOf([1]),
-  stage: oneOf(["briefing", "battle", "debrief", "ending"]),
+  stage: oneOf(["briefing", "battle", "debrief", "interlude", "ending"]),
   mission: number(0, 9),
   completed: array(number(0, 9), 10),
   roster: array(oneOf(heroIds), 4),
@@ -127,6 +128,7 @@ const sessionShape = shape({
 });
 
 function validProgress(session: Session): boolean {
+  if (session.stage === "interlude" && (session.mission === 0 || session.checkpoint)) return false;
   const count = session.stage === "ending" ? 10 : session.mission;
   return (
     session.completed.length === count &&
@@ -205,6 +207,29 @@ function validSelections(session: Session): boolean {
   );
 }
 
+// Early version-one saves used these same stops for an armed escort.
+function resumeOrchard(session: Session): Session {
+  const old = session.battle;
+  if (
+    session.mission !== 4 ||
+    session.stage !== "battle" ||
+    !old?.units.some((u) => u.side === "enemy")
+  )
+    return session;
+  const walk = deploy(restart(session));
+  const battle = walk.battle!;
+  const won = old.outcome === "won";
+  const visited = old.objectives.filter((o) => o.progress === o.needed).map((o) => o.id);
+  for (const stop of battle.objectives) {
+    stop.progress = Number(won || visited.includes(stop.id));
+  }
+  if (won) battle.outcome = "won";
+  if (visited.includes("guide") || old.units.some((u) => u.side === "enemy" && u.surrendered))
+    walk.flags = [...new Set([...walk.flags, "mercy"])];
+  battle.log.push("The pilots have called a truce. Select a completed stop to hear its account.");
+  return walk;
+}
+
 export function parseSession(input: string): Session {
   const value: unknown = JSON.parse(input);
   if (record(value) && value.version !== 1)
@@ -228,5 +253,5 @@ export function parseSession(input: string): Session {
     throw new Error(
       "This save has inconsistent campaign data. Your existing save has not been replaced."
     );
-  return session;
+  return resumeOrchard(session);
 }

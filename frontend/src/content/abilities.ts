@@ -24,11 +24,11 @@ export const core: Record<string, readonly Ability[]> = {
     ability("traverse", "Traverse", "Move up to 7 tiles; restraint limits this to 1."),
   ],
   sela: [
-    ability("treat", "Treat", "Restore 1 vitality and clear Marked on an adjacent ally."),
+    ability("treat", "Treat", "Restore up to 1 vitality and clear Marked on an adjacent ally."),
     ability(
       "surrender",
       "Call Down",
-      "Invite an isolated human enemy at 2 vitality or less within 3 tiles to surrender."
+      "Ask a human enemy within 3 visible tiles to surrender. They need 1–2 vitality (up to 3 with Terms Spoken) and no standing allies within 2 tiles."
     ),
   ],
   tarn: [
@@ -36,8 +36,16 @@ export const core: Record<string, readonly Ability[]> = {
     ability("tool", "Tool Strike", "Adjacent strike with +2 power; +3 against machines."),
   ],
   nera: [
-    ability("interpose", "Interpose", "Retarget a visible enemy intent to Nera if in range."),
-    ability("codes", "Service Codes", "Disable an adjacent drone or advance a relay objective."),
+    ability(
+      "interpose",
+      "Interpose",
+      "Redirect a pending strike against an ally to Nera if the attacker can hit her."
+    ),
+    ability(
+      "codes",
+      "Service Codes",
+      "Disable an adjacent drone or add 2 progress at a lock relay or Renn's lock."
+    ),
   ],
 };
 
@@ -61,7 +69,7 @@ export const selectable: Record<string, Ability> = {
   "mara-here-we-stand": ability(
     "rally",
     "Here We Stand",
-    "Allies within 2 tiles gain Guard and clear restraint.",
+    "Mara and standing allies within 2 tiles gain Guard and clear Restrained.",
     2
   ),
   "mara-second-plan": ability(
@@ -114,7 +122,7 @@ export const selectable: Record<string, Ability> = {
   "sela-stabilize": ability(
     "revive",
     "Stabilize",
-    "Once per mission, revive an adjacent incapacitated ally at 2 vitality.",
+    "Once per mission, return an adjacent fallen ally to action at 2 vitality and clear all conditions.",
     2
   ),
   "sela-witness": ability(
@@ -125,13 +133,13 @@ export const selectable: Record<string, Ability> = {
   "sela-nobody-lost": ability(
     "cleanse",
     "Nobody Lost",
-    "Clear all conditions from allies within 2 tiles.",
+    "Heal 1 and clear harmful conditions on Sela and standing allies within 2 tiles.",
     2
   ),
   "sela-open-corridor": ability(
     "corridor",
     "Open Corridor",
-    "Jam enemies within 3 tiles; their attacks become Guard this round.",
+    "Jam pending enemy actions within 3 tiles. They become Guard this round.",
     2
   ),
   "tarn-good-brace": ability(
@@ -163,7 +171,7 @@ export const selectable: Record<string, Ability> = {
   "tarn-clean-stop": ability(
     "disable",
     "Clean Stop",
-    "Disable an adjacent machine without dealing damage.",
+    "Disable a visible machine within 3 tiles.",
     2
   ),
   "nera-countermand": ability(
@@ -190,7 +198,7 @@ export const selectable: Record<string, Ability> = {
   "nera-stand-down": ability(
     "stand",
     "Stand Down",
-    "Isolated, injured human enemies within 3 tiles surrender.",
+    "Human enemies within 3 tiles surrender at 1–3 vitality if they have no standing allies within 2 tiles.",
     2
   ),
   "nera-full-record": ability(

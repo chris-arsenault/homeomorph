@@ -2,15 +2,15 @@
 
 ## Current playable build
 
-The ten-sequence gray-box campaign now implements the engine, board, objective interactions,
-declared intents, shifts, all core kits and skill selections, dialogue outcomes, local saves,
-and rewind. Automated runs complete every sequence on Standard and all five finale rosters.
-Browser-control tests cover confirmation, keyboard navigation, reload, and rewind.
+The offline campaign includes all ten sequences, [illustrations](art-prompts.md), animated
+miniatures, [music](music/README.md), conversations and a playable epilogue. Automated routes
+complete the campaign on Standard, each optional objective and all roster omissions after Nera
+joins. The [worksheet](design/difficulty.md) records encounter pressure.
 
-The next work needs player evidence: test whether the action panel and intent queue are understood,
-measure encounter length and pressure, improve spatial variety and escort presentation, and verify
-rendering on desktop and touch browsers. Art and music were deliberately excluded from this build.
-The implementation does not establish the six-to-eight-hour target or external comprehension gates.
+The next playtest should ask unfamiliar players to predict an enemy response and an approaching
+shift, find an optional route and explain a consequence of their choices. Measure encounter length
+and assess music repetition over a whole session. Physical touch devices and the six-to-eight-hour
+target still need human validation.
 
 ## Production roadmap
 

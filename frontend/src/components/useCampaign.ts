@@ -5,7 +5,7 @@ import { loadSession, saveSession } from "../storage/saves";
 export function useCampaign() {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
-  const [storageMessage, setStorageMessage] = useState("Progress stays on this device.");
+  const [storageMessage, setStorageMessage] = useState("");
   const queue = useRef(Promise.resolve());
   useEffect(() => {
     let mounted = true;

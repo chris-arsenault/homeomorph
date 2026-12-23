@@ -6,8 +6,8 @@ Homeomorph uses the smallest architecture that can support an authored tactical 
 
 `content` contains typed definitions and validators. It may depend on shared value types but never
 on React or browser APIs. `game` contains pure deterministic state transitions and queries. It may
-read content definitions but never render. `components` renders content and, later, game state. It
-may issue commands but may not reproduce rules.
+read content definitions but never render. `components` renders content and game state,
+issues commands and leaves rules in `game`.
 
 ```text
 content definitions ──┐
@@ -39,14 +39,25 @@ references by stable ID over inheritance or an entity-component framework.
 
 ## Presentation
 
-React owns menus, panels, focus, and input translation. Canvas renders terrain behind a DOM tile grid
-containing unit labels and accessible controls. Previews run the same pure transition as execution;
-the UI never calculates damage or action legality. CSS remains component-local,
-with global variables and resets in `styles.css`.
+React owns menus, panels, focus and input translation. Canvas renders terrain behind an
+accessible grid of buttons containing SVG miniatures. Animations compare successive snapshots
+and run independently of the command clock. The end preview executes the same pure transition
+as the End activation button, including remaining enemies and the round boundary.
+
+The sound component starts Web Audio after a user gesture. The score module decodes the active
+cue and fades between missions. Volume is a local browser preference. Music, illustrations and
+effects have no role in game state or saves. See [offline packaging](adr/0003-offline-game.md).
 
 ## Deployment
 
-Vite produces static assets. Terraform provisions the Ahara website module. CI reproduces the Ahara
+Vite builds a self-contained `dist/index.html`. Terraform provisions the Ahara website module. CI reproduces the Ahara
 TypeScript and Terraform checks without requesting AWS credentials. The shared deployment workflow
 cannot be used before infrastructure registration because it requires those secrets even when deploy
 is disabled; the parameterless deployment script is the intentional entry point after registration.
+
+## Reading between assignments
+
+The interlude is a saved campaign stage. Its mission index points to the upcoming briefing,
+so the previous completed mission identifies the comic. Existing version-one saves at a
+briefing remain there. Completed pages are available for rereading. The journal derives its
+entries from story progress and flags. Its open state and current selection are transient.

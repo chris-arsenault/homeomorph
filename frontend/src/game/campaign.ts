@@ -1,7 +1,7 @@
 import { characters } from "../content/characters";
-import { deploymentPoints, encounters, enemyPoints, mapTiles } from "../content/encounters";
+import { deploymentPoints, encounters, mapTiles } from "../content/encounters";
 import { skillChoices } from "../content/skills";
-import { epilogueAccounts } from "../content/testimony";
+import { account, isWalk } from "../content/testimony";
 import { transition } from "./actions";
 import { declareIntents } from "./intents";
 import type { Battle, Command, Difficulty, Session } from "./types";
@@ -27,7 +27,7 @@ export const difficulties: readonly Difficulty[] = [
   {
     name: "Exacting",
     rewinds: 1,
-    reinforcementDelay: 0,
+    reinforcementDelay: -1,
     eliteVitality: 1,
     optionalRounds: -2,
     preview: 1,
@@ -50,8 +50,10 @@ export function newSession(difficulty: Difficulty = difficulties[1]): Session {
   };
 }
 
+export const skillMilestones = [1, 3, 5] as readonly number[];
+
 export function unlockedTiers(session: Session): number {
-  return [2, 5, 7].filter((mission) => session.completed.includes(mission)).length;
+  return skillMilestones.filter((mission) => session.completed.includes(mission)).length;
 }
 
 export function availableRoster(session: Session): string[] {
@@ -117,10 +119,15 @@ export function deploy(session: Session): Session {
     ap: 0,
     units: [
       ...session.roster.map((id, index) =>
-        createUnit(id, id, deploymentPoints[index], skillSelection(session, id))
+        createUnit(
+          id,
+          id,
+          deploymentPoints[index],
+          isWalk(session.mission) ? [] : skillSelection(session, id)
+        )
       ),
-      ...encounter.enemies.map((id, index) =>
-        createUnit(id, `enemy-${index}`, enemyPoints[index], [], session.difficulty.eliteVitality)
+      ...encounter.enemies.map(({ id, position }, index) =>
+        createUnit(id, `enemy-${index}`, position, [], session.difficulty.eliteVitality)
       ),
     ],
     objectives: encounter.tasks.map((task) => ({
@@ -145,11 +152,12 @@ export function dispatch(session: Session, command: Command): Session {
   if (session.stage !== "battle" || !session.battle) return session;
   const result = transition(session.battle, command, session.difficulty);
   if (!result.legal) return session;
-  if (session.mission === 9 && command.type === "act" && command.action === "interact") {
+  if (isWalk(session.mission) && command.type === "act" && command.action === "interact") {
     const task = result.state.objectives.find(
       (entry) => entry.position.x === command.target.x && entry.position.y === command.target.y
     );
-    if (task) result.state.log.push(epilogueAccounts(session.flags)[task.id]);
+    const voice = task && account(session.mission, task.id, session.flags);
+    if (voice) result.state.log[result.state.log.length - 1] = voice.line;
   }
   const checkpoint =
     command.type === "select" ? structuredClone(session.battle) : session.checkpoint;
@@ -191,7 +199,7 @@ export function advance(session: Session, flag: string): Session {
   )
     return session;
   const completed = [...new Set([...session.completed, session.mission])];
-  const stage = session.mission === 9 ? "ending" : "briefing";
+  const stage = session.mission === 9 ? "ending" : "interlude";
   return {
     ...session,
     completed,
@@ -202,6 +210,10 @@ export function advance(session: Session, flag: string): Session {
     checkpoint: null,
     rewindsUsed: 0,
   };
+}
+
+export function continueStory(session: Session): Session {
+  return session.stage === "interlude" ? { ...session, stage: "briefing" } : session;
 }
 
 export function restart(session: Session): Session {

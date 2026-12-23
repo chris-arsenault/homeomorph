@@ -1,9 +1,10 @@
 .campaign-flow {
   max-width: 1200px;
   margin: auto;
-  padding: clamp(1.5rem, 5vw, 4rem);
+  padding: clamp(1.1rem, 3vw, 3rem);
 }
-.campaign-flow > h1 {
+.campaign-flow h1 {
+  margin-bottom: 0.45em;
   font-family: Georgia, serif;
   font-size: clamp(2.5rem, 6vw, 4.5rem);
   font-weight: 400;
@@ -15,25 +16,13 @@
   line-height: 1.8;
   max-width: 70ch;
 }
-.mission-facts {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 2rem;
-  margin-block: 2rem;
-  padding-block: 1.5rem;
-  border-block: 1px solid var(--line);
-}
-.mission-facts h2 {
-  font-size: 1rem;
-  color: var(--nacre);
-}
 .campaign-flow p {
   line-height: 1.7;
   color: var(--muted);
 }
 .deployment-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
   gap: 0.75rem;
   margin-block: 1.5rem;
 }
@@ -82,7 +71,7 @@
   padding: 1.2rem;
   border: 1px solid var(--line);
   border-radius: 8px;
-  margin-block: 2rem;
+  margin-block: 1.25rem;
 }
 .difficulty-picker legend {
   padding-inline: 0.5rem;
@@ -142,25 +131,109 @@
   border-left: 3px solid var(--nacre);
   padding: 1rem;
 }
-.welcome {
-  max-width: 900px;
-  padding-top: 5rem;
+.launch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin: 1.5rem 0 2rem;
+  color: var(--muted);
 }
-.welcome-rules {
-  margin-block: 2rem;
+.difficulty-options button {
+  flex: 1;
+}
+.difficulty-picker p {
+  margin-bottom: 0;
+}
+.difficulty-picker details[open] {
+  padding-bottom: 1rem;
+}
+.deployment-card .open-dossier {
+  position: relative;
+  padding: 0;
+  display: block;
+  margin-bottom: 0.8rem;
+}
+.open-dossier .portrait {
+  width: 100%;
+}
+.dossier-label {
+  position: absolute;
+  bottom: 0.4rem;
+  right: 0.4rem;
+  font-weight: 650;
+  font-size: 0.78rem;
+  color: var(--focus);
+  border: 1px solid #ffda8066;
+  background: #0c2028ef;
+  border-radius: 3px;
+  padding: 0.25rem 0.5rem;
+}
+.open-dossier:hover .dossier-label {
+  color: var(--deep);
+  background: var(--focus);
+}
+.ending-accounts .portrait {
+  width: 4rem;
+  float: left;
+  margin: 0 1rem 0.5rem 0;
 }
 @media (max-width: 1100px) {
   .deployment-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
   }
 }
 @media (max-width: 650px) {
   .deployment-grid,
-  .ending-accounts,
-  .mission-facts {
+  .ending-accounts {
     grid-template-columns: 1fr;
+  }
+  .deployment-card .open-dossier {
+    width: 6rem;
+    float: left;
+    margin: 0 0.8rem 0.8rem 0;
   }
   .deployment-card > p:not(.eyebrow) {
     min-height: 0;
   }
+}
+.formation {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  min-width: 0;
+  padding: 1rem;
+  margin: 0;
+}
+.formation legend {
+  padding: 0 0.4rem;
+  color: var(--nacre);
+}
+.formation > div {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.75rem;
+}
+.formation label {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+.formation select {
+  min-width: 0;
+}
+.formation p {
+  color: var(--rescue);
+  margin-bottom: 0;
+}
+@media (max-width: 720px) {
+  .formation > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.skill-selection .alternative {
+  padding-top: 0.4rem;
+  border-top: 1px dashed var(--line);
+  color: var(--muted);
 }

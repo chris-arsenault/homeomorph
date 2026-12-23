@@ -6,11 +6,41 @@ mistakes a difficult way of life for an extinction event, and places the populat
 emergency custody. A five-person local crew must resist without turning sincere rescuers
 into monsters—or denying the real failures their own leaders concealed.
 
-The browser build is a playable gray-box campaign: nine missions and a playable epilogue across
-six authored maps. It includes four-person deployment, five protagonists, thirty skill choices,
-deterministic combat, declared enemy actions, scheduled route changes, story assistance, and local
-save/resume. Art and music are not included. Encounter pacing and difficulty still need human
-playtesting; the build does not yet establish the intended six-to-eight-hour duration.
+Play nine missions and an epilogue across six hand-built maps. Deploy four of the five
+protagonists, read enemy plans and decide which routes to protect before the streets move.
+The crew's choices come back in conversations, help during the final defense and the accounts
+people give in the epilogue.
+
+The game includes [illustrated scenes and portraits](docs/art-prompts.md), animated tactical
+miniatures and a [ten-piece Voltaflora score](docs/music/README.md). The
+[encounter worksheet](docs/design/difficulty.md) records automated routes. Human playtests
+are still needed to measure campaign length and difficulty.
+
+## Play offline
+
+Open `frontend/dist/index.html` in a desktop browser. The file contains the whole game and can be
+copied on its own. To create it from a fresh checkout, install the dependencies as described below
+and run `pnpm build` from `frontend`. No server is required to play.
+
+Choose **Start campaign** and **Begin Before the Turn**. Select Mara Ell, then the gold
+**1** on the map. Confirm **Move**, then **Interact** to inspect the threshold. End her activation
+and send the others toward **2** and **3**. Story difficulty gives unlimited rewinds.
+
+Saves from the earlier orchard escort resume at the truce with the crew together at the entrance. Completed stops and help earned carry over. Select a completed stop to read its account.
+
+Music starts on the first click or keypress. The speaker button toggles sound. Wider screens
+also show a volume slider. Sound settings stay on the device.
+
+## Field journal and comics
+
+Open **Journal** from the title screen or at any point in play. The **Dossiers** follow ten people
+through the Turn. Select a crew portrait during deployment to open that person’s file. The
+**Encyclopedia** has seventeen illustrated entries on Nacre, its people and the events that
+change their lives. Both sections fill in as the crew learns more.
+
+Each decision before the epilogue leads to a [four-panel comic](docs/comic-prompts.md). The game
+saves on that page. Choose **Continue** to open the next assignment, or use **Journal → Comics**
+to reread earlier pages. The book uses the same text size as the game and can be closed with Escape.
 
 ## Start here
 
@@ -39,11 +69,20 @@ the production build, and Terraform formatting. Individual targets are also avai
 
 ## Playing
 
-Choose a difficulty and deploy four crew members. Select a ready person, choose an action, inspect
-a board tile, and confirm the preview. Each activation has two AP. End the activation to resolve
-the next declared enemy action; remaining enemies act after the final crew member.
+Choose a difficulty and deploy four crew members. Swap starting positions to preview the first
+enemy plan. Skill choices unlock after Receiving Light, The Unreceived and The Quiet Map.
+You can switch them before every fight. At the orchard and in the epilogue, walk and Interact in any order. Select a completed visit to read the account again.
 
-Arrow keys move focus around the board. Tab reaches the action controls. Touch and mouse use the
+A standing teammate on or beside the same marker doubles interaction progress. In The Unreceived, hold the kitchen line for two round ends. Return to the same switch for three rounds of Assembly testimony. You can swap speakers or leave and come back. The [balance notes](docs/design/difficulty.md)
+compare routes and difficulty settings.
+
+Select a ready person, choose an action, inspect a board tile, and confirm the preview. Each activation has two AP. Check **If you end now** for
+changes to crew health, conditions and the lock. Ending resolves the next declared enemy action.
+After the final crew member, all remaining enemies act.
+
+Arrow keys inspect the board. Enter selects a ready crew member or a target. Tab reaches the
+action controls. Selecting an objective or enemy in the list locates its tile. Solid lines show the
+selected move. Dashed lines show the next enemy route and dotted red lines show its attack. Touch and mouse use the
 same inspect-and-confirm flow. The header offers larger text, save export, and save import.
 
 Objectives win missions. Incapacitated enemies can be bypassed, and isolated injured people can
@@ -51,7 +90,7 @@ surrender. The prologue and epilogue have no enemies or deadline. Rewinds restor
 last activation, including enemy consequences. Restarting a mission preserves earlier choices.
 
 Progress saves after each change, using IndexedDB and a localStorage fallback. Export a JSON backup
-before clearing browser data or changing devices. Imports validate the complete snapshot before
+before moving the game file, clearing browser data or changing devices. Imports validate the complete snapshot before
 offering to replace progress. No accounts, telemetry, or cloud saves are used.
 
 ## Architecture

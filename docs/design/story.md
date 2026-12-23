@@ -65,3 +65,44 @@ collecting enough virtue.
 
 The ending is neither restoration nor utopia. Nacre survives in a new shape, with open records,
 open passage, and relationships that make future coercion harder.
+
+## Field conversations and testimony
+
+A field conversation follows each mission resolution. It can react to optional work completed on
+that map and to earlier choices. The following decision changes later scenes. The depot bell links
+the two visits to the depot. The lower kitchen has a broken switch that someone must hold
+down for the household to speak. When the committee closes the official channels, the same family
+lends its line to the Assembly. At the orchard a pause in retrievals gives Ari time to take a
+passenger roll. Each voice offers a different reason to publish, protect or entrust the names. The orchard's water line gives the crew and Vale a shared test of the lock.
+
+At the central anchor, corroborated readings from shared repair and the public record of local
+failure persuade Renn to stand down. Otherwise, mercy or Nera's public testimony gives her watch
+the confidence to relieve her. If neither intervention occurs, Crew Seven cuts power to her reserve
+rig. The crew has to disable the central lock and keep the departure lane open in all three cases.
+
+The walk through the depot establishes each worker's next step before the public recommendation.
+Mora's statement changes Mara's access to the minutes. Open passage or Ari's participation gives
+Iven a berth with Eni. Protected records draw Sela to the passage office. Otherwise she boards the
+medical ship. Local ownership of repair procedures takes precedence in Tarn's workshop even if
+Vale helped at the anchors. Nera returns for a fleet hearing if she addressed the Assembly,
+stays for a local inquiry after an act of mercy, or takes civilian passage after dismissal.
+The final recommendation determines the civic arrangement without rewriting those accounts.
+
+## The field journal and the nine crossings
+
+After each of the first nine decisions, a single illustrated page takes the crew from the
+place they just left to their next assignment. The page has four beats. Show a physical cause,
+somebody acting on it and a consequence the next scene can use. The pilot’s truce comes out of
+a shared rescue. A dry irrigation spout sends Tarn to the archive. The last crossing brings an
+orange through the depot door before the bell rings. No page requires a tactical action or a
+second decision. Only the last report goes straight to the ending.
+
+The journal travels with the campaign. A dossier starts with the person’s work and an observed
+habit. Notes accumulate as the crew learns more. The encyclopedia explains the setting through
+ordinary practices, with evidence of the crisis appearing only after discovery. The journal
+includes the ten named characters, and the reader can reopen every crossing already reached.
+An unfinished turn, a selected skill and the player’s place in a scene survive opening the book.
+
+The crew can earn the same assistance in several ways. A reference to a particular rescue in a
+field conversation must come from that encounter’s work. The later account of a public choice
+must stay consistent when a different choice grants similar assistance.

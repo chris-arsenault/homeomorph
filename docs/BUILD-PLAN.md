@@ -1,10 +1,10 @@
 # Playable campaign
 
-## Outcome
+## Original milestone
 
-Build all ten sequences as a playable browser game with gray-box presentation. Art and music
-are excluded by the user. Preserve the authored setting, objective-led tactics, deterministic
-previews, local progress, and fixed campaign. No publication or development server is authorized.
+The first milestone covered a playable ten-sequence browser game with gray-box presentation.
+The subsequent art and music pass added [illustrations](art-prompts.md), [the score](music/README.md)
+and revised [encounters](design/levels.md). See the [play guide](../README.md) for the current build.
 
 Reuse the campaign, character, enemy, and skill identities in `frontend/src/content`. Build pure
 rules in `game`, browser persistence in `storage`, and presentation in `components`.
@@ -17,8 +17,8 @@ rules in `game`, browser persistence in `storage`, and presentation in `componen
 - Orthogonal movement, solid walls, Manhattan ranges, conservative line of sight, and cover tiles
   make the gray-box board predictable. Incapacitated units remain visible but do not block movement.
 - Preview and execution use the same pure command transition. Invalid commands leave state intact.
-- Skills unlock after missions 2, 5, and 7. Late skills serve the finale; no campaign expansion is
-  implied by inconsistent prose acceptance gates. Movement grants are allowed and bounded.
+- The initial milestone unlocked tiers after missions 2, 5 and 7. The [current progression](design/skills.md)
+  gives the crew its full kit before the three final fights.
 - Saves include schema version, mission snapshot, activation checkpoint, skill selections, story
   flags, difficulty, and roster. Browser storage failure is visible; export provides local backup.
 - Representative play and complete automated campaign runs establish functionality. External
@@ -62,7 +62,7 @@ sequences and every finale roster, and run `make ci`. Update usage and current t
 DOM interaction tests exercise the actual App with React and browser storage. No installed browser
 executable or browser tool is available for a visual pass; do not start a development server.
 
-## Current state
+## Milestone verification at the end of the gray-box build
 
 All three milestones are complete. `make ci` passes: lint with no warnings, formatting, TypeScript,
 55 tests in seven files, Vite production build, and Terraform formatting. `git diff --check` passes.

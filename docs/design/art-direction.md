@@ -50,3 +50,23 @@ protocols and exact tones whose repetition becomes controlling, not horror sting
 
 Music uses a small motif set rearranged as adjacencies change. The finale combines themes associated
 with staying, passage, and Safekeeping rather than assigning heroism to one culture's instrumentation.
+
+## Playable presentation
+
+The [painted title, six district views and ten portraits](../art-prompts.md) establish how
+Nacre looks at street level. On the grid, each of the five crew members and eight opposing roles
+has a distinct miniature. Movement follows the route. Health changes, completed objectives and
+threshold shifts briefly highlight their tiles. Reduced motion leaves the resulting state visible
+immediately.
+
+The [score](../music/README.md) gives each sequence its own loop. The title borrows the garden
+cue and the final report returns to the depot. Short tones accompany orders, injuries, objective
+progress, route changes and mission results. Every decision remains possible with sound muted.
+
+## Intermission pages
+
+Use nine four-panel pages in the same inks and gouache as the portraits. Keep the faces,
+workwear and machinery consistent with the [reference sheets](../art-prompts.md).
+The [page directions](../comic-prompts.md) specify the action. Set dialogue and narration as
+scalable text with a description for each panel. Read across the top row, then the lower row.
+On narrow screens, stack the same four panels in reading order. The player turns the page.

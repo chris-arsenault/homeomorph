@@ -1,19 +1,24 @@
 # Enemies
 
-The enemy roster is one coherent expedition expressed through eight tactical roles. Variants change
-one visible property—armor, range, or equipment—rather than multiplying behaviors. Human enemies
-can surrender when isolated, injured, or when their objective becomes impossible. Drones shut down.
+The eight roles belong to one expedition. At round start each enemy picks a reachable shot
+against the nearest legal target. Auxiliaries give priority to workers at unfinished markers.
+Enemies hold a clear firing position when possible. When moving to fire, they prefer cover
+and then the longest legal range. A unit that cannot fire advances and guards.
 
-| Role                | Purpose                                 | Visible intent                    | Counterplay                                      |
-| ------------------- | --------------------------------------- | --------------------------------- | ------------------------------------------------ |
-| Retrieval officer   | Baseline movement and restraint         | Move, mark, then fire             | Cover, break line of sight, clear mark           |
-| Brace carrier       | Mobile protection for a team            | Project a directional shield      | Flank, displace, disable projector               |
-| Lock engineer       | Alters routes and operates stabilizers  | Place brace or channel a lock     | Interrupt, interact with device, force movement  |
-| Surveyor            | Long-range information pressure         | Paint a lane one round early      | Leave lane, raise cover, obscure sensor          |
-| Restraint drone     | Fast suppression and pursuit            | Tether a visible target           | Break tether by distance or one damage           |
-| Linebreaker rig     | Slow heavy objective threat             | Charge a tile or breach an anchor | Redirect, immobilize, attack exposed rear module |
-| Field coordinator   | Elite support and reinforcement control | Grant a second intent to one ally | Jam command, separate formation                  |
-| Departure auxiliary | Local guide working with the expedition | Reveal shortcut and flank         | Close route, persuade when leader is absent      |
+Each enemy leaves earlier declared destinations clear. The player can still block a route
+or move out of reach. Plans are fixed for the round, so a blocked attack becomes Guard.
+The field guide shows the next plan and a counter when choosing a worker.
+
+| Role                | Threat                                    | Counterplay                                                    |
+| ------------------- | ----------------------------------------- | -------------------------------------------------------------- |
+| Retrieval officer   | Marks on a damaging hit                   | Leave range, use cover or clear the mark with Treat            |
+| Brace carrier       | Supplies cover to adjacent allies         | Separate attackers or use Tool Strike                          |
+| Lock engineer       | Channels one pressure                     | Jam it, incapacitate it or offset pressure with objective work |
+| Surveyor            | Fires at a target on a fixed tile         | Take one step before the shot                                  |
+| Restraint drone     | Tethers the target                        | Assist, damage the drone or move beyond tether range           |
+| Linebreaker rig     | Closes to melee range                     | Dodge it or hit its exposed armor after it acts                |
+| Field coordinator   | Adds one power to allies within two tiles | Jam it, separate attackers or use Return Order                 |
+| Departure auxiliary | Intercepts workers at stops               | Protect the worker or isolate the auxiliary for surrender      |
 
 ## Damage language
 
@@ -22,20 +27,15 @@ locks. This is not harmless. Incapacitation can injure, detention is coercive, a
 cause lethal environmental failure. The visual language avoids gore without pretending violence
 has no consequences.
 
-## Boss structure
+## Command encounters
 
-There are no bespoke giant bosses. Three missions use command encounters assembled from standard
-systems:
-
-- a linebreaker rig crossing a district while engineers open its path;
-- Vale's stabilizer network, treated as linked objectives defended by ordinary units;
-- Renn's command rig in the finale, which enhances visible intents until its relays are disabled.
-
-This keeps tuning in the same rulespace as the rest of the game. Commanders may surrender or be
-incapacitated; their health bars are not moral arguments.
+At the works a linebreaker occupies the central approach. Shutting down any relay cancels
+the automatic pressure increase, leaving the engineer as a separate threat. In the Assembly,
+a coordinator supports attacks while the crew holds the microphone. At the central anchor
+two engineers in cover channel independently of Renn's lock. Disabling the central lock
+stops the round-end pulse. The engineers still have their own declared actions.
 
 ## Encounter budget
 
-A standard map fields six enemies initially and no more than four telegraphed reinforcements. No
-more than five hostile roles appear in one mission. A new role receives a safe demonstration before
-being combined with another new role.
+Each map fields at most six initial enemies and five hostile roles. A reserve has a published
+arrival round and three possible entry tiles. Inspect the forecast before committing a worker.

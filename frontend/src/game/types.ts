@@ -83,7 +83,7 @@ export interface Difficulty {
 
 export interface Session {
   version: 1;
-  stage: "briefing" | "battle" | "debrief" | "ending";
+  stage: "briefing" | "battle" | "debrief" | "interlude" | "ending";
   mission: number;
   completed: number[];
   roster: string[];

@@ -1,0 +1,171 @@
+body:has(.welcome) {
+  background:
+    linear-gradient(90deg, #061719fa 0%, #06181ade 25%, #09181973 44%, transparent 70%),
+    url("../assets/nacre.webp") center right / cover no-repeat;
+}
+body:has(.welcome) .app-bar {
+  background: linear-gradient(#06181ad9, transparent);
+  border: 0;
+  padding: 1.2rem 3vw;
+}
+body:has(.welcome) .wordmark {
+  display: none;
+}
+body:has(.welcome) .save-status {
+  color: #ffdf99;
+  background: #071d20ed;
+  padding: 0.6rem;
+  border-radius: 0.4rem;
+}
+body:has(.welcome) .save-status:empty {
+  padding: 0;
+  background: none;
+}
+.welcome {
+  display: flex;
+  align-items: center;
+  min-height: calc(100svh - 100px);
+  max-width: unset;
+  padding: 1.8rem 5.5vw 5rem;
+}
+.welcome section {
+  width: min(29rem, 39vw);
+  min-width: 0;
+}
+.welcome h1 {
+  font-size: clamp(3.6rem, 6.8vw, 7.65rem);
+  letter-spacing: -0.055em;
+  color: #fff6dc;
+  text-shadow: 0 3px 32px #00191b;
+  margin: 0.2em 0 0.3em;
+}
+.welcome .briefing-text {
+  color: #edeedf;
+  font-size: clamp(1rem, 1.25vw, 1.25rem);
+  text-wrap: pretty;
+  line-height: 1.6;
+}
+.welcome .eyebrow {
+  color: var(--focus);
+  letter-spacing: 0.26em;
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+}
+.welcome .eyebrow::before {
+  content: "";
+  width: 0.82rem;
+  height: 0.82rem;
+  transform: rotate(45deg);
+  border: 2px solid;
+  box-shadow:
+    inset 0 0 0 3px #092226,
+    inset 0 0 0 5px;
+}
+.welcome .difficulty-picker {
+  font-size: 0.92rem;
+  padding: 0.7rem 0 0;
+  min-inline-size: 0;
+  border: none;
+  margin: 2.2rem 0 0.9rem;
+}
+.welcome .difficulty-picker legend {
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  padding: 0;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--nacre);
+}
+.welcome .difficulty-picker p {
+  margin: 0.8rem 0 0;
+  color: #e1e8dd;
+  line-height: 1.5;
+}
+.welcome .difficulty-picker summary {
+  font-size: 0.85rem;
+  color: #e6ece4;
+}
+.welcome .difficulty-picker button {
+  background: #0c2427e5;
+  border-color: #869f95;
+}
+.welcome .difficulty-picker button[aria-pressed="true"] {
+  background: #204943;
+  border: 2px solid var(--nacre);
+  color: var(--nacre);
+  font-weight: 700;
+}
+.welcome .difficulty-picker button:hover {
+  background: #305655;
+}
+.welcome .deploy-button {
+  width: 100%;
+  min-height: 54px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-inline: 1.35rem;
+  background: #ffe1a1;
+  border-color: #ffdc91;
+  color: #11282a;
+}
+.welcome .deploy-button::after {
+  content: "→";
+  font-size: 1.45rem;
+}
+.welcome .deploy-button:hover:not(:disabled) {
+  background: #fff2cc;
+}
+@media (max-width: 900px) {
+  .welcome section {
+    width: min(52vw, 27rem);
+  }
+  body:has(.welcome) {
+    background-position: 60% center;
+  }
+}
+@media (max-width: 700px) {
+  body:has(.welcome) {
+    background:
+      linear-gradient(transparent 10%, var(--deep) 100%) 0 0/100% 57vw no-repeat,
+      url("../assets/nacre.webp") right top/100% auto no-repeat,
+      var(--deep);
+  }
+  .welcome {
+    min-height: 0;
+    padding: calc(36vw - 56px) 1.35rem 1.5rem;
+  }
+  .welcome section {
+    width: 100%;
+  }
+  .welcome h1 {
+    font-size: 13.4vw;
+  }
+  .welcome .eyebrow {
+    font-size: 0.65rem;
+  }
+  .welcome .difficulty-picker {
+    margin-top: 1.4rem;
+  }
+  .welcome .difficulty-options button {
+    font-size: 0.9rem;
+    padding: 0.45rem;
+  }
+  body:has(.welcome) .app-bar {
+    padding: 0.35rem 0.5rem;
+  }
+  body:has(.welcome) .save-status:empty {
+    display: none;
+  }
+  body:has(.welcome) .app-bar nav {
+    width: auto;
+  }
+}
+@media (min-width: 701px) {
+  body:has(.welcome) {
+    background-image:
+      linear-gradient(90deg, #041517fb 0%, #06181aec 24%, #001214a6 40%, transparent 64%),
+      url("../assets/nacre.webp");
+  }
+}

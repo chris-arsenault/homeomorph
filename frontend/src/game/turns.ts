@@ -2,10 +2,10 @@ import { encounters } from "../content/encounters";
 import { alive, clear, neighbors, open, same, setTile } from "./board";
 import { declareIntents, resolveEnemy } from "./intents";
 import type { Battle, Difficulty, Point } from "./types";
+import { missedDeadline, roundObjectives } from "./objectives";
 import { createUnit } from "./units";
 
-export function checkOutcome(battle: Battle): void {
-  const encounter = encounters[battle.mission];
+export function checkOutcome(battle: Battle, difficulty: Difficulty, roundComplete = false): void {
   if (!battle.units.some((unit) => unit.side === "crew" && alive(unit))) {
     battle.outcome = "lost";
     return;
@@ -13,11 +13,11 @@ export function checkOutcome(battle: Battle): void {
   const completed = battle.objectives
     .filter((task) => !task.optional)
     .every((task) => task.progress >= task.needed);
-  if (completed && battle.round >= encounter.holdRounds) {
+  if (completed) {
     battle.outcome = "won";
     return;
   }
-  if (battle.pressure >= 8 || (encounter.deadline > 0 && battle.round > encounter.deadline))
+  if (battle.pressure >= 8 || (roundComplete && missedDeadline(battle, difficulty)))
     battle.outcome = "lost";
 }
 
@@ -102,8 +102,12 @@ function newRound(battle: Battle, difficulty: Difficulty): void {
   battle.units.forEach((unit) => {
     unit.ready = alive(unit);
   });
-  battle.log.push(`Round ${battle.round}. All enemy intents declared.`);
-  checkOutcome(battle);
+  battle.log.push(
+    encounter.enemies.length
+      ? `Round ${battle.round}. All enemy intents declared.`
+      : `Round ${battle.round}. Choose a ready crew member.`
+  );
+  checkOutcome(battle, difficulty);
   declareIntents(battle);
 }
 
@@ -118,13 +122,15 @@ export function endActivation(battle: Battle, difficulty: Difficulty): void {
     battle.units.find((unit) => unit.side === "enemy" && alive(unit) && unit.ready);
   const enemy = next();
   if (enemy) resolveEnemy(battle, enemy);
-  checkOutcome(battle);
+  checkOutcome(battle, difficulty);
   if (battle.outcome !== "playing") return;
   if (battle.units.some((unit) => unit.side === "crew" && alive(unit) && unit.ready)) return;
   for (let remaining = next(); remaining; remaining = next()) {
     resolveEnemy(battle, remaining);
-    checkOutcome(battle);
+    checkOutcome(battle, difficulty);
     if (battle.outcome !== "playing") return;
   }
-  newRound(battle, difficulty);
+  roundObjectives(battle);
+  checkOutcome(battle, difficulty, true);
+  if (battle.outcome === "playing") newRound(battle, difficulty);
 }

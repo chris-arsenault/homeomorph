@@ -1,0 +1,242 @@
+Voltaflora project 1 "The Door in the Garden"
+Master volume 0.77
+Instruments 4
+
+Patch "Glazed tile"
+Voices 4
+Add additive
+Set additive.Partials to 8
+Set additive.Stretch to 0.055
+Configure additive.spectrum [1,0.17,0.07,0.03,0.055,0.015,0.045,0.03,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+Add envvca
+Set envvca.Attack to 52
+Set envvca.Decay to 635
+Set envvca.Sustain to 0.17
+Set envvca.Release to 960
+Set envvca.Level to 0.56
+Set envvca.VelAmt to 0.95
+Connect note.Pitch to additive.Pitch
+Connect note.Trigger to additive.Sync
+Connect note.Gate to envvca.Gate
+Connect note.Velocity to envvca.Vel
+Connect additive.Out to envvca.In
+Connect envvca.Out to instrument
+
+Set strips.MainPan to -0.12
+Set strips.Inst4Pan to 0.31
+Send A
+Add reverb as hall in A
+Set hall.Decay to 5.6
+Set hall.Damp to 0.51
+Set hall.Width to 0.96
+Set hall.Mix to 1
+Set strips.MainSendA to 0.49
+Set strips.Inst2SendA to 0.09
+Set strips.Inst3SendA to 0.47
+Set strips.Inst4SendA to 0.38
+Set strips.DrumsSendA to 0.19
+Connect Ain.Stereo to hall.In
+Connect hall.Out to Aout.In
+Send B
+Add delay as reflections in B
+Configure reflections.sync true
+Set reflections.Division to 1/8.
+Set reflections.DivisionR to 1/4
+Set reflections.Feedback to 0.31
+Set reflections.Cross to 0.73
+Set reflections.PingPong to 1
+Set reflections.Tone to 3180
+Set reflections.Mix to 1
+Set strips.MainSendB to 0.3
+Set strips.Inst4SendB to 0.23
+Connect Bin.Stereo to reflections.In
+Connect reflections.Pair to Bout.In
+
+Instrument 2 "Air duct"
+Voices 2
+Add osc
+Set osc.Wave to Tri
+Set osc.Fine to -2
+Add filter
+Set filter.Res to 0.18
+Set filter.Cutoff to 430
+Add envvca
+Set envvca.Attack to 29
+Set envvca.Decay to 615
+Set envvca.Sustain to 0.51
+Set envvca.Release to 420
+Set envvca.Level to 0.37
+Connect note.Pitch to osc.Pitch
+Connect note.Gate to envvca.Gate
+Connect note.Velocity to envvca.Vel
+Connect osc.Out to filter.In
+Connect filter.Out to envvca.In
+Connect envvca.Out to instrument
+
+Instrument 3 "Cut across the reservoir"
+Voices 6
+Add osc
+Set osc.Wave to Saw
+Set osc.Fine to 0
+Configure osc.local {"count":3,"cents":9}
+Add filter
+Set filter.Res to 0.24
+Set filter.Cutoff to 930
+Add envvca
+Set envvca.Attack to 720
+Set envvca.Decay to 1270
+Set envvca.Sustain to 0.7
+Set envvca.Release to 1410
+Set envvca.Level to 0.148
+Add chorus
+Set chorus.Rate to 0.29
+Set chorus.Depth to 0.34
+Set chorus.Mix to 0.44
+Connect note.Pitch to osc.Pitch
+Connect note.Gate to envvca.Gate
+Connect note.Velocity to envvca.Vel
+Connect osc.Out to filter.In
+Connect filter.Out to envvca.In
+Connect envvca.Out to chorus.In
+Connect chorus.Out to instrument
+Automate filter.Cutoff Smooth [[0,0.42],[0.24,0.57],[0.46,0.47],[0.73,0.64],[1,0.42]]
+
+Instrument 4 "Signal pair"
+Voices 3
+Add osc
+Set osc.Wave to Tri
+Set osc.Fine to 4
+Add envvca
+Set envvca.Attack to 7
+Set envvca.Decay to 207
+Set envvca.Sustain to 0.12
+Set envvca.Release to 322
+Set envvca.Level to 0.26
+Set envvca.VelAmt to 0.92
+Connect note.Pitch to osc.Pitch
+Connect note.Gate to envvca.Gate
+Connect note.Velocity to envvca.Vel
+Connect osc.Out to envvca.In
+Connect envvca.Out to instrument
+
+Sketch "The Door in the Garden"
+Bars 16
+Tempo 68
+Meter 4/4
+Play D4 at 0 for 6 velocity 0.68
+Play E4 at 8 for 3 velocity 0.51
+Play A3 at 12 for 4 velocity 0.6
+Play D4 at 16 for 6 velocity 0.72
+Play F4 at 25 for 6 velocity 0.54
+Play E4 at 32 for 5 velocity 0.72
+Play C4 at 39 for 4 velocity 0.54
+Play A3 at 44 for 3 velocity 0.64
+Play B3 at 66 for 3 velocity 0.68
+Play D4 at 70 for 3 velocity 0.51
+Play G4 at 74 for 5 velocity 0.6
+Play E4 at 80 for 6 velocity 0.72
+Play D4 at 88 for 4 velocity 0.54
+Play C4 at 96 for 4 velocity 0.72
+Play E4 at 102 for 4 velocity 0.54
+Play A4 at 107 for 4 velocity 0.64
+Play G4 at 112 for 7 velocity 0.68
+Play C4 at 130 for 4 velocity 0.72
+Play E4 at 134 for 3 velocity 0.54
+Play G4 at 138 for 2 velocity 0.64
+Play A4 at 141 for 3 velocity 0.61
+Play B4 at 144 for 6 velocity 0.77
+Play E4 at 153 for 6 velocity 0.57
+Play D4 at 160 for 4 velocity 0.72
+Play F4 at 166 for 4 velocity 0.54
+Play A4 at 170 for 4 velocity 0.64
+Play G4 at 176 for 6 velocity 0.77
+Play B3 at 185 for 5 velocity 0.57
+Play A3 at 194 for 3 velocity 0.72
+Play D4 at 198 for 4 velocity 0.54
+Play E4 at 203 for 2 velocity 0.64
+Play F4 at 206 for 2 velocity 0.61
+Play G4 at 208 for 5 velocity 0.72
+Play D4 at 216 for 5 velocity 0.54
+Play C4 at 224 for 4 velocity 0.68
+Play E4 at 230 for 3 velocity 0.51
+Play G4 at 234 for 4 velocity 0.6
+Play D4 at 240 for 10 velocity 0.68
+
+Instrument 2 notes
+Play G2 at 16 for 12 velocity 0.77
+Play F2 at 32 for 12 velocity 0.77
+Play D2 at 80 for 12 velocity 0.77
+Play G2 at 96 for 12 velocity 0.77
+Play F2 at 128 for 12 velocity 0.77
+Play C2 at 144 for 9 velocity 0.79
+Play C2 at 154 for 4 velocity 0.59
+Play B1 at 160 for 12 velocity 0.77
+Play G2 at 176 for 9 velocity 0.79
+Play G2 at 186 for 4 velocity 0.59
+Play D2 at 192 for 12 velocity 0.77
+Play G2 at 208 for 12 velocity 0.77
+
+Instrument 3 notes
+Play A3 at 0 for 13 velocity 0.65
+Play D4 at 1 for 14 velocity 0.61
+Play E4 at 2 for 13 velocity 0.57
+Play F3 at 16 for 13 velocity 0.69
+Play A3 at 16 for 14 velocity 0.65
+Play D4 at 16 for 13 velocity 0.61
+Play A3 at 32 for 13 velocity 0.69
+Play C4 at 32 for 14 velocity 0.65
+Play E4 at 32 for 13 velocity 0.61
+Play G3 at 64 for 13 velocity 0.65
+Play B3 at 65 for 14 velocity 0.61
+Play D4 at 66 for 13 velocity 0.57
+Play A3 at 80 for 13 velocity 0.69
+Play C4 at 80 for 14 velocity 0.65
+Play E4 at 80 for 13 velocity 0.61
+Play A3 at 96 for 13 velocity 0.69
+Play C4 at 96 for 14 velocity 0.65
+Play E4 at 96 for 13 velocity 0.61
+Play A3 at 128 for 13 velocity 0.69
+Play C4 at 129 for 14 velocity 0.65
+Play E4 at 130 for 13 velocity 0.61
+Play G3 at 144 for 13 velocity 0.73
+Play B3 at 144 for 14 velocity 0.69
+Play E4 at 144 for 13 velocity 0.65
+Play A3 at 160 for 13 velocity 0.69
+Play D4 at 160 for 14 velocity 0.65
+Play F4 at 160 for 13 velocity 0.61
+Play G3 at 176 for 13 velocity 0.73
+Play B3 at 176 for 14 velocity 0.69
+Play D4 at 176 for 13 velocity 0.65
+Play A3 at 192 for 13 velocity 0.69
+Play D4 at 193 for 14 velocity 0.65
+Play F4 at 194 for 13 velocity 0.61
+Play F3 at 208 for 13 velocity 0.69
+Play A3 at 208 for 14 velocity 0.65
+Play D4 at 208 for 13 velocity 0.61
+Play A3 at 224 for 13 velocity 0.65
+Play C4 at 224 for 14 velocity 0.61
+Play E4 at 224 for 13 velocity 0.57
+
+Instrument 4 notes
+Play D4 at 19 for 1 velocity 0.57
+Play F4 at 22 for 1 velocity 0.46
+Play A3 at 26 for 1 velocity 0.49
+Play D5 at 117 for 1 velocity 0.57
+Play G4 at 120 for 1 velocity 0.46
+Play E4 at 147 for 1 velocity 0.57
+Play G4 at 150 for 1 velocity 0.46
+Play B3 at 154 for 1 velocity 0.49
+Play D4 at 179 for 1 velocity 0.57
+Play G4 at 182 for 1 velocity 0.46
+Play B3 at 186 for 1 velocity 0.49
+Play D5 at 213 for 1 velocity 0.57
+Play F4 at 216 for 1 velocity 0.46
+
+Drums "Maintenance shift"
+Pad 1 plays kick on 1/16 with {"level":0.25}
+Pad 2 plays rim on 1/16 with {"level":0.095}
+Pad 3 plays hat on 1/16 with {"level":0.065}
+Drum order 0 0 0 0 0 0 0 0 0 1 0 1 0 0 0 0
+Beat 1
+Hits 1 at 0
+Hits 2 at 11

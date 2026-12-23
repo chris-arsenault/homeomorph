@@ -1,0 +1,242 @@
+.journal-button {
+  display: inline-flex;
+  gap: 0.42rem;
+  align-items: center;
+  color: var(--focus);
+  border-color: #92784c;
+}
+.journal {
+  width: min(72rem, 96vw);
+  height: min(49rem, 94svh);
+  max-height: 96svh;
+  max-width: 98vw;
+  padding: 0;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid #749493;
+  border-radius: 0.6rem;
+  box-shadow: 0 2rem 7rem #0009;
+  overflow: hidden;
+}
+.journal[open] {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+.journal::backdrop {
+  background: #010d12d9;
+}
+.journal header,
+.journal-tabs,
+.journal-index button {
+  display: flex;
+  align-items: center;
+}
+.journal header {
+  justify-content: space-between;
+  padding: 0.55rem 1rem 0.3rem 1.35rem;
+}
+.journal header button {
+  white-space: nowrap;
+}
+.journal h2 {
+  margin: 0;
+  font:
+    normal clamp(1.2rem, 5vw, 1.75rem) Georgia,
+    serif;
+}
+.journal header button span {
+  color: var(--focus);
+  padding-left: 0.4rem;
+}
+.journal-tabs {
+  gap: 0.5rem;
+  padding-inline: 0.7rem;
+  border-bottom: 1px solid var(--line);
+}
+.journal-tabs button {
+  color: var(--muted);
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  border-bottom: 3px solid transparent;
+  font-size: 0.92rem;
+  font-weight: 650;
+}
+.journal-tabs button[aria-pressed="true"] {
+  color: var(--nacre);
+  border-color: currentColor;
+}
+.journal-tabs span {
+  margin-left: 0.4rem;
+  font-weight: 400;
+  font-size: 0.8em;
+}
+.journal-body {
+  display: grid;
+  grid-template-columns: minmax(15rem, 26%) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.journal-index,
+.journal-entry {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #627e7c transparent;
+}
+.journal :is(.journal-entry, .journal-index button, .journal-tabs button):focus-visible {
+  outline-offset: -3px;
+}
+.journal-index button {
+  width: 100%;
+  gap: 0.8rem;
+  padding: 0.7rem 1rem;
+  text-align: left;
+  font-size: 0.9rem;
+  background: none;
+  border: none;
+  border-left: 4px solid transparent;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+.journal-index button[aria-pressed="true"] {
+  border-left-color: var(--nacre);
+  background: #294747;
+}
+.journal-index .portrait {
+  width: 2.6rem;
+}
+.journal-index button span:first-child {
+  font-size: 0.74rem;
+  color: var(--nacre);
+  font-variant-numeric: tabular-nums;
+}
+.journal-index small {
+  display: block;
+  color: var(--focus);
+  font-size: 0.72rem;
+}
+.journal-entry {
+  padding: clamp(1.3rem, 3vw, 3rem);
+  background: linear-gradient(130deg, #193337, #0e1d23 60%);
+}
+.journal-profile {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 2.5vw, 2rem);
+}
+.journal-profile .portrait {
+  width: 30%;
+  border: 1px solid #9e885c;
+  box-shadow: 0 0.6rem 1rem #0003;
+  border-radius: 6px;
+}
+.journal-entry h3 {
+  font:
+    normal clamp(1.7rem, 3.5vw, 2.8rem)/1.05 Georgia,
+    serif;
+  margin-bottom: 0.8rem;
+  text-wrap: balance;
+}
+.journal-entry p:not(.eyebrow),
+.journal-empty {
+  line-height: 1.6;
+  max-width: 65ch;
+  text-wrap: pretty;
+}
+.journal-entry .eyebrow {
+  color: var(--nacre);
+  margin: 0 0 0.5rem;
+}
+.journal-entry blockquote {
+  font:
+    italic clamp(1.05rem, 1.6vw, 1.35rem)/1.4 Georgia,
+    serif;
+  color: var(--focus);
+  margin: 0;
+}
+.journal-duty {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.journal-duty strong {
+  color: var(--nacre);
+  padding-right: 0.4rem;
+}
+.journal-note {
+  margin-top: 1.3rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+.journal-note h4 {
+  color: var(--turn);
+  margin: 0;
+  font-size: 0.85rem;
+}
+.journal-note p {
+  margin: 0.4rem 0 0;
+}
+.journal-view.sector {
+  margin-bottom: 1.6rem;
+  aspect-ratio: 3;
+  background-size: 201% 600%;
+}
+.journal-empty {
+  padding: 1.25rem;
+}
+.journal-select {
+  display: none;
+}
+.journal-entry:has(.comic-page) {
+  padding: 1rem;
+}
+.journal-entry:has(.comic-page) h3 {
+  font-size: 1.6rem;
+}
+@media (max-width: 850px) {
+  .journal-index {
+    display: none;
+  }
+  .journal-select {
+    display: block;
+    width: calc(100% - 1rem);
+    margin: 0.45rem;
+  }
+  .journal-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .journal-tabs {
+    padding: 0;
+    gap: 0;
+    justify-content: space-evenly;
+  }
+  .journal-tabs button {
+    padding-inline: 0.22rem;
+    font-size: clamp(0.7rem, 3.2vw, 0.95rem);
+  }
+  .journal-tabs span {
+    margin: 0;
+  }
+}
+@media (max-width: 540px) {
+  .journal-profile {
+    display: block;
+  }
+  .journal-profile .portrait {
+    float: left;
+    width: 5rem;
+    margin: 0 0.8rem 0.65rem 0;
+  }
+  .journal-profile blockquote {
+    clear: both;
+  }
+  .journal-entry,
+  .journal-entry:has(.comic-page) {
+    padding: 0.85rem;
+  }
+  .journal header {
+    padding: 0.4rem 0.6rem;
+  }
+  .journal-button svg {
+    display: none;
+  }
+}

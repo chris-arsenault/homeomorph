@@ -1,9 +1,13 @@
 import { useMemo, useState } from "react";
+import { account, isWalk } from "../content/testimony";
+import { WalkVoice } from "./Story";
 import { campaign } from "../content/campaign";
-import { encounters } from "../content/encounters";
+import { deadline } from "../game/objectives";
 import { objectiveSummary, transition } from "../game/actions";
-import { key, WIDTH, HEIGHT } from "../game/board";
+import { key, unitAt } from "../game/board";
 import { debrief, dispatch, restart, rewind } from "../game/campaign";
+import { freeOrder } from "../game/outlook";
+import { forecastIntents } from "../game/intents";
 import type { Action, Battle, Command, Point, Session } from "../game/types";
 import { ActionPanel } from "./ActionPanel";
 import { Board } from "./Board";
@@ -16,15 +20,39 @@ interface Props {
   onChange: (session: Session) => void;
 }
 
-export function TacticalGame({ session, battle, onChange }: Props) {
-  const [action, setAction] = useState<Action>("move");
-  const [target, setTarget] = useState<Point>({ x: 1, y: 2 });
-  const [message, setMessage] = useState("Select a crew member to begin.");
+function nearbyTask({ battle, difficulty }: Session) {
+  if (!battle?.activeId) return;
+  return battle.objectives.find(
+    ({ position }) =>
+      transition(battle, { type: "act", action: "interact", target: position }, difficulty).legal
+  );
+}
+
+function lastVisit({ battle, flags }: Session) {
+  if (!battle || !isWalk(battle.mission)) return;
+  return battle.objectives.find(
+    (task) => account(battle.mission, task.id, flags)?.line === battle.log[battle.log.length - 1]
+  )?.position;
+}
+
+function useOrders({ session, battle, onChange }: Props) {
+  const actor = battle.units.find((unit) => unit.id === battle.activeId);
+  const [initialTask] = useState(() => nearbyTask(session));
+  const [action, setAction] = useState<Action>(() =>
+    initialTask ? "interact" : (freeOrder(battle, session.difficulty) ?? "move")
+  );
+  const [target, setTarget] = useState<Point>(
+    initialTask?.position ?? lastVisit(session) ?? actor?.position ?? battle.units[0].position
+  );
+  function locate(point: Point) {
+    setTarget(point);
+    const tile = document.getElementById(`tile-${key(point)}`);
+    tile?.focus({ preventScroll: true });
+    tile?.scrollIntoView({ block: "nearest", inline: "center" });
+  }
   const reachable = useMemo(() => {
-    const points = Array.from({ length: WIDTH * HEIGHT }, (_, index) => ({
-      x: index % WIDTH,
-      y: Math.floor(index / WIDTH),
-    }));
+    if (!battle.activeId || action === "guard") return new Set<string>();
+    const points = battle.tiles.flatMap((row, y) => [...row].map((_, x) => ({ x, y })));
     return new Set(
       points
         .filter(
@@ -34,47 +62,96 @@ export function TacticalGame({ session, battle, onChange }: Props) {
         .map(key)
     );
   }, [battle, action, session.difficulty]);
+
   function command(value: Command) {
-    const result = transition(battle, value, session.difficulty);
-    setMessage(result.message);
-    if (result.legal) onChange(dispatch(session, value));
-    if (value.type === "select") {
-      setAction("move");
-      const actor = battle.units.find((unit) => unit.id === value.unitId);
-      if (actor) setTarget(actor.position);
-    }
+    const next = dispatch(session, value);
+    if (next === session || !next.battle) return;
+    onChange(next);
+    const task = nearbyTask(next);
+    setAction(task ? "interact" : (freeOrder(next.battle, next.difficulty) ?? "move"));
+    if (value.type === "select")
+      locate(task?.position ?? battle.units.find((u) => u.id === value.unitId)!.position);
+    else if (task) setTarget(task.position);
   }
+
+  function pick(point: Point) {
+    setTarget(point);
+    const unit = unitAt(battle, point);
+    if (!actor && unit?.side === "crew") {
+      command({ type: "select", unitId: unit.id });
+      return;
+    }
+    if (!actor || action !== "move") return;
+    if (unit?.side === "enemy") setAction("strike");
+  }
+
+  return { action, target, reachable, command, pick, setTarget, setAction, locate };
+}
+
+export function TacticalGame(props: Props) {
+  const { session, battle, onChange } = props;
+  const orders = useOrders(props);
+  const queue = useMemo(() => forecastIntents(battle), [battle]);
+  const next = queue[0];
+  const last = battle.log[battle.log.length - 1] ?? "";
   return (
     <main className="tactical-game">
-      <MissionToolbar session={session} battle={battle} onChange={onChange} />
+      <MissionToolbar {...props} />
       <div className="tactical-layout">
-        <section className="board-column" aria-label="Board and actions">
-          <Board battle={battle} target={target} reachable={reachable} onTarget={setTarget} />
-          <p className="board-help">
-            Choose an action, inspect a tile, then confirm. Keyboard: Tab into the board, arrow keys
-            to move, Tab to the action controls.
-          </p>
-          <p className="status-message" role="status">
-            {message}
-          </p>
+        <div className="board-column">
+          <span className="pan-hint">Swipe the board sideways to see all objectives</span>
+          <Board
+            battle={battle}
+            target={orders.target}
+            reachable={orders.reachable}
+            action={orders.action}
+            onTarget={orders.setTarget}
+            onPick={orders.pick}
+            intent={next?.intent ?? null}
+          />
+          <div className="board-key">
+            <span>● Crew</span>
+            <span>◆ Objective</span>
+            {!isWalk(battle.mission) && <span>▬ Cover −1</span>}
+            {next && <span className="hostile">■ Enemy · dashed route</span>}
+          </div>
+          {!isWalk(battle.mission) && (
+            <p className="status-message" role="status">
+              {battle.activeId && battle.log.length === 1
+                ? "Select an action and target, then confirm."
+                : last}
+            </p>
+          )}
+          <details className="record">
+            <summary>Action record</summary>
+            <ol className="action-log">
+              {battle.log
+                .slice()
+                .reverse()
+                .map((line, index) => (
+                  <li key={index}>{line}</li>
+                ))}
+            </ol>
+          </details>
+        </div>
+        {battle.outcome === "playing" ? (
           <ActionPanel
             session={session}
             battle={battle}
-            action={action}
-            target={target}
-            onAction={setAction}
-            onCommand={command}
+            action={orders.action}
+            target={orders.target}
+            onAction={orders.setAction}
+            onCommand={orders.command}
           />
-          <details className="panel">
-            <summary>Action record</summary>
-            <ol className="action-log">
-              {battle.log.map((line, index) => (
-                <li key={`${index}-${line}`}>{line}</li>
-              ))}
-            </ol>
-          </details>
-        </section>
-        <MissionPanel battle={battle} difficulty={session.difficulty} />
+        ) : (
+          <Outcome target={orders.target} session={session} battle={battle} onChange={onChange} />
+        )}
+        <MissionPanel
+          battle={battle}
+          difficulty={session.difficulty}
+          queue={queue}
+          onLocate={orders.locate}
+        />
       </div>
     </main>
   );
@@ -83,42 +160,37 @@ export function TacticalGame({ session, battle, onChange }: Props) {
 function MissionToolbar({ session, battle, onChange }: Props) {
   const [confirmRestart, setConfirmRestart] = useState(false);
   const remaining =
-    session.difficulty.rewinds < 0
-      ? "Unlimited"
-      : String(session.difficulty.rewinds - session.rewindsUsed);
+    session.difficulty.rewinds < 0 ? "∞" : String(session.difficulty.rewinds - session.rewindsUsed);
+  const lastRound = deadline(battle.mission, session.difficulty);
+  const definition = campaign[battle.mission];
   return (
     <>
-      {" "}
       <header className="mission-header">
         <div>
           <p className="eyebrow">
-            Sequence {battle.mission + 1} of 10 · {session.difficulty.name}
+            {battle.mission + 1} / 10 · {definition.location} ·{" "}
+            {isWalk(battle.mission) ? "Story" : session.difficulty.name}
           </p>
-          <h1>{campaign[battle.mission].title}</h1>
+          <h1>{definition.title}</h1>
         </div>
-        <div className="round-badge">
+        <strong className="round-badge">
           Round {battle.round}
-          {encounters[battle.mission].deadline > 0 && ` / ${encounters[battle.mission].deadline}`}
-        </div>
-      </header>
-      <div className="battle-toolbar">
+          {lastRound > 0 && (battle.round === lastRound ? " · Last round" : ` / ${lastRound}`)}
+        </strong>
         <button
           type="button"
           disabled={!session.checkpoint || remaining === "0"}
-          onClick={() => {
-            onChange(rewind(session));
-          }}
+          onClick={() => onChange(rewind(session))}
         >
           Rewind activation · {remaining}
         </button>
         <button type="button" onClick={() => setConfirmRestart(true)}>
           Restart mission
         </button>
-        <span>Circle = crew · Square = enemy · ◇ = objective · Bar = cover</span>
-      </div>
+      </header>
       {confirmRestart && (
         <section className="confirmation" role="alertdialog" aria-label="Restart mission">
-          <p>Restart this mission? Earlier campaign choices and skills stay saved.</p>
+          <p>Restart this mission? Earlier choices and skills stay saved.</p>
           <button type="button" onClick={() => onChange(restart(session))}>
             Restart
           </button>
@@ -127,30 +199,28 @@ function MissionToolbar({ session, battle, onChange }: Props) {
           </button>
         </section>
       )}
-      <Outcome session={session} battle={battle} onChange={onChange} />
     </>
   );
 }
 
-function Outcome({ session, battle, onChange }: Props) {
+function victoryTitle(battle: Battle) {
+  return isWalk(battle.mission) ? "Accounts gathered" : "Route secured";
+}
+
+function Outcome({ session, battle, onChange, target }: Props & { target: Point }) {
+  const won = battle.outcome === "won";
   return (
-    <>
-      {" "}
-      {battle.outcome !== "playing" && (
-        <section className="outcome" role="status">
-          <h2>{battle.outcome === "won" ? "Route secured" : "Mission interrupted"}</h2>
-          <p>{objectiveSummary(battle)}</p>
-          {battle.outcome === "won" ? (
-            <button className="primary" type="button" onClick={() => onChange(debrief(session))}>
-              Continue to the crew&apos;s report
-            </button>
-          ) : (
-            <button className="primary" type="button" onClick={() => onChange(restart(session))}>
-              Retry without campaign penalty
-            </button>
-          )}
-        </section>
-      )}
-    </>
+    <section className="outcome panel" role="status">
+      <WalkVoice session={session} battle={battle} target={target} />
+      <h2>{won ? victoryTitle(battle) : "Mission interrupted"}</h2>
+      <p>{objectiveSummary(battle)}</p>
+      <button
+        className="primary"
+        type="button"
+        onClick={() => onChange(won ? debrief(session) : restart(session))}
+      >
+        {won ? "Continue to the crew’s report" : "Retry without campaign penalty"}
+      </button>
+    </section>
   );
 }

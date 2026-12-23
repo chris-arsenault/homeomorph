@@ -1,75 +1,72 @@
 # Skills and Progression
 
-The playable kit keeps the characters and branch identities below. Exact current costs and effects
-come from `frontend/src/content/abilities.ts`, which supplies both deployment descriptions and
-action controls. The gray-box adaptations are explicit: Clear Order moves an adjacent ally toward
-the next objective; Known Way opens an internal passage for the mission; Open Corridor jams nearby
-enemies; Good Brace grants Guard when building; Neighborhood Grid lays a straight cover line;
-Return Order persuades a coordinator to stand down; Full Record copies a visible enemy weapon.
-Read Threshold grants one movement range while all shifts remain public information. Movement
-grants are bounded by AP or once-per-activation limits; Second Plan alone grants another activation.
-These decisions make the complete kit executable without adding a second action economy.
+Crew members begin with two core actions. Unlock a choice for every worker after Receiving Light,
+The Unreceived and The Quiet Map (missions 1, 3 and 5). This puts a full kit in the player's hands
+for all three final combat missions. Nera joins with all three choices available. Choose one of
+two skills at each tier independently and change any unlocked choice at deployment.
 
-Progression expands decisions without creating build traps. Each protagonist has a fixed core kit
-and two thematic branches with three tiers. After missions 2, 5, and 7, the player selects one of
-the two skills at the new tier for every protagonist. Earlier choices do not lock a branch, so each
-character has eight complete builds rather than a combinatorial tree.
+The dock escape prompts a review of emergency drills. The households share their own ways
+through the shell after the crew gets them back on the line. These options can wait until the
+archive deployment. Nera brings the expedition’s procedures to a crew that now has the full
+transition map. The last three fights ask which of those techniques to use.
 
-There are no experience points, gear levels, currencies, respec costs, or randomized rewards.
-Before a mission, the player may switch any unlocked tier choice. Story difficulty also allows
-switching during deployment without first completing the prior mission.
+The default selection is the first skill at each tier. A saved battle keeps its deployed kit
+through the encounter. A combat deployment fills any newly available tiers from the defaults. The two story walks keep the previous roster, set skill loadouts aside and offer Move, Interact and Iven’s Traverse.
+The game has no experience points, gear levels or currencies.
 
 ## Mara — Anchor / Coordinator
 
-| Tier | Anchor                                                                           | Coordinator                                                            |
-| ---- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| 1    | **Holdfast:** Guard also makes Mara Braced                                       | **Clear Order:** give an adjacent ally one movement-only AP            |
-| 2    | **Shelter Line:** adjacent allies share Mara's cover                             | **Hand Signal:** retarget one declared enemy intent to Mara if legal   |
-| 3    | **Here We Stand:** 2 AP; allies within two tiles gain Guard and clear Restrained | **Second Plan:** once per mission, ready an ally who has already acted |
+| Tier | Anchor                                                                           | Coordinator                                                                      |
+| ---- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| 1    | **Holdfast:** Guard also makes Mara Braced                                       | **Clear Order:** move an adjacent ally up to two tiles toward an unfinished task |
+| 2    | **Shelter Line:** adjacent allies share Mara's cover                             | **Hand Signal:** retarget one declared enemy intent to Mara if legal             |
+| 3    | **Here We Stand:** 2 AP; allies within two tiles gain Guard and clear Restrained | **Second Plan:** once per mission, ready an ally who has already acted           |
 
 Core: **Set Point** places one temporary cover brace; **Steady** grants Guard to an adjacent ally.
 
 ## Iven — Pathfinder / Opportunist
 
-| Tier | Pathfinder                                                                       | Opportunist                                                                     |
-| ---- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| 1    | **Read Threshold:** preview a shift one additional round early and gain one move | **Angle Found:** strikes after moving gain one power                            |
-| 2    | **Slip Route:** move through one occupied allied tile and one closed threshold   | **Pass It On:** defeating or persuading a Marked target marks the nearest enemy |
-| 3    | **Known Way:** once per mission, connect two mapped gates until round end        | **Already Gone:** after striking, move up to full range without reactions       |
+| Tier | Pathfinder                                                                | Opportunist                                                            |
+| ---- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| 1    | **Read Threshold:** gain one movement tile                                | **Angle Found:** strikes after moving gain one power                   |
+| 2    | **Slip Route:** move up to three tiles through walls or units             | **Pass It On:** incapacitating a Marked target marks the nearest enemy |
+| 3    | **Known Way:** open one internal wall within three tiles for this mission | **Already Gone:** move up to five tiles free once after a strike       |
 
 Core: **Quick Mark** marks a visible target; **Traverse** moves farther than the standard Move.
 
 ## Sela — Triage / Advocate
 
-| Tier | Triage                                                                                    | Advocate                                                                      |
-| ---- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| 1    | **Field Care:** Assist restores two vitality instead of one                               | **Terms Spoken:** surrender threshold applies one vitality earlier            |
-| 2    | **Stabilize:** an incapacitated adjacent ally returns with two vitality, once per mission | **Witness:** enemies adjacent to Sela cannot receive command bonuses          |
-| 3    | **Nobody Lost:** 2 AP; clear all conditions in a two-tile area                            | **Open Corridor:** create a three-tile zone enemies will not enter this round |
+| Tier | Triage                                                                                    | Advocate                                                                 |
+| ---- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| 1    | **Field Care:** Assist restores two vitality instead of one                               | **Terms Spoken:** surrender threshold applies one vitality earlier       |
+| 2    | **Stabilize:** an incapacitated adjacent ally returns with two vitality, once per mission | **Witness:** enemies adjacent to Sela cannot receive command bonuses     |
+| 3    | **Nobody Lost:** heal one and clear harmful conditions within two tiles for 2 AP          | **Open Corridor:** jam pending enemy actions within three tiles for 2 AP |
 
 Core: **Treat** restores one vitality and clears Marked; **Call Down** invites an eligible enemy to
 surrender when isolated.
 
 ## Tarn — Builder / Breaker
 
-| Tier | Builder                                                                   | Breaker                                                                |
-| ---- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| 1    | **Good Brace:** constructed cover has two integrity                       | **Shear Pin:** strikes against devices gain two power                  |
-| 2    | **Bypass:** interact with mechanisms from two tiles away                  | **Make a Door:** destroy one designated weak wall per mission          |
-| 3    | **Neighborhood Grid:** link two braces so both project cover between them | **Clean Stop:** disable a machine without triggering its defeat effect |
+| Tier | Builder                                                      | Breaker                                                               |
+| ---- | ------------------------------------------------------------ | --------------------------------------------------------------------- |
+| 1    | **Good Brace:** placing cover gives Tarn Guard               | **Shear Pin:** Tool Strike gains two power against machines           |
+| 2    | **Bypass:** interact with mechanisms from two tiles away     | **Make a Door:** open one adjacent internal wall per mission          |
+| 3    | **Neighborhood Grid:** lay a line of up to three cover tiles | **Clean Stop:** disable a visible machine within three tiles for 2 AP |
 
 Core: **Brace** places temporary cover; **Tool Strike** deals high adjacent damage to armor and devices.
 
 ## Nera — Interdictor / Witness
 
-| Tier | Interdictor                                                               | Witness                                                                        |
-| ---- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| 1    | **Countermand:** Jam an enemy whose intent targets an objective           | **Known Procedure:** reveal reinforcement tiles and timing immediately         |
-| 2    | **Return Order:** force a coordinator's granted intent back onto itself   | **Chain of Custody:** evidence interactions cost zero AP once per activation   |
-| 3    | **Stand Down:** 2 AP; all eligible human enemies in three tiles surrender | **Full Record:** copy one enemy command skill for the remainder of the mission |
+| Tier | Interdictor                                                                           | Witness                                                                        |
+| ---- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| 1    | **Countermand:** jam a visible enemy within four tiles                                | **Known Procedure:** reserves arrive without Guard                             |
+| 2    | **Return Order:** make a visible coordinator within four tiles stand down             | **Chain of Custody:** the first Interact each activation costs zero AP         |
+| 3    | **Stand Down:** isolated humans within three tiles at 1–3 vitality surrender for 2 AP | **Full Record:** copy a visible enemy’s weapon power and range for the mission |
 
-Core: **Interpose** changes a visible intent's target to Nera when legal; **Service Codes** disables
-an adjacent Safekeeping device.
+**Interpose** redirects a pending strike at an ally to Nera if the attacker can legally hit
+her from its declared destination. It respects the surveyor's fixed aim. **Service Codes**
+disables an adjacent drone or contributes two progress to a Safekeeping lock relay or
+Renn's central lock. Nacre's anchors and the passage lane use ordinary interactions.
 
 ## Tuning constraints
 

@@ -1,5 +1,8 @@
-import { useState } from "react";
+import { Journal } from "./components/Journal";
+import { Interlude } from "./components/Comic";
+import { useLayoutEffect, useState } from "react";
 import { Briefing, Debrief, Ending, Welcome } from "./components/CampaignFlow";
+import { Sound } from "./components/Sound";
 import { TacticalGame } from "./components/TacticalGame";
 import { useCampaign } from "./components/useCampaign";
 import { newSession } from "./game/campaign";
@@ -12,6 +15,7 @@ function Screen({
   session,
   onChange,
 }: Readonly<{ session: Session; onChange: (session: Session) => void }>) {
+  if (session.stage === "interlude") return <Interlude session={session} onChange={onChange} />;
   if (session.stage === "briefing") return <Briefing session={session} onChange={onChange} />;
   if (session.stage === "debrief") return <Debrief session={session} onChange={onChange} />;
   if (session.stage === "ending") return <Ending session={session} />;
@@ -36,13 +40,19 @@ interface ToolProps {
   loading: boolean;
   onImport: (file: File | undefined) => Promise<void>;
   onNew: () => void;
+  storageMessage: string;
 }
 
-function CampaignTools({ session, loading, onImport, onNew }: ToolProps) {
+function CampaignTools({ session, loading, onImport, onNew, storageMessage }: ToolProps) {
   return (
     <header className="app-bar">
       <span className="wordmark">HOMEOMORPH</span>
+      <span className="save-status" role="status">
+        {storageMessage}
+      </span>
+      <Sound session={session} />
       <nav aria-label="Campaign tools">
+        <Journal session={session} person={null} />
         {session && (
           <button type="button" onClick={() => exportSession(session)}>
             Export save
@@ -67,7 +77,7 @@ function CampaignTools({ session, loading, onImport, onNew }: ToolProps) {
           </button>
         )}
         <label className="text-size">
-          Text size
+          <span>Text size</span>
           <select
             defaultValue="normal"
             aria-label="Text size"
@@ -131,10 +141,22 @@ function EntryScreen({
   return <Welcome onStart={start} />;
 }
 
+function useScreenFocus(session: Session | null) {
+  useLayoutEffect(() => {
+    const title = document.querySelector("main h1");
+    if (title instanceof HTMLElement) {
+      title.tabIndex = -1;
+      title.focus({ preventScroll: true });
+    }
+    window.scrollTo(0, 0);
+  }, [session?.stage, session?.mission, session?.battle?.outcome]);
+}
+
 function App() {
   const { session, setSession, loading, storageMessage, setStorageMessage } = useCampaign();
   const [confirmNew, setConfirmNew] = useState(false);
   const [pendingImport, setPendingImport] = useState<Session | null>(null);
+  useScreenFocus(session);
   async function importFile(file: File | undefined) {
     if (!file) return;
     try {
@@ -163,10 +185,13 @@ function App() {
   }
   return (
     <>
-      <CampaignTools session={session} loading={loading} onImport={importFile} onNew={openNew} />
-      <p className="save-status" role="status">
-        {storageMessage}
-      </p>
+      <CampaignTools
+        session={session}
+        loading={loading}
+        onImport={importFile}
+        onNew={openNew}
+        storageMessage={storageMessage}
+      />
       {confirmNew && (
         <Confirmation
           title="Replace this campaign?"
@@ -194,9 +219,6 @@ function App() {
         />
       )}
       <EntryScreen loading={loading} session={session} onChange={setSession} />
-      <footer className="app-footer">
-        Local campaign · Deterministic tactics · Gray-box build
-      </footer>
     </>
   );
 }

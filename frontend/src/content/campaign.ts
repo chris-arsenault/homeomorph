@@ -7,7 +7,7 @@ export const campaign = [
     act: "I",
     title: "Before the Turn",
     location: "Turnward depot",
-    objective: "Inspect three thresholds and move residents before a routine test shift.",
+    objective: "Inspect the west and north thresholds and guide residents to shelter.",
     teaches: ["movement", "interaction", "cover", "shift preview"],
   },
   {
@@ -16,7 +16,7 @@ export const campaign = [
     act: "I",
     title: "Receiving Light",
     location: "Contact dock",
-    objective: "Escort the survey team, then extract when emergency custody begins.",
+    objective: "Guide the surveyors, inspect the anchor and open the market exit.",
     teaches: ["strike", "guard", "incapacitation", "retrieval officer"],
   },
   {
@@ -26,7 +26,7 @@ export const campaign = [
     title: "Emergency Custody",
     location: "Receiving concourse",
     objective: "Open an escape route and recover the public transit keys.",
-    teaches: ["enemy intent", "marked", "brace carrier"],
+    teaches: ["paired work", "departure auxiliary", "brace carrier"],
   },
   {
     id: "the-unreceived",
@@ -35,7 +35,7 @@ export const campaign = [
     title: "The Unreceived",
     location: "Residential shell",
     objective: "Reach households omitted from the official evacuation register.",
-    teaches: ["restrained", "drone", "assist", "live shift"],
+    teaches: ["holding a line", "drone", "assist"],
   },
   {
     id: "willing-passage",
@@ -43,8 +43,8 @@ export const campaign = [
     act: "II",
     title: "Willing Passage",
     location: "Orchard reservoir",
-    objective: "Escort voluntary evacuees to a civilian transport.",
-    teaches: ["escort group", "departure auxiliary", "third party"],
+    objective: "Hear four accounts and decide who keeps the passenger list.",
+    teaches: [],
   },
   {
     id: "the-quiet-map",
@@ -53,7 +53,7 @@ export const campaign = [
     title: "The Quiet Map",
     location: "Civic archive",
     objective: "Recover transition records and transmit the concealed forecast.",
-    teaches: ["surveyor lane", "evidence", "alternate route"],
+    teaches: ["surveyor lane", "field coordinator", "evidence"],
   },
   {
     id: "a-safe-shape",
@@ -71,7 +71,7 @@ export const campaign = [
     title: "Terms of Survival",
     location: "Assembly chamber",
     objective: "Keep the open assembly broadcasting through three testimony rounds.",
-    teaches: ["field coordinator", "defensive movement", "surrender cascade"],
+    teaches: [],
   },
   {
     id: "homeomorph",
@@ -80,7 +80,7 @@ export const campaign = [
     title: "Homeomorph",
     location: "Central anchor",
     objective: "Repair the anchors, disable the lock, and preserve voluntary passage.",
-    teaches: ["mastery", "combined shifts"],
+    teaches: [],
   },
   {
     id: "aftershape",
@@ -89,6 +89,6 @@ export const campaign = [
     title: "Aftershape",
     location: "Turnward depot",
     objective: "Walk the changed district and submit Crew Seven's public report.",
-    teaches: ["consequence", "reflection"],
+    teaches: [],
   },
 ] as const satisfies readonly MissionDefinition[];

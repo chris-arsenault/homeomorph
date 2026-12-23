@@ -1,5 +1,6 @@
 import { encounters } from "../content/encounters";
-import { getAbility, applyAbility } from "./abilities";
+import { isHold, optionalDeadline, prerequisite, work } from "./objectives";
+import { getAbility, applyAbility, restoreAlly } from "./abilities";
 import {
   alive,
   clear,
@@ -30,25 +31,20 @@ function interactionTarget({ battle, actor, target, difficulty }: Context) {
   if (!objective || distance(actor.position, target) > range)
     throw new Error(`Choose an objective within ${range} tile(s).`);
   if (objective.progress >= objective.needed) throw new Error("This objective is complete.");
-  if (objective.optional && battle.round > 7 + difficulty.optionalRounds)
+  if (objective.optional && battle.round > optionalDeadline(battle, difficulty))
     throw new Error("This optional opportunity has closed.");
-  requireObjectiveOrder(battle, objective.id, objective.optional);
+  if (isHold(battle, objective))
+    throw new Error("Hold this tile or a neighboring tile at round end. No interaction needed.");
+  const first = prerequisite(battle, objective);
+  if (first) throw new Error(`Complete ${first.name} first.`);
   return objective;
-}
-
-function requireObjectiveOrder(battle: Battle, id: string, optional: boolean): void {
-  if (![4, 5].includes(battle.mission) || optional) return;
-  const first = battle.objectives.find((entry) => !entry.optional && entry.progress < entry.needed);
-  if (first && first.id !== id) throw new Error(`Complete ${first.name} first.`);
 }
 
 function interact(context: Context): string {
   const { battle, actor } = context;
   const objective = interactionTarget(context);
-  objective.progress += 1;
-  battle.pressure = Math.max(0, battle.pressure - 1);
   actor.used.push("turn-interact");
-  return `${objective.name}: ${objective.progress}/${objective.needed}.${objective.progress === objective.needed ? " Complete." : ""}`;
+  return work(battle, objective, actor);
 }
 
 const handlers: Partial<Record<Action, Handler>> = {
@@ -75,12 +71,9 @@ const handlers: Partial<Record<Action, Handler>> = {
   },
   assist: ({ battle, actor, target }) => {
     const ally = unitAt(battle, target);
-    if (!ally || ally.side !== actor.side || distance(actor.position, target) > 1)
-      throw new Error("Choose an adjacent standing ally.");
-    const healing = actor.skills.includes("sela-field-care") ? 2 : 1;
-    ally.vitality = Math.min(ally.maximumVitality, ally.vitality + healing);
-    clear(ally, "restrained");
-    return `${ally.name} recovers up to ${healing} vitality and clears Restrained.`;
+    if (!ally || ally.side !== actor.side || distance(actor.position, target) !== 1)
+      throw new Error("Choose an adjacent standing ally who is hurt or restrained.");
+    return restoreAlly(ally, actor.skills.includes("sela-field-care") ? 2 : 1, "restrained");
   },
   interact,
 };
@@ -108,7 +101,7 @@ function act(battle: Battle, action: Action, target: Point, difficulty: Difficul
     : applyAbility(battle, actor, target, item!);
   battle.ap -= cost;
   battle.log.push(message);
-  checkOutcome(battle);
+  checkOutcome(battle, difficulty);
   return message;
 }
 
@@ -150,10 +143,14 @@ export function transition(source: Battle, command: Command, difficulty: Difficu
 }
 
 export function objectiveSummary(battle: Battle): string {
-  if (battle.outcome === "lost")
-    return battle.pressure >= 8
-      ? "The stabilization lock reached full pressure."
-      : "The crew or mission deadline could not hold.";
+  if (battle.outcome === "lost") {
+    if (battle.pressure >= 8) return "The stabilization lock reached full pressure.";
+    if (!battle.units.some((unit) => unit.side === "crew" && alive(unit)))
+      return "All four crew members were incapacitated.";
+    if (battle.objectives.some((o) => isHold(battle, o) && o.progress < o.needed))
+      return "Too few rounds left to hold the line. Keep a worker on or beside marker 3 at round end.";
+    return "The deadline passed with unfinished objectives.";
+  }
   if (battle.outcome === "won") return encounters[battle.mission].resolution;
   return "Complete the required objectives. Fighting is optional; incapacitation is reversible.";
 }

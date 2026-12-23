@@ -1,52 +1,50 @@
-import type { Point } from "./types";
+import type { Point, TaskDefinition } from "./types";
 import boards from "./boards.json";
-
-export interface TaskDefinition {
-  id: string;
-  name: string;
-  position: Point;
-  needed: number;
-  optional: boolean;
-  flag: string | null;
-}
 
 export interface Encounter {
   map: keyof typeof boards.maps;
   briefing: string;
   resolution: string;
   tasks: TaskDefinition[];
-  enemies: string[];
+  enemies: { id: string; position: Point }[];
   shiftRound: number;
   deadline: number;
-  holdRounds: number;
+  hold: { task: string; label: string } | null;
   reinforcement: string | null;
   choices: readonly [string, string, string][];
 }
 
-function task(id: string, name: string, x: number, y: number, needed = 1): TaskDefinition {
-  return { id, name, position: { x, y }, needed, optional: false, flag: null };
+function task(
+  id: string,
+  name: string,
+  x: number,
+  y: number,
+  needed = 1,
+  flag: string | null = null
+): TaskDefinition {
+  return { id, name, position: { x, y }, needed, optional: flag !== null, flag };
 }
 
-function optional(id: string, name: string, x: number, y: number, flag: string): TaskDefinition {
-  return { ...task(id, name, x, y), optional: true, flag };
+function post(id: string, x: number, y: number) {
+  return { id, position: { x, y } };
 }
 
 export const encounters: readonly Encounter[] = [
   {
+    hold: null,
     map: "depot",
     briefing:
-      "Mara: Before the Turn, we check the routes people actually use. Inspect the three thresholds. The violet threshold closes at round 3; the upper passage opens. Nobody is an enemy here.",
+      "Mara: The streets will shift for three days. Check the west and north thresholds and get the last chairs into shelter. When round 2 starts, the violet crossing closes and the upper passage opens.",
     resolution:
-      "Iven: Three thresholds, three different answers. Good thing we came to look. The residents move safely before the test shift.",
+      "The last wheelchair rolls into shelter. Behind the old dispatch desk, a strip of loose tile comes away in Iven’s hand.",
     tasks: [
       task("west", "Inspect west threshold", 3, 2),
       task("north", "Brace north threshold", 8, 2),
       task("residents", "Guide residents to shelter", 9, 6),
     ],
     enemies: [],
-    shiftRound: 3,
+    shiftRound: 2,
     deadline: 0,
-    holdRounds: 0,
     reinforcement: null,
     choices: [
       [
@@ -57,21 +55,21 @@ export const encounters: readonly Encounter[] = [
     ],
   },
   {
+    hold: null,
     map: "receiving",
     briefing:
-      "Sela: The surveyors came offering help. Now their commander calls this custody. Collect the survey team at the dock, inspect the anchor, and open the market exit. We need a route out, not a battlefield.",
+      "Sela: The surveyors found a crack. Their commander just declared emergency custody. Get the survey team off the dock, check the anchor and open the market exit. People are being taken aboard against their will.",
     resolution:
-      "Renn: Emergency custody remains in effect. Mara closes the channel. The surveyors have seen the damage with their own eyes; that knowledge belongs to everyone.",
+      "The market shutters lift. Above the noise of the crowd, Commander Ossa Renn asks for a private line to the crew.",
     tasks: [
       task("survey", "Guide surveyors from the dock", 4, 2),
       task("anchor", "Inspect damaged anchor", 9, 2),
       task("exit", "Open market escape", 9, 6),
-      optional("equipment", "Preserve survey equipment", 7, 7, "shared-repair"),
+      task("equipment", "Preserve survey equipment", 7, 7, 1, "shared-repair"),
     ],
-    enemies: ["retrieval-officer", "retrieval-officer"],
-    shiftRound: 4,
-    deadline: 12,
-    holdRounds: 0,
+    enemies: [post("retrieval-officer", 6, 3), post("retrieval-officer", 8, 5)],
+    shiftRound: 2,
+    deadline: 7,
     reinforcement: null,
     choices: [
       [
@@ -87,25 +85,30 @@ export const encounters: readonly Encounter[] = [
     ],
   },
   {
+    hold: null,
     map: "receiving",
     briefing:
-      "Tarn: Transit keys in the east office. Two public exits under lock. Take the keys and open both routes. The brace carrier protects the officer; approach from another lane or draw them away.",
+      "Tarn: That drain runs to the east office. Recover the keys there and free the concourse. The lock has three catches. Send a pair to work faster, or split up to reach the passengers.",
     resolution:
-      "Mara: We are not waiting for permission to maintain our home. Crew Seven now has a working transit route through Receiving.",
+      "The boards light up. One of the transit keys releases six years of mail for Iven Ro. Then a call comes through.",
     tasks: [
       task("keys", "Recover transit keys", 9, 2),
-      task("route", "Release concourse lock", 9, 6, 2),
-      optional("detained", "Release detained passengers", 7, 1, "open-passage"),
+      task("route", "Release concourse lock", 9, 6, 3),
+      task("detained", "Release detained passengers", 7, 1, 2, "open-passage"),
     ],
-    enemies: ["retrieval-officer", "brace-carrier", "retrieval-officer"],
-    shiftRound: 4,
-    deadline: 12,
-    holdRounds: 0,
+    enemies: [
+      post("retrieval-officer", 6, 6),
+      post("brace-carrier", 7, 6),
+      post("retrieval-officer", 6, 2),
+      post("departure-auxiliary", 9, 1),
+    ],
+    shiftRound: 3,
+    deadline: 7,
     reinforcement: "retrieval-officer",
     choices: [
       [
         "mercy",
-        "Offer the detained officers safe passage",
+        "Give the retreating officers safe passage",
         "An officer reports that Crew Seven kept its word.",
       ],
       [
@@ -118,19 +121,24 @@ export const encounters: readonly Encounter[] = [
   {
     map: "civic",
     briefing:
-      "Sela: These households are missing from the evacuation register. Reach all three and reconnect their routes. A restraint drone tethers people it cannot classify. Assist clears restraint; damage breaks the drone's hold.",
+      "Sela: Three kitchens marked empty. I can hear someone knocking on the pipe. Reconnect the west and east lines. The switch in the lower kitchen springs back. Somebody has to hold it down while they answer.",
     resolution:
-      "Sela: They were never missing. Someone stopped counting them. The households are connected again, and their names enter the public record.",
+      "Sela listens until the last household answers. She lays the evacuation register next to Mara’s work sheet.",
     tasks: [
       task("house-a", "Reconnect west household", 4, 1),
-      task("house-b", "Reconnect east household", 9, 3),
-      task("house-c", "Reconnect lower household", 9, 7),
-      optional("medic", "Protect the field medic", 6, 6, "mercy"),
+      task("house-b", "Reconnect east household", 9, 3, 2),
+      task("house-c", "Hold the kitchen line", 9, 7, 2),
+      task("medic", "Protect the field medic", 6, 6, 2, "mercy"),
     ],
-    enemies: ["restraint-drone", "retrieval-officer", "brace-carrier"],
+    enemies: [
+      post("restraint-drone", 4, 5),
+      post("retrieval-officer", 6, 3),
+      post("brace-carrier", 7, 3),
+      post("retrieval-officer", 8, 7),
+    ],
     shiftRound: 3,
-    deadline: 12,
-    holdRounds: 0,
+    deadline: 6,
+    hold: { task: "house-c", label: "Kitchen line" },
     reinforcement: "restraint-drone",
     choices: [
       [
@@ -146,22 +154,22 @@ export const encounters: readonly Encounter[] = [
     ],
   },
   {
+    hold: null,
     map: "orchard",
     briefing:
-      "Ari: Leaving is my choice. Help us cross the reservoir without giving either side our future. Open the route in order: gathering point, orchard crossing, civilian transport. Each step moves the evacuees to the next shelter.",
+      "Ari: The pilots have a truce until we cast off. We’ve got four different answers to a simple question. Who gets to see the passenger book?",
     resolution:
-      "Ari: We can love this place from somewhere else. The transport departs by consent, with its passengers alive and its route still open.",
+      "The ferry sounds its whistle. Ari Tann lays the passenger book on the rail and offers Eni Ro a pen.",
     tasks: [
-      task("gather", "Gather voluntary evacuees", 4, 2),
-      task("crossing", "Escort to orchard shelter", 7, 4),
-      task("transport", "Escort onto civilian transport", 10, 6),
-      optional("guide", "Persuade the local guide", 8, 1, "mercy"),
+      task("gather", "Meet Ari at the gate", 4, 2),
+      task("crossing", "Find Sela at the shelter", 7, 4),
+      task("transport", "Visit Eni on deck", 10, 6),
+      task("guide", "Join Iven and the guide", 8, 1),
     ],
-    enemies: ["departure-auxiliary", "retrieval-officer", "restraint-drone"],
-    shiftRound: 4,
-    deadline: 12,
-    holdRounds: 0,
-    reinforcement: "departure-auxiliary",
+    enemies: [],
+    shiftRound: 0,
+    deadline: 0,
+    reinforcement: null,
     choices: [
       [
         "public-passengers",
@@ -181,21 +189,27 @@ export const encounters: readonly Encounter[] = [
     ],
   },
   {
+    hold: null,
     map: "works",
     briefing:
-      "Iven: The archive is still here. It is the door that moved. Recover both records and transmit the forecast. The surveyor commits to a firing lane; step away before it resolves.",
+      "Iven: The archive is still here. It is the door that moved. Recover both records in either order, then transmit the forecast. Their coordinator strengthens nearby attacks. Surveyors aim at a tile. Step off it before they fire.",
     resolution:
-      "Tarn: The Assembly hid the failing anchors. The Safekeeping's lock is making them worse. Now both facts are public.",
+      "The districts hear the warning. Before Iven can send the records, the officer from the ferry puts down her weapon. Her badge reads Nera Quill.",
     tasks: [
-      task("record-a", "Recover transition records", 8, 1),
-      task("record-b", "Recover concealed forecast", 9, 6),
-      task("transmit", "Transmit the Quiet Map", 10, 4, 2),
-      optional("privacy", "Redact private medical routes", 6, 7, "private-records"),
+      task("record-a", "Recover transition records", 8, 1, 2),
+      task("record-b", "Recover concealed forecast", 9, 6, 2),
+      task("transmit", "Transmit the Quiet Map", 10, 4, 3),
+      task("privacy", "Redact private medical routes", 6, 7, 2, "private-records"),
     ],
-    enemies: ["surveyor", "brace-carrier", "retrieval-officer"],
+    enemies: [
+      post("surveyor", 4, 1),
+      post("field-coordinator", 9, 4),
+      post("retrieval-officer", 6, 4),
+      post("surveyor", 10, 6),
+      post("restraint-drone", 8, 4),
+    ],
     shiftRound: 3,
-    deadline: 12,
-    holdRounds: 0,
+    deadline: 7,
     reinforcement: "retrieval-officer",
     choices: [
       [
@@ -211,21 +225,28 @@ export const encounters: readonly Encounter[] = [
     ],
   },
   {
+    hold: null,
     map: "works",
     briefing:
-      "Nera: I was ordered to destroy those records. I refused. Let me help stop the lock. Disable three relays; engineers add lock pressure when left uninterrupted. At eight pressure the anchors fail.",
+      "Nera: I know the service codes. We can cut all three relays. The network adds one pressure each round until we finish a relay. Each engineer adds another on their turn. At eight pressure the anchors fail.",
     resolution:
-      "Vale: Your map predicts the damage my equipment is causing. I should have listened before I installed it. The relays fall silent.",
+      "The relays fall silent. Kero Vale, the expedition’s senior engineer, asks to see the orchard supply line.",
     tasks: [
-      task("relay-a", "Disable upper lock relay", 8, 1, 2),
-      task("relay-b", "Disable central lock relay", 10, 4, 2),
-      task("relay-c", "Disable lower lock relay", 8, 7, 2),
-      optional("vale", "Secure Vale's tools and team", 6, 6, "shared-repair"),
+      task("relay-a", "Disable upper lock relay", 8, 1, 3),
+      task("relay-b", "Disable central lock relay", 10, 4, 3),
+      task("relay-c", "Disable lower lock relay", 8, 7, 3),
+      task("vale", "Secure Vale's tools and team", 6, 6, 2, "shared-repair"),
     ],
-    enemies: ["lock-engineer", "linebreaker-rig", "retrieval-officer"],
+    enemies: [
+      post("lock-engineer", 9, 3),
+      post("linebreaker-rig", 6, 4),
+      post("retrieval-officer", 4, 6),
+      post("brace-carrier", 7, 2),
+      post("retrieval-officer", 8, 2),
+      post("restraint-drone", 6, 7),
+    ],
     shiftRound: 4,
-    deadline: 12,
-    holdRounds: 0,
+    deadline: 7,
     reinforcement: "lock-engineer",
     choices: [
       [
@@ -242,26 +263,33 @@ export const encounters: readonly Encounter[] = [
   },
   {
     map: "civic",
+    hold: { task: "relay-c", label: "Broadcast" },
     briefing:
-      "Mara: No closed committee this time. Activate the three public relays and keep the crew standing through round 4. The field coordinator strengthens the first ready ally; disrupt its command or separate them.",
+      "Mara: The committee cut the public feed. The cook from the lower kitchen has offered us a microphone and the use of her table. Connect both testimonies and give them three rounds on air.",
     resolution:
-      "Mora admits the concealment on an open channel. Testimony crosses the custody lines. Some Safekeeping officers lower their weapons.",
+      "The emergency committee loses its vote. For the first time, residents on both sides of the crossing can question Convenor Jalen Mora directly.",
     tasks: [
       task("relay-a", "Connect residents' testimony", 4, 1),
       task("relay-b", "Connect departure testimony", 9, 3),
-      task("relay-c", "Open the Assembly broadcast", 9, 7, 2),
-      optional("witness", "Protect independent witnesses", 6, 6, "local-truth"),
+      task("relay-c", "Hold the kitchen microphone", 9, 7, 3),
+      task("witness", "Protect independent witnesses", 6, 6, 2, "local-truth"),
     ],
-    enemies: ["field-coordinator", "retrieval-officer", "brace-carrier", "departure-auxiliary"],
+    enemies: [
+      post("field-coordinator", 4, 4),
+      post("retrieval-officer", 4, 3),
+      post("brace-carrier", 6, 4),
+      post("departure-auxiliary", 7, 7),
+      post("retrieval-officer", 8, 3),
+      post("restraint-drone", 7, 6),
+    ],
     shiftRound: 3,
-    deadline: 12,
-    holdRounds: 4,
+    deadline: 7,
     reinforcement: "retrieval-officer",
     choices: [
       [
         "mora-speaks",
         "Let Mora answer last",
-        "The Assembly commits its resources to public repair.",
+        "Mora must open the committee minutes to the households.",
       ],
       ["ari-trusted", "Give Ari the final word", "Civilian crews protect the passage lane."],
       [
@@ -272,22 +300,29 @@ export const encounters: readonly Encounter[] = [
     ],
   },
   {
+    hold: null,
     map: "anchor",
     briefing:
-      "Mara: Three anchors, Renn's lock, and a passage lane. We need all of them. Our earlier choices determine who helps. The Long Turn closes the middle threshold at round 3 and reopens it at round 6. Every route change is shown before it happens.",
+      "Mara: Three anchors to repair. One lane to keep open. Renn’s lock adds one pressure each round until we cut it. The middle crossing closes in round 3 and returns in round 6. Check who answered our call before you split up.",
     resolution:
-      "Nacre completes the Turn. Water reaches the orchards through a connection nobody could have preserved by freezing the old map. The passage ships depart. Renn's custody order no longer has a network to enforce it.",
+      "The last anchor catches. As the central lock drops out, a pipe runs cold under Mara’s hand. Someone opens the command channel.",
     tasks: [
-      task("anchor-a", "Repair upper anchor", 4, 1, 2),
-      task("anchor-b", "Repair east anchor", 9, 2, 2),
-      task("anchor-c", "Repair lower anchor", 8, 7, 2),
-      task("renn", "Disable Renn's central lock", 10, 4, 2),
+      task("anchor-a", "Repair upper anchor", 4, 1, 3),
+      task("anchor-b", "Repair east anchor", 9, 2, 3),
+      task("anchor-c", "Repair lower anchor", 8, 7, 3),
+      task("renn", "Disable Renn's central lock", 10, 4, 3),
       task("passage", "Keep voluntary passage open", 10, 7),
     ],
-    enemies: ["lock-engineer", "field-coordinator", "linebreaker-rig", "surveyor"],
+    enemies: [
+      post("surveyor", 4, 4),
+      post("retrieval-officer", 4, 6),
+      post("field-coordinator", 6, 3),
+      post("linebreaker-rig", 6, 4),
+      post("lock-engineer", 9, 4),
+      post("lock-engineer", 7, 7),
+    ],
     shiftRound: 3,
-    deadline: 12,
-    holdRounds: 0,
+    deadline: 8,
     reinforcement: "retrieval-officer",
     choices: [
       [
@@ -303,11 +338,12 @@ export const encounters: readonly Encounter[] = [
     ],
   },
   {
+    hold: null,
     map: "depot",
     briefing:
       "Iven: Same depot. Different garden through the door. Walk the district and speak with five people before filing our report. There is no deadline and nobody to fight.",
     resolution:
-      "Crew Seven submits its report. Nacre remains a home because the people who live here can change it, leave it, and hold its institutions to account.",
+      "The depot door now opens onto the orchard. Five signed accounts lie on the dispatch desk beside a blank recommendation sheet.",
     tasks: [
       task("mara", "Hear Mara's account", 4, 1),
       task("iven", "Ask Iven about the voyage", 8, 1),
@@ -318,41 +354,33 @@ export const encounters: readonly Encounter[] = [
     enemies: [],
     shiftRound: 0,
     deadline: 0,
-    holdRounds: 0,
     reinforcement: null,
     choices: [
       [
         "report-stay",
         "Recommend open civic stewardship",
-        "Mara and Tarn rebuild under public oversight. Iven leaves aboard a survey ship knowing his return is welcome.",
+        "Each district elects a crew to inspect the anchors. At the first inspection, the cook brings Mara’s signed order and a pencil. This time they walk the route together.",
       ],
       [
         "report-passage",
         "Recommend a permanent right of passage",
-        "Sela establishes an independent passage office. Ari's transports keep moving in both directions.",
+        "Ari secures a regular civilian crossing in both directions. The first timetable has a blank column for passengers to request new stops.",
       ],
       [
         "report-repair",
         "Recommend shared repair and accountability",
-        "Nera testifies against custody doctrine. Local and visiting crews maintain the new routes together.",
+        "The depot keeps two repair books, one here and one aboard the expedition. Each crew signs its work and sends the other a copy.",
       ],
     ],
   },
 ];
 
-export const deploymentPoints: readonly Point[] = [
-  { x: 1, y: 2 },
-  { x: 1, y: 3 },
-  { x: 1, y: 5 },
-  { x: 1, y: 6 },
-];
-export const enemyPoints: readonly Point[] = [
-  { x: 8, y: 1 },
-  { x: 9, y: 4 },
-  { x: 7, y: 7 },
-  { x: 10, y: 6 },
-];
+export const deploymentPoints: readonly Point[] = boards.crew;
 
 export function mapTiles(mission: number): string[] {
-  return [...boards.maps[encounters[mission].map]];
+  const { map, shiftRound } = encounters[mission];
+  const tiles = [...boards.maps[map]];
+  if (shiftRound > 0) tiles[1] = tiles[1].slice(0, 5) + "#" + tiles[1].slice(6);
+  if (mission === 6) tiles[7] = tiles[7].slice(0, 5) + "." + tiles[7].slice(6);
+  return tiles;
 }

@@ -1,0 +1,112 @@
+.assignment,
+.report {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: clamp(1rem, 3vw, 3rem);
+}
+.assignment h1,
+.debrief h1 {
+  max-width: unset;
+  font-size: clamp(2.35rem, 4.2vw, 4rem);
+}
+.assignment .eyebrow {
+  color: var(--focus);
+}
+.assignment .briefing-text,
+.debrief .briefing-text {
+  color: var(--ink);
+  line-height: 1.55;
+  font-size: 1.08rem;
+}
+.task {
+  padding-left: 1rem;
+  border-left: 2px solid var(--turn);
+}
+.mission-stakes {
+  color: var(--nacre);
+  font-size: 0.87rem;
+}
+.sector {
+  aspect-ratio: 1.5;
+  background: url("../assets/sectors.webp") 0 0 / 201% 302%;
+  border-radius: 6px;
+  box-shadow:
+    inset 0 0 0 1px #ffedc444,
+    0 12px 32px #00131775;
+}
+.sector-receiving {
+  background-position: 100% 0;
+}
+.sector-civic {
+  background-position: 0 50%;
+}
+.sector-orchard {
+  background-position: 100% 50%;
+}
+.sector-works {
+  background-position: 0 100%;
+}
+.sector-anchor {
+  background-position: 100% 100%;
+}
+.report {
+  align-items: start;
+  grid-template-columns: 1.25fr 1fr;
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+.speech {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.1rem;
+  margin-bottom: 1.4rem;
+}
+.speech strong {
+  color: var(--focus);
+  font-size: 0.89rem;
+}
+.speech p {
+  margin: 0.3rem 0 0;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.speech .portrait {
+  width: clamp(4rem, 6vw, 5.5rem);
+}
+.report .story-choices button {
+  padding: 1.1rem;
+}
+@media (max-width: 760px) {
+  .assignment,
+  .report {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sector {
+    grid-row: 1;
+    width: min(100%, 27rem);
+    justify-self: center;
+  }
+  .speech {
+    gap: 0.85rem;
+  }
+}
+.panel .walk-voice {
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--line);
+  gap: 0.8rem;
+}
+.panel .walk-voice .portrait {
+  width: 3.5rem;
+}
+.panel .walk-voice strong {
+  color: var(--focus);
+}
+.panel .walk-voice p {
+  margin-top: 0.35rem;
+  color: var(--ink);
+  font:
+    1.04rem/1.45 Georgia,
+    serif;
+}

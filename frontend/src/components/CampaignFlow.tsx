@@ -1,13 +1,25 @@
+import { Journal } from "./Journal";
+import { Formation } from "./Formation";
 import { useState } from "react";
 import { campaign } from "../content/campaign";
 import { characters } from "../content/characters";
 import { encounters } from "../content/encounters";
 import { skillChoices } from "../content/skills";
-import { epilogueAccounts } from "../content/testimony";
+import { epilogueAccounts, isWalk } from "../content/testimony";
 import { selectable } from "../game/abilities";
-import { advance, availableRoster, deploy, difficulties, unlockedTiers } from "../game/campaign";
+import { Assignment, Conversation } from "./Story";
+import { Portrait } from "./Portrait";
+import {
+  advance,
+  availableRoster,
+  deploy,
+  difficulties,
+  skillMilestones,
+  unlockedTiers,
+} from "../game/campaign";
 import type { Difficulty, Session } from "../game/types";
 import "./CampaignFlow.css";
+import "./Welcome.css";
 
 interface Props {
   session: Session;
@@ -41,6 +53,7 @@ const dimensions: readonly {
     field: "reinforcementDelay",
     label: "Reinforcement delay",
     options: [
+      [-1, "One round earlier"],
       [0, "Authored timing"],
       [1, "One round later"],
     ],
@@ -55,11 +68,11 @@ const dimensions: readonly {
   },
   {
     field: "optionalRounds",
-    label: "Optional deadlines",
+    label: "Time limits from mission 2",
     options: [
-      [3, "Generous"],
+      [3, "Primary +2 rounds · optional +3"],
       [0, "Standard"],
-      [-2, "Tight"],
+      [-2, "Primary −1 round · optional −2"],
     ],
   },
 ];
@@ -70,7 +83,7 @@ export function DifficultyPicker({
 }: Readonly<{ value: Difficulty; onChange: (value: Difficulty) => void }>) {
   return (
     <fieldset className="difficulty-picker">
-      <legend>Planning pressure</legend>
+      <legend>Difficulty</legend>
       <div className="difficulty-options">
         {difficulties.map((preset) => (
           <button
@@ -84,11 +97,15 @@ export function DifficultyPicker({
         ))}
       </div>
       <p>
-        Every mode shows all enemy intents and exact damage. Story gives unlimited rewinds; Standard
-        gives three; Exacting gives one and strengthens elites.
+        {value.name === "Story" && "Unlimited rewinds, extra time and later reinforcements."}
+        {value.name === "Standard" && "Three rewinds per mission."}
+        {value.name === "Exacting" &&
+          "One rewind, tighter deadlines, earlier reserves and stronger elites."}
+        {value.name === "Custom" && "Custom settings."} Every mode shows enemy plans and exact
+        damage.
       </p>
       <details>
-        <summary>Customize the five dimensions</summary>
+        <summary>Customize difficulty</summary>
         <div className="custom-settings">
           {dimensions.map(({ field, label, options }) => (
             <label key={field}>
@@ -111,11 +128,6 @@ export function DifficultyPicker({
       </details>
     </fieldset>
   );
-}
-
-function deploymentLabel(session: Session, available: string[], id: string): string {
-  if (!available.includes(id)) return "Joins at mission 6";
-  return session.roster.includes(id) ? "Deployed · remove" : "Add to crew";
 }
 
 function SkillSelection({ session, onChange, id }: Props & { id: string }) {
@@ -148,6 +160,15 @@ function SkillSelection({ session, onChange, id }: Props & { id: string }) {
               ))}
             </select>
             <small>{selectable[selected].description}</small>
+            <small className="alternative">
+              {options
+                .filter((skill) => skill.id !== selected)
+                .map((skill) => (
+                  <span key={skill.id}>
+                    Or {skill.name} · {skill.effect}
+                  </span>
+                ))}
+            </small>
           </label>
         );
       })}
@@ -167,39 +188,43 @@ function Deployment({ session, onChange }: Props) {
     <section aria-labelledby="deployment-title">
       <h2 id="deployment-title">Crew deployment · {session.roster.length}/4</h2>
       <p>
-        Select four people. Choose skills freely between missions; each unlocked tier offers two
-        alternatives.
+        Select a portrait to read a dossier.{" "}
+        {available.length > 4
+          ? "Choose four people to deploy."
+          : "All four workers deploy together."}{" "}
+        You can change skills before each fight.
       </p>
+      <Formation session={session} onChange={onChange} />
       <div className="deployment-grid">
-        {characters.map((character) => (
-          <article
-            className={`deployment-card ${session.roster.includes(character.id) ? "selected" : ""}`}
-            key={character.id}
-          >
-            <h3>{character.name}</h3>
-            <p className="eyebrow">{character.role}</p>
-            <p>{character.combatIdentity}</p>
-            <button
-              type="button"
-              aria-pressed={session.roster.includes(character.id)}
-              disabled={
-                !available.includes(character.id) ||
-                (!session.roster.includes(character.id) && session.roster.length === 4)
-              }
-              onClick={() => toggle(character.id)}
+        {characters
+          .filter((c) => available.includes(c.id))
+          .map((character) => (
+            <article
+              className={`deployment-card ${session.roster.includes(character.id) ? "selected" : ""}`}
+              key={character.id}
             >
-              {deploymentLabel(session, available, character.id)}
-            </button>
-            {available.includes(character.id) && (
+              <Journal person={character.id} session={session} />
+              <h3>{character.name}</h3>
+              <p className="eyebrow">{character.role}</p>
+              <p>{character.combatIdentity}</p>
+              {(available.length > 4 || session.roster.length < 4) && (
+                <button
+                  type="button"
+                  aria-pressed={session.roster.includes(character.id)}
+                  disabled={!session.roster.includes(character.id) && session.roster.length === 4}
+                  onClick={() => toggle(character.id)}
+                >
+                  {session.roster.includes(character.id) ? "Deployed · remove" : "Add to crew"}
+                </button>
+              )}
               <SkillSelection session={session} onChange={onChange} id={character.id} />
-            )}
-          </article>
-        ))}
+            </article>
+          ))}
       </div>
       {unlockedTiers(session) === 0 && (
         <p className="muted">
-          Skill tiers unlock after missions 2, 5, and 7. Everyone starts with their two core
-          actions.
+          Skill choices unlock after Receiving Light, The Unreceived and The Quiet Map. Everyone
+          starts with two core actions.
         </p>
       )}
     </section>
@@ -208,45 +233,37 @@ function Deployment({ session, onChange }: Props) {
 
 export function Briefing({ session, onChange }: Props) {
   const definition = campaign[session.mission];
-  const encounter = encounters[session.mission];
+  const walk = isWalk(session.mission) && session.roster.length === 4;
   function changeDifficulty(difficulty: Difficulty) {
     onChange({ ...session, difficulty });
   }
   return (
     <main className="campaign-flow">
-      <p className="eyebrow">
-        Sequence {session.mission + 1} / 10 ·{" "}
-        {definition.act === "Epilogue" ? "Epilogue" : `Act ${definition.act}`}
-      </p>
-      <h1>{definition.title}</h1>
-      <p className="briefing-text">{encounter.briefing}</p>
-      <section className="mission-facts">
-        <div>
-          <h2>Your task</h2>
-          <p>{definition.objective}</p>
-        </div>
-        <div>
-          <h2>What to expect</h2>
-          <p>
-            {encounter.enemies.length
-              ? `${encounter.enemies.length} enemies initially. ${encounter.deadline} rounds to complete the required objectives.`
-              : "No combat. Take as long as you need."}
-          </p>
-          <p>
-            Two AP per person. Inspect a tile and confirm each action. Enemy plans remain visible.
-          </p>
-        </div>
-      </section>
-      <Deployment session={session} onChange={onChange} />
-      <DifficultyPicker value={session.difficulty} onChange={changeDifficulty} />
-      <button
-        type="button"
-        className="primary deploy-button"
-        disabled={session.roster.length !== 4}
-        onClick={() => onChange(deploy(session))}
-      >
-        Begin {definition.title}
-      </button>
+      <Assignment session={session} />
+      <div className="launch">
+        <button
+          type="button"
+          className="primary deploy-button"
+          disabled={session.roster.length !== 4}
+          onClick={() => onChange(deploy(session))}
+        >
+          Begin {definition.title}
+        </button>
+        <span>
+          {walk
+            ? "Walk with Crew Seven"
+            : `${session.roster.length} / 4 deployed · ${session.difficulty.name}`}
+        </span>
+      </div>
+      {!walk && (
+        <>
+          <Deployment session={session} onChange={onChange} />
+          <details>
+            <summary>Change difficulty</summary>
+            <DifficultyPicker value={session.difficulty} onChange={changeDifficulty} />
+          </details>
+        </>
+      )}
       <details className="campaign-roadmap">
         <summary>Campaign progress · {session.completed.length}/10 sequences complete</summary>
         <ol>
@@ -261,6 +278,12 @@ export function Briefing({ session, onChange }: Props) {
   );
 }
 
+const drills = [
+  "Back from the dock, the crew rehearses the escape in pairs. Each pair takes a turn getting the other through the barrier.",
+  "The households draw their shortcuts and shelter posts on Mara’s work sheet. After the crossing, choose how to use them at the archive.",
+  "Nera lays her orders over the Quiet Map. The crew can now plan around the expedition’s procedures.",
+];
+
 export function Debrief({ session, onChange }: Props) {
   const encounter = encounters[session.mission];
   return (
@@ -268,18 +291,28 @@ export function Debrief({ session, onChange }: Props) {
       <p className="eyebrow">Crew Seven · field report</p>
       <h1>{campaign[session.mission].title}</h1>
       <p className="briefing-text">{encounter.resolution}</p>
-      <h2>{session.mission === 9 ? "Submit your recommendation" : "What the crew does next"}</h2>
-      <div className="story-choices">
-        {encounter.choices.map(([flag, label, consequence]) => (
-          <button type="button" key={flag} onClick={() => onChange(advance(session, flag))}>
-            <strong>{label}</strong>
-            <span>{consequence}</span>
-          </button>
-        ))}
+      <div className="report">
+        <Conversation session={session} />
+        <section>
+          <h2>
+            {session.mission === 9 ? "Submit your recommendation" : "What the crew does next"}
+          </h2>
+          <div className="story-choices">
+            {encounter.choices.map(([flag, label, consequence]) => (
+              <button type="button" key={flag} onClick={() => onChange(advance(session, flag))}>
+                <strong>{label}</strong>
+                <span>{consequence}</span>
+              </button>
+            ))}
+          </div>
+          {skillMilestones.includes(session.mission) && (
+            <p className="unlock-notice">
+              {drills[skillMilestones.indexOf(session.mission)]} Choose tier{" "}
+              {skillMilestones.indexOf(session.mission) + 1} skills before the next fight.
+            </p>
+          )}
+        </section>
       </div>
-      {[2, 5, 7].includes(session.mission) && (
-        <p className="unlock-notice">A new skill tier is available at the next deployment.</p>
-      )}
     </main>
   );
 }
@@ -295,6 +328,7 @@ export function Ending({ session }: Readonly<{ session: Session }>) {
       <div className="ending-accounts">
         {characters.map((character) => (
           <article key={character.id}>
+            <Portrait id={character.id} />
             <h2>{character.name}</h2>
             <p>{accounts[character.id]}</p>
           </article>
@@ -313,31 +347,22 @@ export function Ending({ session }: Readonly<{ session: Session }>) {
 
 export function Welcome({ onStart }: Readonly<{ onStart: (difficulty: Difficulty) => void }>) {
   const [difficulty, setDifficulty] = useState<Difficulty>(difficulties[1]);
+
   return (
     <main className="campaign-flow welcome">
-      <p className="eyebrow">A Glass Frontier tactical RPG</p>
-      <h1>Homeomorph</h1>
-      <p className="briefing-text">
-        A rescue fleet has mistaken your home&apos;s transformation for its destruction. Lead four
-        habitat workers through custody, resistance, and the Long Turn. Keep people safe, expose
-        what was hidden, and preserve the right to leave.
-      </p>
-      <div className="welcome-rules">
-        <p>
-          <strong>No hit rolls.</strong> Preview the exact result of every action.
+      <section>
+        <p className="eyebrow">The Glass Frontier</p>
+        <h1>Homeomorph</h1>
+        <p className="briefing-text">
+          Every seventeen years, the streets of Nacre change places. This time a rescue fleet has
+          come to stop it. Lead Crew Seven through the Long Turn and keep a way open for those who
+          want to leave.
         </p>
-        <p>
-          <strong>No extermination orders.</strong> Repair, escort, recover, and open routes.
-        </p>
-        <p>
-          <strong>No account.</strong> Progress saves in this browser. Export a backup whenever you
-          need one.
-        </p>
-      </div>
-      <DifficultyPicker value={difficulty} onChange={setDifficulty} />
-      <button className="primary" type="button" onClick={() => onStart(difficulty)}>
-        Start campaign
-      </button>
+        <DifficultyPicker value={difficulty} onChange={setDifficulty} />
+        <button className="primary deploy-button" type="button" onClick={() => onStart(difficulty)}>
+          Start campaign
+        </button>
+      </section>
     </main>
   );
 }

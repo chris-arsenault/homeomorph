@@ -3,6 +3,7 @@ import {
   alive,
   clear,
   condition,
+  key,
   distance,
   open,
   pathTo,
@@ -12,6 +13,8 @@ import {
   unitAt,
   visible,
 } from "./board";
+import { work } from "./objectives";
+import { intentBlock } from "./intents";
 import { isPassive, type Ability } from "./abilityCatalog";
 export { core, selectable, getAbility, isPassive } from "./abilityCatalog";
 export type { Ability } from "./abilityCatalog";
@@ -56,17 +59,50 @@ function travel({ battle, actor, point, item }: Context): string {
   return `${actor.name} moves to ${point.x}, ${point.y}.`;
 }
 
-function surrenderEligible(battle: Battle, target: Unit, threshold: number): boolean {
-  return (
-    target.kind === "human" &&
-    target.vitality <= threshold &&
-    !battle.units.some(
-      (unit) =>
-        unit.id !== target.id &&
-        unit.side === target.side &&
-        alive(unit) &&
-        distance(unit.position, target.position) <= 2
-    )
+export function restoreAlly(target: Unit, amount: number, remedy: "restrained" | "marked"): string {
+  const gain = Math.min(target.maximumVitality - target.vitality, amount);
+  const cured = target.conditions.includes(remedy);
+  const name = remedy === "restrained" ? "Restrained" : "Marked";
+  if (!gain && !cured)
+    throw new Error(`${target.name} is at full vitality and is free of ${name}.`);
+  target.vitality += gain;
+  if (cured) clear(target, remedy);
+  const result = [];
+  if (gain) result.push(`+${gain} vitality (${target.vitality}/${target.maximumVitality})`);
+  if (cured) result.push(`${name} cleared`);
+  return `${target.name}: ${result.join(", ")}.`;
+}
+
+function clearConditions(unit: Unit, keepBrace = false): string {
+  const previous = unit.conditions.filter((status) => !keepBrace || status !== "braced").join(", ");
+  unit.conditions = unit.conditions.filter((status) => keepBrace && status === "braced");
+  unit.restraintSource = null;
+  return previous ? ` Cleared ${previous}.` : "";
+}
+
+function surrenderBlock(battle: Battle, target: Unit, threshold: number): string | null {
+  if (target.kind !== "human") return "Only people can surrender. Choose a human enemy.";
+  const allies = battle.units.filter(
+    (unit) =>
+      unit.side === target.side &&
+      unit.id !== target.id &&
+      alive(unit) &&
+      distance(unit.position, target.position) <= 2
+  );
+  const reasons = [];
+  if (target.vitality > threshold)
+    reasons.push(`Reduce ${target.name} from ${target.vitality} to 1–${threshold} vitality.`);
+  if (allies.length)
+    reasons.push(
+      `Isolate them from allies within 2 tiles: ${allies.map((unit) => unit.name + " (" + key(unit.position) + ")").join(", ")}.`
+    );
+  return reasons.join(" ") || null;
+}
+
+function nearbyAllies({ battle, actor }: Context) {
+  return battle.units.filter(
+    (unit) =>
+      unit.side === actor.side && alive(unit) && distance(unit.position, actor.position) <= 2
   );
 }
 
@@ -90,17 +126,23 @@ const effects: Record<string, Effect> = {
   gone: travel,
   treat: (context) => {
     const target = requireTarget(context, "ally", 1);
-    target.vitality = Math.min(target.maximumVitality, target.vitality + 1);
-    clear(target, "marked");
-    return `${target.name} recovers 1 vitality and clears Marked.`;
+    if (target.id === context.actor.id) throw new Error("Choose an adjacent ally to treat.");
+    return restoreAlly(target, 1, "marked");
   },
   surrender: (context) => {
-    const target = requireTarget(context, "enemy", 3);
     const threshold = context.actor.skills.includes("sela-terms-spoken") ? 3 : 2;
-    if (!surrenderEligible(context.battle, target, threshold))
+    const target = context.target;
+    if (!target || target.side === context.actor.side)
       throw new Error(
-        `Requires a human at ${threshold} vitality or less with no ally within 2 tiles.`
+        `Choose an isolated human enemy at 1–${threshold} vitality within 3 visible tiles.`
       );
+    if (
+      distance(context.actor.position, target.position) > 3 ||
+      !visible(context.battle, context.actor.position, target.position)
+    )
+      throw new Error("Move Sela within 3 tiles with a clear line of sight.");
+    const blocked = surrenderBlock(context.battle, target, threshold);
+    if (blocked) throw new Error(blocked);
     target.surrendered = true;
     return `${target.name} surrenders. They remain safe on the board.`;
   },
@@ -113,10 +155,11 @@ const effects: Record<string, Effect> = {
   interpose: (context) => {
     const target = requireTarget(context, "enemy", 6);
     const intent = context.battle.intents.find((entry) => entry.unitId === target.id);
-    if (!intent || distance(intent.destination, context.actor.position) > target.range)
-      throw new Error("This enemy cannot legally target you from its declared destination.");
+    if (!target.ready || intent?.action !== "strike" || intent.targetId === context.actor.id)
+      throw new Error("Choose an enemy with a pending strike against someone else.");
+    const blocked = intentBlock(context.battle, { ...intent, targetId: context.actor.id });
+    if (blocked) throw new Error(`Cannot redirect this strike: ${blocked}.`);
     intent.targetId = context.actor.id;
-    intent.action = "strike";
     return `${target.name}'s intent now targets ${context.actor.name}.`;
   },
   codes: (context) => {
@@ -125,18 +168,17 @@ const effects: Record<string, Effect> = {
     );
     if (
       objective &&
-      [6, 8].includes(context.battle.mission) &&
+      ((context.battle.mission === 6 && objective.id.startsWith("relay-")) ||
+        objective.id === "renn") &&
       distance(context.actor.position, context.point) <= 1
     ) {
       if (objective.progress >= objective.needed)
         throw new Error("This device is already repaired or disabled.");
-      objective.progress = Math.min(objective.needed, objective.progress + 1);
-      context.battle.pressure = Math.max(0, context.battle.pressure - 1);
-      return `${objective.name}: +1 progress.`;
+      return work(context.battle, objective, context.actor, true);
     }
     const target = requireTarget(context, "enemy", 1);
     if (target.kind !== "drone")
-      throw new Error("Choose an adjacent drone or a relay in the stabilizer or finale mission.");
+      throw new Error("Choose an adjacent drone, lock relay or Renn's lock.");
     target.vitality = 0;
     return "Device safely disabled.";
   },
@@ -154,14 +196,20 @@ const effects: Record<string, Effect> = {
     target.moved = true;
     return `${target.name} moves to ${target.position.x}, ${target.position.y}.`;
   },
-  rally: ({ battle, actor }) => {
-    battle.units
-      .filter((unit) => unit.side === actor.side && distance(unit.position, actor.position) <= 2)
-      .forEach((unit) => {
+  rally: (context) => {
+    const changesByUnit = nearbyAllies(context)
+      .map((unit) => {
+        const changes = [];
+        if (!unit.guard) changes.push("Guard gained");
+        if (unit.conditions.includes("restrained")) changes.push("Restrained cleared");
         unit.guard = 1;
         clear(unit, "restrained");
-      });
-    return "Nearby allies gain Guard and clear Restrained.";
+        return changes.length ? `${unit.name}: ${changes.join(", ")}.` : "";
+      })
+      .filter(Boolean);
+    if (!changesByUnit.length)
+      throw new Error("Everyone nearby already has Guard and is free of restraints.");
+    return changesByUnit.join(" ");
   },
   ready: (context) => {
     const target = requireTarget(context, "ally", 1);
@@ -207,22 +255,34 @@ const effects: Record<string, Effect> = {
     once(actor, "revive");
     target.vitality = 2;
     target.ready = true;
-    target.conditions = [];
-    return `${target.name} returns with 2 vitality.`;
+    return `${target.name} returns ready with 2 vitality.${clearConditions(target)}`;
   },
-  cleanse: ({ battle, actor }) => {
-    battle.units
-      .filter((unit) => unit.side === actor.side && distance(unit.position, actor.position) <= 2)
-      .forEach((unit) => {
-        unit.conditions = [];
-      });
-    return "All nearby allies clear their conditions.";
+  cleanse: (context) => {
+    const effects = nearbyAllies(context).flatMap((unit) => {
+      const restored = unit.vitality < unit.maximumVitality;
+      if (restored) unit.vitality++;
+      const removed = clearConditions(unit, true);
+      if (!restored && !removed) return [];
+      return [unit.name + (restored ? " +1 vitality." : "") + removed];
+    });
+    if (!effects.length) throw new Error("No wounds or harmful conditions within 2 tiles.");
+    return effects.join(" ");
   },
   corridor: ({ battle, actor }) => {
-    battle.units
-      .filter((unit) => unit.side !== actor.side && distance(unit.position, actor.position) <= 3)
-      .forEach((unit) => condition(unit, "jammed"));
-    return "Nearby enemies stand down for this round; their intents become Guard.";
+    const targets = battle.units.filter(
+      (unit) =>
+        unit.side !== actor.side &&
+        alive(unit) &&
+        unit.ready &&
+        !unit.conditions.includes("jammed") &&
+        distance(unit.position, actor.position) <= 3
+    );
+    if (!targets.length) throw new Error("No pending enemy actions within 3 tiles.");
+    targets.forEach((unit) => condition(unit, "jammed"));
+    return (
+      "Guard this round · " +
+      targets.map((unit) => unit.name + " (" + key(unit.position) + ")").join(", ")
+    );
   },
   grid: ({ battle, actor, point }) => {
     if (actor.position.x !== point.x && actor.position.y !== point.y)
@@ -236,7 +296,7 @@ const effects: Record<string, Effect> = {
     return "A line of linked cover protects the route.";
   },
   disable: (context) => {
-    const target = requireTarget(context, "enemy", 1);
+    const target = requireTarget(context, "enemy", 3);
     if (target.kind === "human") throw new Error("Choose a machine.");
     target.vitality = 0;
     return "Machine safely disabled.";
@@ -252,20 +312,23 @@ const effects: Record<string, Effect> = {
     return "The coordinator accepts the returned order and stands down.";
   },
   stand: ({ battle, actor }) => {
-    let count = 0;
-    battle.units
-      .filter(
-        (unit) =>
-          unit.side !== actor.side && alive(unit) && distance(unit.position, actor.position) <= 3
-      )
-      .forEach((unit) => {
-        if (surrenderEligible(battle, unit, 3)) {
-          unit.surrendered = true;
-          count += 1;
-        }
-      });
-    if (!count) throw new Error("No isolated human enemies at 3 vitality or less within 3 tiles.");
-    return `${count} enemies surrender.`;
+    const willing = battle.units.filter(
+      (unit) =>
+        unit.side !== actor.side &&
+        alive(unit) &&
+        distance(unit.position, actor.position) <= 3 &&
+        !surrenderBlock(battle, unit, 3)
+    );
+    if (!willing.length)
+      throw new Error(
+        "Within 3 tiles, find a human enemy at 1–3 vitality with no standing allies within 2 tiles."
+      );
+    return willing
+      .map((unit) => {
+        unit.surrendered = true;
+        return `${unit.name} (${key(unit.position)}) surrenders.`;
+      })
+      .join(" ");
   },
   record: (context) => {
     const target = requireTarget(context, "enemy", 6);

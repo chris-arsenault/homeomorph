@@ -1,0 +1,108 @@
+.interlude {
+  width: min(calc(100% - 2rem), clamp(42rem, 150svh - 24rem, 70rem));
+  margin: 0 auto;
+  padding: 0.85rem 0 1rem;
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr auto;
+  gap: 0.75rem;
+}
+.interlude h1 {
+  margin: 0;
+  font:
+    400 clamp(1.65rem, 4vh, 2.65rem)/1.07 Georgia,
+    serif;
+}
+.interlude .eyebrow {
+  margin: 0 0 0.25rem;
+  color: var(--focus);
+}
+.interlude button {
+  grid-area: 1 / 2;
+}
+.interlude button span {
+  margin-left: 0.45rem;
+}
+.comic-page {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+  padding: 0.45rem;
+  color: #12282b;
+  background: #f9efd8;
+  box-shadow: 0 0.6rem 2rem #0005;
+}
+.comic-page figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  border: 2px solid #14272a;
+  background: #fff6e5;
+}
+.comic-frame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1.5;
+  border-bottom: 2px solid #14272a;
+  background: #152931;
+}
+.comic-frame img {
+  position: absolute;
+  max-width: none;
+  width: 202%;
+  height: 202%;
+  object-fit: cover;
+  left: -0.5%;
+  top: -0.5%;
+}
+.comic-page figure:nth-child(even) img {
+  left: auto;
+  right: -0.5%;
+}
+.comic-page figure:nth-child(n + 3) img {
+  top: auto;
+  bottom: -0.5%;
+}
+.comic-page figcaption {
+  padding: 0.43rem 0.65rem 0.43rem 2.25rem;
+  font:
+    1rem/1.23 Georgia,
+    serif;
+  position: relative;
+  text-wrap: pretty;
+  margin: auto 0;
+}
+.comic-page figcaption span {
+  position: absolute;
+  left: 0.45rem;
+  top: 0.43rem;
+  color: #fff8e7;
+  font:
+    bold 0.78rem/1.25rem system-ui,
+    sans-serif;
+  text-align: center;
+  background: #175452;
+  width: 1.25rem;
+}
+.comic-page figcaption b {
+  font:
+    800 0.73rem/1 system-ui,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #93401b;
+  margin-right: 0.2rem;
+}
+@media (max-width: 700px) {
+  .interlude {
+    width: calc(100% - 1rem);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .interlude button {
+    grid-area: auto;
+  }
+  .comic-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

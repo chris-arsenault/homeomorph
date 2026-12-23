@@ -6,32 +6,36 @@ export const enemies = [
     name: "Retrieval officer",
     kind: "human",
     purpose: "Baseline movement and restraint.",
-    intent: "Move, mark, then fire.",
-    counterplay: "Use cover, break line of sight, or clear the mark.",
+    intent: "A damaging hit marks the target.",
+    counterplay:
+      "Guard or cover absorbs one damage each. Marked adds one to the next strike. Sela can clear it with Treat.",
   },
   {
     id: "brace-carrier",
     name: "Brace carrier",
     kind: "human",
     purpose: "Mobile protection for a team.",
-    intent: "Project a directional shield.",
-    counterplay: "Flank, displace, or disable the projector.",
+    intent: "Grant cover to adjacent allies.",
+    counterplay:
+      "The carrier shields adjacent allies for one damage. Draw the officer away, or hit the carrier with Tarn’s Tool Strike.",
   },
   {
     id: "lock-engineer",
     name: "Lock engineer",
     kind: "human",
     purpose: "Alters routes and operates stabilizers.",
-    intent: "Place a brace or channel a lock.",
-    counterplay: "Interrupt, interact with the device, or force movement.",
+    intent: "Channel one lock pressure.",
+    counterplay:
+      "Jam the engineer or put them out of action before they channel. Each point of objective work removes one pressure.",
   },
   {
     id: "surveyor",
     name: "Surveyor",
     kind: "human",
     purpose: "Long-range information pressure.",
-    intent: "Paint a firing lane one round early.",
-    counterplay: "Leave the lane, raise cover, or obscure the sensor.",
+    intent: "Aim at a fixed tile.",
+    counterplay:
+      "The surveyor aims at one tile. Move the target even one step and the shot becomes Guard.",
   },
   {
     id: "restraint-drone",
@@ -39,30 +43,34 @@ export const enemies = [
     kind: "drone",
     purpose: "Fast suppression and pursuit.",
     intent: "Tether a visible target.",
-    counterplay: "Break the tether by distance or deal one damage.",
+    counterplay:
+      "A tether restricts movement to one tile. Assist the target or deal any damage to the drone.",
   },
   {
     id: "linebreaker-rig",
     name: "Linebreaker rig",
     kind: "rig",
     purpose: "Slow, heavy objective pressure.",
-    intent: "Charge a tile or breach an anchor.",
-    counterplay: "Redirect, immobilize, or attack its exposed rear module.",
+    intent: "Close to melee distance, then expose armor.",
+    counterplay:
+      "Step out of reach. Once the rig completes its plan, its next attacker ignores its armor.",
   },
   {
     id: "field-coordinator",
     name: "Field coordinator",
     kind: "human",
     purpose: "Elite support and reinforcement control.",
-    intent: "Grant a second declared intent to one ally.",
-    counterplay: "Jam command or separate the formation.",
+    intent: "Add one power to allies within two tiles.",
+    counterplay:
+      "Allies within two tiles gain one power. Jam the coordinator, separate the attackers or use Nera’s Return Order.",
   },
   {
     id: "departure-auxiliary",
     name: "Departure auxiliary",
     kind: "human",
     purpose: "Local guidance for the expedition.",
-    intent: "Reveal a shortcut and flank.",
-    counterplay: "Close the route or persuade them when isolated.",
+    intent: "Prioritize targets at unfinished objectives.",
+    counterplay:
+      "Auxiliaries pursue workers at unfinished stops. Cover the worker or draw the auxiliary away, then let Sela call for surrender.",
   },
 ] as const satisfies readonly EnemyDefinition[];
