@@ -78,7 +78,11 @@
   margin: 1rem;
 }
 .loading {
-  padding: 4rem;
+  margin: 0;
+  padding: 40vh 5vw 0;
+  text-align: center;
+  color: var(--nacre);
+  font-size: 1.25rem;
 }
 @media (max-width: 760px) {
   .app-bar {

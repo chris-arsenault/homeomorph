@@ -48,7 +48,7 @@ const withEslint9ContextCompat = (rule) => ({
 });
 
 export default tseslint.config(
-  { ignores: ["dist/", "node_modules/", "coverage/"] },
+  { ignores: ["dist/", "dist-web/", "node_modules/", "coverage/"] },
   {
     ...js.configs.recommended,
     languageOptions: { ecmaVersion: "latest", sourceType: "module" },

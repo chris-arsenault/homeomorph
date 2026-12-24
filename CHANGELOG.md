@@ -18,4 +18,5 @@ All notable changes to Homeomorph are documented here.
   art direction, and production scope.
 - Typed browser reference for campaign, character, enemy, and skill definitions.
 - Deterministic combat preview and authored-content validation with unit tests.
-- Ahara-compatible CI, Terraform, deployment, documentation, and repository structure.
+- Frontier Arcana publication from a separate web build with on-demand media, a mobile
+  title illustration and a standalone offline edition.

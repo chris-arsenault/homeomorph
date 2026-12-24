@@ -50,10 +50,10 @@ effects have no role in game state or saves. See [offline packaging](adr/0003-of
 
 ## Deployment
 
-Vite builds a self-contained `dist/index.html`. Terraform provisions the Ahara website module. CI reproduces the Ahara
-TypeScript and Terraform checks without requesting AWS credentials. The shared deployment workflow
-cannot be used before infrastructure registration because it requires those secrets even when deploy
-is disabled; the parameterless deployment script is the intentional entry point after registration.
+Vite builds one self-contained offline file and a separate static site with relative URLs.
+The hosted game loads the visible artwork and the active music cue on demand. The CI job
+hands only `frontend/dist-web/` to the [Frontier Arcana publisher](adr/0004-frontier-arcana.md).
+Browser saves stay with their origin. Export and import a save to move between editions.
 
 ## Reading between assignments
 

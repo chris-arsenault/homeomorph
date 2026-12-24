@@ -15,7 +15,7 @@ cannot be embedded. The score sources and rendering tools stay outside the game.
 
 ## Consequences
 
-One file carries the entire game. Every build carries the cost of all ten compressed cues,
+One file carries the entire game. Each offline build carries the cost of all ten compressed cues,
 though playback decodes only the current one and briefly overlaps cues during transitions.
 Browser saves belong to the local browser and can depend on the file location. Export a
 backup before moving the game. Running the game requires no server or credentials.

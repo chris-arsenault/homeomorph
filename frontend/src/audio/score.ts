@@ -1,15 +1,15 @@
-import archive from "./archive.mp3?inline";
-import assembly from "./assembly.mp3?inline";
-import depot from "./depot.mp3?inline";
-import garden from "./garden.mp3?inline";
-import lock from "./lock.mp3?inline";
-import orchard from "./orchard.mp3?inline";
-import rooms from "./rooms.mp3?inline";
-import signal from "./signal.mp3?inline";
-import transit from "./transit.mp3?inline";
-import turn from "./turn.mp3?inline";
+import archive from "./archive.mp3";
+import assembly from "./assembly.mp3";
+import depot from "./depot.mp3";
+import garden from "./garden.mp3";
+import lock from "./lock.mp3";
+import orchard from "./orchard.mp3";
+import rooms from "./rooms.mp3";
+import signal from "./signal.mp3";
+import transit from "./transit.mp3";
+import turn from "./turn.mp3";
 
-// The title foreshadows the garden. The final report returns to the depot.
+// The title foreshadows the garden. The final scene returns to the depot.
 const cues = [
   garden,
   depot,
@@ -25,10 +25,11 @@ const cues = [
   depot,
 ];
 
-function decode(context: AudioContext, uri: string) {
-  const encoded = uri.slice(uri.indexOf(",") + 1);
-  const bytes = Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0));
-  return context.decodeAudioData(bytes.buffer);
+async function decode(context: AudioContext, uri: string, signal: AbortSignal) {
+  // Vite supplies an embedded data URL offline and a fingerprinted file on the web.
+  const response = await fetch(uri, { signal });
+  if (!response.ok) throw new Error(`Music request failed (${response.status})`);
+  return context.decodeAudioData(await response.arrayBuffer());
 }
 
 /** A single loop is decoded on entry. Changing scenes cancels pending playback, too. */
@@ -36,14 +37,14 @@ export function playScore(context: AudioContext, output: AudioNode, mission: num
   const cue = cues[mission + 1] ?? depot;
   const volume = context.createGain();
   const source = context.createBufferSource();
-  let stopped = false;
+  const controller = new AbortController();
   let playing = false;
   source.loop = true;
   source.connect(volume);
   source.onended = () => volume.disconnect();
-  decode(context, cue)
+  decode(context, cue, controller.signal)
     .then((buffer) => {
-      if (stopped || context.state === "closed") return;
+      if (controller.signal.aborted || context.state === "closed") return;
       const now = context.currentTime;
       source.buffer = buffer;
       volume.gain.setValueAtTime(0, now);
@@ -53,11 +54,11 @@ export function playScore(context: AudioContext, output: AudioNode, mission: num
       playing = true;
     })
     .catch((error: unknown) => {
-      if (!stopped) console.error("Could not play the Homeomorph score", error);
+      if (!controller.signal.aborted) console.error("Could not play the Homeomorph score", error);
     });
 
   return () => {
-    stopped = true;
+    controller.abort();
     if (!playing || context.state === "closed") return;
     const now = context.currentTime;
     const level = volume.gain.value;

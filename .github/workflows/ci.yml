@@ -47,7 +47,21 @@ jobs:
         working-directory: frontend
         run: pnpm build
 
-      - uses: hashicorp/setup-terraform@v4
+      - name: Package the public site
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v7
+        with:
+          name: homeomorph-web
+          path: frontend/dist-web/
+          if-no-files-found: error
+          retention-days: 2
 
-      - name: Check Terraform formatting
-        run: terraform fmt -check -recursive infrastructure/terraform/
+  publish:
+    needs: ci
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      id-token: write
+    uses: chris-arsenault/frontier-arcana/.github/workflows/publish-page.yml@main
+    with:
+      artifact: homeomorph-web

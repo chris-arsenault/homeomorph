@@ -82,10 +82,11 @@ function usePlayback(session: Session | null, volume: number) {
     const { context, output } = mixer;
     output.gain.setTargetAtTime(volume, context.currentTime, 0.02);
   }, [mixer, volume]);
+  const muted = volume === 0;
   useEffect(() => {
-    if (!mixer) return;
+    if (!mixer || muted) return;
     return playScore(mixer.context, mixer.output, scene);
-  }, [mixer, scene]);
+  }, [mixer, scene, muted]);
   useEffect(() => {
     const old = previous.current;
     previous.current = battle;

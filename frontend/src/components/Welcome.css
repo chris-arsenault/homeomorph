@@ -1,8 +1,3 @@
-body:has(.welcome) {
-  background:
-    linear-gradient(90deg, #061719fa 0%, #06181ade 25%, #09181973 44%, transparent 70%),
-    url("../assets/nacre.webp") center right / cover no-repeat;
-}
 body:has(.welcome) .app-bar {
   background: linear-gradient(#06181ad9, transparent);
   border: 0;
@@ -47,14 +42,14 @@ body:has(.welcome) .save-status:empty {
 }
 .welcome .eyebrow {
   color: var(--focus);
-  letter-spacing: 0.26em;
+  letter-spacing: 0.15em;
   display: flex;
   gap: 0.8rem;
   align-items: center;
 }
 .welcome .eyebrow::before {
   content: "";
-  width: 0.82rem;
+  flex: 0 0 0.82rem;
   height: 0.82rem;
   transform: rotate(45deg);
   border: 2px solid;
@@ -121,20 +116,14 @@ body:has(.welcome) .save-status:empty {
   .welcome section {
     width: min(52vw, 27rem);
   }
-  body:has(.welcome) {
-    background-position: 60% center;
-  }
 }
 @media (max-width: 700px) {
-  body:has(.welcome) {
-    background:
-      linear-gradient(transparent 10%, var(--deep) 100%) 0 0/100% 57vw no-repeat,
-      url("../assets/nacre.webp") right top/100% auto no-repeat,
-      var(--deep);
-  }
   .welcome {
+    background:
+      linear-gradient(transparent 36%, var(--deep) 96%) 0 0/100% 63vw no-repeat,
+      url("../assets/homeomorph.webp") right top/100% auto no-repeat;
     min-height: 0;
-    padding: calc(36vw - 56px) 1.35rem 1.5rem;
+    padding: 51vw 1.35rem 1.5rem;
   }
   .welcome section {
     width: 100%;
@@ -164,8 +153,13 @@ body:has(.welcome) .save-status:empty {
 }
 @media (min-width: 701px) {
   body:has(.welcome) {
-    background-image:
+    background:
       linear-gradient(90deg, #041517fb 0%, #06181aec 24%, #001214a6 40%, transparent 64%),
-      url("../assets/nacre.webp");
+      url("../assets/nacre.webp") center right / cover no-repeat;
+  }
+}
+@media (701px <= width <= 900px) {
+  body:has(.welcome) {
+    background-position: 60% center;
   }
 }

@@ -1,6 +1,6 @@
-.PHONY: ci lint lint-fix format format-check typecheck test build terraform-fmt-check deploy
+.PHONY: ci lint lint-fix format format-check typecheck test build
 
-ci: lint format-check typecheck test build terraform-fmt-check
+ci: lint format-check typecheck test build
 
 lint:
 	cd frontend && pnpm exec eslint .
@@ -22,10 +22,3 @@ test:
 
 build:
 	cd frontend && pnpm run build
-
-terraform-fmt-check:
-	terraform -chdir=infrastructure/terraform fmt -check
-
-deploy:
-	./scripts/deploy.sh
-

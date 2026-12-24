@@ -12,7 +12,8 @@ habitat. It is intentionally conventional in its tactical grammar and specific i
 - Combat is deterministic. Show enemy intent and scheduled map changes before resolution.
 - Keep game and content modules pure. React renders state; it does not own combat rules.
 - Do not promote repository-original lore into broader Glass Frontier canon without review.
-- Use pnpm. Do not enable automated deployment before Ahara infrastructure registration.
+- Use pnpm. A push to `main` publishes the web build to https://frontierarcana.com/homeomorph/.
+  Read [the integration guide](https://raw.githubusercontent.com/chris-arsenault/frontier-arcana/main/INTEGRATION.md) before changing publication.
 
 ## Layout
 
@@ -21,8 +22,8 @@ habitat. It is intentionally conventional in its tactical grammar and specific i
 - `frontend/src/content/` — typed campaign, roster, enemy, and skill data
 - `frontend/src/game/` — deterministic combat rules
 - `frontend/src/components/` — browser presentation
-- `infrastructure/terraform/` — Ahara static-site infrastructure
-- `scripts/deploy.sh` — parameterless deployment entry point
+- `frontend/dist/index.html` — standalone offline game
+- `frontend/dist-web/` — public files for the Frontier Arcana publisher
 
 ## Checks
 

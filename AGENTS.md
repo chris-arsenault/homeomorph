@@ -52,7 +52,7 @@ durable architectural decision changes.
 
 ## Git and deployment
 
-Use imperative commit messages and keep commits focused. Never commit secrets. The CI workflow is
-verification-only because Ahara's shared deployment workflow requires AWS secrets even when its
-deployment input is disabled. Do not adopt that workflow or enable deployment until Homeomorph has
-an intentional Ahara infrastructure registration and the hostname is confirmed.
+Use imperative commit messages and keep commits focused. Never commit secrets.
+Frontier Arcana is the only deployment target. A push to `main` publishes the verified
+`frontend/dist-web/` artifact at `https://frontierarcana.com/homeomorph/`. Keep the offline
+file at `frontend/dist/index.html` and preserve local play without a server.
