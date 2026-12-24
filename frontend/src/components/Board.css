@@ -202,3 +202,15 @@ button.board-cell:hover:not(:disabled)::after {
   font-size: 0.66rem;
   border-width: 1px;
 }
+.find-mark {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 3;
+  background: #102636;
+  color: #ffdb87;
+  border-radius: 50%;
+  line-height: 1;
+  padding: 0.12em;
+  font-size: 1.1rem;
+}

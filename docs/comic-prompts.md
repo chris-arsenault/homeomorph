@@ -1,6 +1,6 @@
 # Homeomorph interludes
 
-The built-in imagegen tool used the following shared direction followed by one scene description per page. The references in order are `crew.webp`, `witnesses.webp` and `sectors.webp` in `frontend/src/assets/`. The game embeds the WebP sheets from `frontend/src/assets/comics/` and sets the lettering separately.
+The built-in imagegen tool used the following shared direction followed by one scene description per page. The references in order are `crew.webp`, `witnesses.webp` and `sectors.webp` in `frontend/src/assets/`. These sheets are art sources. The frozen .yarn package supplies the game’s panels, crops and lettering.
 
 ## Shared direction
 

@@ -1,6 +1,6 @@
 import boards from "./boards.json";
 import { characters } from "./characters";
-import { campaign } from "./campaign";
+import { levelIds } from "./levels";
 import { enemies } from "./enemies";
 import { deploymentPoints, encounters, mapTiles } from "./encounters";
 import type { Encounter } from "./encounters";
@@ -27,7 +27,12 @@ export function validateDeployment(encounter: Encounter, tiles: readonly string[
 }
 
 export function validateCampaign(): string[] {
-  const errors = validateContent({ missions: campaign, characters, enemies, skills: skillChoices });
+  const errors = validateContent({
+    missions: levelIds.map((id, sequence) => ({ id, sequence })),
+    characters,
+    enemies,
+    skills: skillChoices,
+  });
   if (boards.version !== 1) errors.push("Unsupported map version.");
   if (deploymentPoints.length !== 4) errors.push("Four crew positions required.");
   if (encounters.length !== 10) errors.push("The campaign requires ten playable sequences.");

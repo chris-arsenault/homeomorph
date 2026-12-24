@@ -240,3 +240,6 @@
     display: none;
   }
 }
+.journal-tabs {
+  flex-wrap: wrap;
+}

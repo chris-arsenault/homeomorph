@@ -1,9 +1,8 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { campaign } from "../content/campaign";
-import { comicPage } from "../content/comics";
-import { dossiers, names } from "../content/dossiers";
-import { encyclopedia } from "../content/encyclopedia";
+import { WritingPage } from "./Narrative";
+import { story, dossiers, encyclopedia, level, names } from "../content/story";
 import type { Session } from "../game/types";
 import { Comic } from "./Comic";
 import { Portrait } from "./Portrait";
@@ -15,19 +14,31 @@ type Reader = Readonly<{ book: Book; section: Section; index: number }>;
 
 function journal(session: Session | null) {
   const through = session?.completed.length ?? 0;
-  const flags = session?.flags ?? [];
+  const flags = session?.story ?? [];
   const people = dossiers(through, flags).map((person) => ({
     ...person,
     title: person.name,
     latest: Math.max(person.after, ...person.notes.map((note) => note.after)),
   }));
-  const places = encyclopedia(through).map((entry) => ({ ...entry, latest: entry.after }));
+  const places = encyclopedia(through, flags).map((entry) => ({ ...entry, latest: entry.after }));
   const pages = Array.from({ length: Math.min(through, campaign.length - 1) }, (_, i) => {
     const page = i + 1;
-    const { title, location } = comicPage(page, flags);
-    return { title, location, page, latest: page, flags };
-  });
-  return { Dossiers: people, Encyclopedia: places, Comics: pages };
+    return level(i, flags)
+      .interlude.flatMap((s) => s.pages)
+      .filter((p) => p.layout === "Comic")
+      .map((comic) => ({
+        title: comic.game.title,
+        location: comic.game.location,
+        page,
+        latest: page,
+        comic,
+      }));
+  }).flat();
+  const Finds = story
+    .journal(flags, [], session?.found)
+    .filter((p) => session?.found.includes(p.id))
+    .map((page) => ({ page, title: page.game.title, latest: -1 }));
+  return { Finds, Dossiers: people, Encyclopedia: places, Comics: pages };
 }
 
 function Profile({ person }: Readonly<{ person: Book["Dossiers"][number] }>) {
@@ -38,7 +49,7 @@ function Profile({ person }: Readonly<{ person: Book["Dossiers"][number] }>) {
         <div>
           <p className="eyebrow">{person.role}</p>
           <h3>{person.name}</h3>
-          <blockquote>“{person.quote}”</blockquote>
+          <blockquote>{person.quote}</blockquote>
         </div>
       </div>
       <p>{person.portrait}</p>
@@ -60,14 +71,23 @@ function Profile({ person }: Readonly<{ person: Book["Dossiers"][number] }>) {
 function Entry({ book, section, index }: Reader) {
   if (section === "Dossiers") return <Profile person={book.Dossiers[index]} />;
   if (section === "Comics") {
-    const { page, title, location, flags } = book.Comics[index];
+    const { page, title, location, comic } = book.Comics[index];
     return (
       <>
         <p className="eyebrow">
           0{page} · {location}
         </p>
         <h3>{title}</h3>
-        <Comic page={page} flags={flags} />
+        <Comic comic={comic} />
+      </>
+    );
+  }
+  if (section === "Finds") {
+    const entry = book.Finds[index];
+    return (
+      <>
+        <h3>{entry.title}</h3>
+        <WritingPage page={entry.page} />
       </>
     );
   }
@@ -156,7 +176,7 @@ function JournalDialog({
     setSection(s);
     select(s === "Comics" ? book.Comics.length - 1 : 0);
   }
-  const sections: Section[] = ["Dossiers", "Encyclopedia", "Comics"];
+  const sections: Section[] = ["Dossiers", "Encyclopedia", "Comics", "Finds"];
   return (
     <dialog className="journal" ref={ref} onClose={onDismiss} aria-labelledby="journal-heading">
       <header>
@@ -174,7 +194,9 @@ function JournalDialog({
       </div>
       {book[section].length === 0 ? (
         <p className="journal-empty">
-          After each assignment, a comic leads into the next. You can reread those pages here.
+          {section === "Finds"
+            ? "Inspect a ✧ on the map from Field finds to keep it here."
+            : "After each assignment, a comic leads into the next. You can reread those pages here."}
         </p>
       ) : (
         <div className="journal-body">

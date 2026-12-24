@@ -1,3 +1,4 @@
+import { names } from "../content/story";
 import { characters } from "../content/characters";
 import { enemies } from "../content/enemies";
 import type { Point, Unit } from "./types";
@@ -32,7 +33,7 @@ export function createUnit(
   return {
     id,
     template,
-    name: hero ? hero.name : enemy!.name,
+    name: hero ? names[hero.id] : enemy!.name,
     side: hero ? "crew" : "enemy",
     kind: enemy?.kind ?? "human",
     position,

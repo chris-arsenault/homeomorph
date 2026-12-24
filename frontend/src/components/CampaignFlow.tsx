@@ -1,23 +1,17 @@
-import reunion from "../assets/reunion.webp";
+import { WritingPage } from "./Narrative";
+import { account, story, names, dossiers } from "../content/story";
 import { Journal } from "./Journal";
 import { Formation } from "./Formation";
 import { useState } from "react";
 import { campaign } from "../content/campaign";
 import { characters } from "../content/characters";
-import { encounters } from "../content/encounters";
+
 import { skillChoices } from "../content/skills";
-import { epilogueAccounts, isWalk } from "../content/testimony";
+import { isWalk } from "../content/levels";
 import { selectable } from "../game/abilities";
-import { Assignment, Conversation } from "./Story";
+import { Assignment } from "./Story";
 import { Portrait } from "./Portrait";
-import {
-  advance,
-  availableRoster,
-  deploy,
-  difficulties,
-  skillMilestones,
-  unlockedTiers,
-} from "../game/campaign";
+import { availableRoster, deploy, difficulties, unlockedTiers } from "../game/campaign";
 import type { Difficulty, Session } from "../game/types";
 import "./CampaignFlow.css";
 import "./Welcome.css";
@@ -179,6 +173,7 @@ function SkillSelection({ session, onChange, id }: Props & { id: string }) {
 
 function Deployment({ session, onChange }: Props) {
   const available = availableRoster(session);
+  const cast = dossiers(session.completed.length, session.story);
   function toggle(id: string) {
     const roster = session.roster.includes(id)
       ? session.roster.filter((entry) => entry !== id)
@@ -205,8 +200,8 @@ function Deployment({ session, onChange }: Props) {
               key={character.id}
             >
               <Journal person={character.id} session={session} />
-              <h3>{character.name}</h3>
-              <p className="eyebrow">{character.role}</p>
+              <h3>{names[character.id]}</h3>
+              <p className="eyebrow">{cast.find((p) => p.id === character.id)?.role}</p>
               <p>{character.combatIdentity}</p>
               {(available.length > 4 || session.roster.length < 4) && (
                 <button
@@ -224,8 +219,7 @@ function Deployment({ session, onChange }: Props) {
       </div>
       {unlockedTiers(session) === 0 && (
         <p className="muted">
-          Skill choices unlock after Receiving Light, The Unreceived and The Quiet Map. Everyone
-          starts with two core actions.
+          Skill choices unlock after assignments 2, 4 and 6. Everyone starts with two core actions.
         </p>
       )}
     </section>
@@ -270,7 +264,10 @@ export function Briefing({ session, onChange }: Props) {
         <ol>
           {campaign.map((mission) => (
             <li key={mission.id}>
-              {session.completed.includes(mission.sequence) ? "✓" : "○"} {mission.title}
+              {session.completed.includes(mission.sequence) ? "✓" : "○"}{" "}
+              {mission.sequence <= session.mission
+                ? mission.title
+                : "Assignment " + (mission.sequence + 1)}
             </li>
           ))}
         </ol>
@@ -279,78 +276,38 @@ export function Briefing({ session, onChange }: Props) {
   );
 }
 
-const drills = [
-  "Back from the dock, the crew rehearses the escape in pairs. Each pair takes a turn getting the other through the barrier.",
-  "The cook talks the crew through the old escape routes under the orchard. Try her shortcuts after the truce.",
-  "Nera shows the crew where the fleet’s armour opens when the guns turn. She joins you at the works.",
-];
-
-function choicePrompt(mission: number) {
-  if (mission === 9) return "How will you spend the first morning?";
-  if (mission === 8) return "One tow. What comes with us?";
-  return "What does the crew do?";
-}
-
-export function Debrief({ session, onChange }: Props) {
-  const encounter = encounters[session.mission];
-  return (
-    <main className="campaign-flow debrief">
-      <p className="eyebrow">Crew Seven · After the crossing</p>
-      <h1>{campaign[session.mission].title}</h1>
-      <p className="briefing-text">{encounter.resolution}</p>
-      <div className="report">
-        <Conversation session={session} />
-        <section>
-          <h2>{choicePrompt(session.mission)}</h2>
-          <div className="story-choices">
-            {encounter.choices.map(([flag, label, consequence]) => (
-              <button type="button" key={flag} onClick={() => onChange(advance(session, flag))}>
-                <strong>{label}</strong>
-                <span>{consequence}</span>
-              </button>
-            ))}
-          </div>
-          {skillMilestones.includes(session.mission) && (
-            <p className="unlock-notice">
-              {drills[skillMilestones.indexOf(session.mission)]} Choose tier{" "}
-              {skillMilestones.indexOf(session.mission) + 1} skills before the next fight.
-            </p>
-          )}
-        </section>
-      </div>
-    </main>
-  );
-}
-
 export function Ending({ session }: Readonly<{ session: Session }>) {
-  const accounts = epilogueAccounts(session.flags);
-  const morning = encounters[9].choices.find(([flag]) => session.flags.includes(flag));
+  const pages = story.ending(session.story).flatMap((s) => s.pages);
+  const parts = pages[0]?.parts ?? [];
+  const image = parts.find((p) => p.kind === "image");
+  const paragraphs = parts.filter((p) => p.kind === "paragraph");
   return (
     <main className="campaign-flow ending">
-      <p className="eyebrow">Aftershape · campaign complete</p>
+      <p className="eyebrow">{campaign[9].title} · campaign complete</p>
       <div className="reunion">
-        <img
-          src={reunion}
-          alt="Mara and her mother lean together laughing. Her mother holds up a single spiral of orange peel."
-        />
+        {image && <img src={story.assets[image.art!]} alt={image.alt} />}
         <div>
-          <h1>“By a thumb’s width.”</h1>
-          <p className="briefing-text">
-            Mara lays the two peels side by side. “She always wins by a thumb’s width.”
-          </p>
-          <p className="briefing-text">{morning?.[2]}</p>
+          <h1>{parts.find((p) => p.kind === "heading")?.text}</h1>
+          {paragraphs.slice(0, -1).map((p) => (
+            <p key={p.id} className="briefing-text">
+              {p.text}
+            </p>
+          ))}
         </div>
       </div>
+      {pages.slice(1).map((page, i) => (
+        <WritingPage key={i} page={page} />
+      ))}
       <div className="ending-accounts">
         {characters.map((character) => (
           <article key={character.id}>
             <Portrait id={character.id} />
-            <h2>{character.name}</h2>
-            <p>{accounts[character.id]}</p>
+            <h2>{names[character.id]}</h2>
+            <p>{account(9, character.id, session.story)?.line}</p>
           </article>
         ))}
       </div>
-      <p className="closing-line">The bell rings twice. From across the water, two more rings.</p>
+      <p className="closing-line">{paragraphs[paragraphs.length - 1]?.text}</p>
       <p>
         Homeomorph · A Glass Frontier story. Code licensed under MIT. React, Vite, and the remaining
         dependency notices are listed in the repository lockfile and their packages.
@@ -360,17 +317,29 @@ export function Ending({ session }: Readonly<{ session: Session }>) {
 }
 
 export function Welcome({ onStart }: Readonly<{ onStart: (difficulty: Difficulty) => void }>) {
+  const pages = story.opening([])[0].pages;
+  const parts = pages[0].parts;
+  const image = parts.find((p) => p.kind === "image");
+  const copy = parts.filter((p) => p.kind === "interface");
+  const title = parts.find((p) => p.kind === "heading");
   const [difficulty, setDifficulty] = useState<Difficulty>(difficulties[1]);
 
   return (
     <main className="campaign-flow welcome">
+      {image && (
+        <img className="welcome-art" alt={image.alt || ""} src={story.assets[image.art!]} />
+      )}
       <section>
-        <p className="eyebrow">The Glass Frontier · Tactical RPG</p>
-        <h1>Homeomorph</h1>
-        <p className="briefing-text">
-          Every seventeen years, the streets of Nacre change places. Last time, a whole district
-          fell out of the sky. Tonight, its bells are ringing.
-        </p>
+        <p className="eyebrow">{copy[0]?.text}</p>
+        <h1>{title?.text}</h1>
+        {copy.slice(1).map((p) => (
+          <p key={p.id} className="briefing-text">
+            {p.text}
+          </p>
+        ))}
+        {pages.slice(1).map((page, i) => (
+          <WritingPage key={i} page={page} />
+        ))}
         <DifficultyPicker value={difficulty} onChange={setDifficulty} />
         <button className="primary deploy-button" type="button" onClick={() => onStart(difficulty)}>
           Start campaign

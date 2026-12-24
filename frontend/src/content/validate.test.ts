@@ -44,7 +44,7 @@ describe("validateContent", () => {
       skills: skillChoices.filter((skill) => skill.id !== "mara-holdfast"),
     };
 
-    expect(validateContent(broken)).toContain("Mara Ell must have two distinct choices at tier 1.");
+    expect(validateContent(broken)).toContain("mara must have two distinct choices at tier 1.");
   });
 });
 

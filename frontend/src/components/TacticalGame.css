@@ -393,3 +393,18 @@
 .end-preview.won {
   color: var(--nacre);
 }
+.field-finds button {
+  margin: 0.25rem;
+}
+.crew-talk {
+  padding: 0.55rem 0.9rem;
+  background: var(--panel);
+}
+.crew-talk summary {
+  cursor: pointer;
+  color: var(--nacre);
+}
+.crew-talk .speech {
+  font-size: 0.9rem;
+  margin-block: 0.3rem;
+}

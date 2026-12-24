@@ -57,6 +57,7 @@ export interface Objective {
 }
 
 export interface Battle {
+  route: string[];
   mission: number;
   round: number;
   tiles: string[];
@@ -82,13 +83,18 @@ export interface Difficulty {
 }
 
 export interface Session {
-  version: 1;
-  stage: "briefing" | "battle" | "debrief" | "interlude" | "ending";
+  version: 2;
+  page: number;
+  seed: number;
+  chatter: Record<number, string>;
+  found: string[];
+  placements: Record<string, string>;
+  stage: "opening" | "introduction" | "briefing" | "battle" | "debrief" | "interlude" | "ending";
   mission: number;
   completed: number[];
   roster: string[];
   skills: Record<string, string[]>;
-  flags: string[];
+  story: string[];
   difficulty: Difficulty;
   battle: Battle | null;
   checkpoint: Battle | null;

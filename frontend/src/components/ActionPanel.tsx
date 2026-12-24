@@ -5,7 +5,7 @@ import { workHint } from "../game/objectives";
 import { Portrait } from "./Portrait";
 import { core, getAbility, isPassive } from "../game/abilities";
 import { WalkVoice } from "./Story";
-import { isWalk } from "../content/testimony";
+import { isWalk } from "../content/levels";
 import { forecastIntents } from "../game/intents";
 import { actionCost, transition } from "../game/actions";
 import { alive, movement, same, tileAt } from "../game/board";

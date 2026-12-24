@@ -1,75 +1,45 @@
-import { campaign } from "../content/campaign";
-import { comicPage, type Caption } from "../content/comics";
-import { continueStory } from "../game/campaign";
-import type { Session } from "../game/types";
+import type { Page, Passage } from "@yarnomancy/campaign";
+import { names, story } from "../content/story";
 import "./Comic.css";
 
-import page1 from "../assets/comics/1.webp";
-import page2 from "../assets/comics/2.webp";
-import page3 from "../assets/comics/3.webp";
-import page4 from "../assets/comics/4.webp";
-import page5 from "../assets/comics/5.webp";
-import page6 from "../assets/comics/6.webp";
-import page7 from "../assets/comics/7.webp";
-import page8 from "../assets/comics/8.webp";
-import page9 from "../assets/comics/first-light.webp";
-
-const sheets = [page1, page2, page3, page4, page5, page6, page7, page8, page9];
-
-interface PageProps {
-  page: number;
-  flags: readonly string[];
-}
-
-function Lettering({ caption }: Readonly<{ caption: Caption }>) {
-  if (typeof caption === "string") return <em>{caption}</em>;
+function Frame({ part, index, title }: Readonly<{ part: Passage; index: number; title: string }>) {
+  const [x, y, width, height] = part.crop?.length ? part.crop : [0, 0, 100, 100];
+  const alt = part.alt || title + " · panel " + (index + 1);
   return (
-    <>
-      <b>{caption.speaker}</b> “{caption.line}”
-    </>
+    <figure className={"span-" + (part.span || 3) + " height-" + (part.height || 2)}>
+      <div className="comic-frame">
+        <svg
+          viewBox={[x, y, width, height].join(" ")}
+          preserveAspectRatio="none"
+          role="img"
+          aria-label={alt}
+        >
+          <image
+            href={story.assets[part.art!]}
+            width="100"
+            height="100"
+            preserveAspectRatio="none"
+          />
+        </svg>
+      </div>
+      <figcaption>
+        <span aria-hidden="true">{index + 1}</span>
+        {part.caption && <em>{part.caption}</em>}
+        {part.balloons?.map((b, i) => (
+          <div key={i}>
+            <b>{names[b.speaker]}</b> “{b.text}”
+          </div>
+        ))}
+      </figcaption>
+    </figure>
   );
 }
-
-export function Comic({ page, flags }: Readonly<PageProps>) {
-  const comic = comicPage(page, flags);
-  const sheet = sheets[page - 1];
+export function Comic({ comic }: Readonly<{ comic: Page }>) {
   return (
-    <article className="comic-page" aria-label={comic.title}>
-      {comic.panels.map(([description, caption], index) => (
-        <figure key={description}>
-          <div className="comic-frame">
-            <img src={sheet} alt={description} />
-          </div>
-          <figcaption>
-            <span aria-hidden="true">{index + 1}</span>
-            <Lettering caption={caption} />
-          </figcaption>
-        </figure>
+    <article className="comic-page" aria-label={comic.game.title}>
+      {comic.parts.map((part, index) => (
+        <Frame index={index} key={part.id} part={part} title={comic.game.title} />
       ))}
     </article>
-  );
-}
-
-export function Interlude({
-  session,
-  onChange,
-}: Readonly<{ session: Session; onChange: (next: Session) => void }>) {
-  const page = session.mission;
-  const comic = comicPage(page, session.flags);
-  return (
-    <main className="interlude">
-      <header>
-        <div>
-          <p className="eyebrow">
-            Interlude 0{page} / 09 · {comic.location}
-          </p>
-          <h1>{comic.title}</h1>
-        </div>
-      </header>
-      <Comic page={page} flags={session.flags} />
-      <button type="button" className="primary" onClick={() => onChange(continueStory(session))}>
-        Continue to {campaign[page].title} <span aria-hidden="true">→</span>
-      </button>
-    </main>
   );
 }

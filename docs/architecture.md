@@ -18,8 +18,9 @@ authored maps ────────┘       │
 
 ## State
 
-Campaign state contains a schema version, completed missions, deployment, skill choices, story flags,
-difficulty, current mission snapshot, and activation checkpoint. Save data uses JSON in IndexedDB
+Version two tracks completed missions, deployment, skills, difficulty, story facts, and the current
+screen. Each campaign also retains its incidental seed, placements, finds, heard exchanges,
+mission snapshot and activation checkpoint. Save data uses JSON in IndexedDB
 with a localStorage fallback. Available stores receive timestamped copies; load selects the newest.
 The `storage` boundary validates imported and persisted data before passing it to the game. Migration
 functions are required before a released schema changes. Content definitions and transient UI state
@@ -33,7 +34,9 @@ uses cosmetic randomness, it must not affect state and receives a separate seede
 
 ## Content
 
-Characters, skills, enemy roles, and missions are exported as typed readonly arrays. Validation runs
+The [frozen campaign](adr/0005-yarn-campaign.md) supplies presentation stages, journal entries,
+triggered writing and consequences. The game binds them to encounter keys at build time.
+Combat profiles, skills and enemy roles live in typed arrays. Validation runs
 in tests and Vite startup. Maps use versioned JSON validated at build time. Prefer direct
 references by stable ID over inheritance or an entity-component framework.
 
@@ -60,4 +63,4 @@ Browser saves stay with their origin. Export and import a save to move between e
 The interlude is a saved campaign stage. Its mission index points to the upcoming briefing,
 so the previous completed mission identifies the comic. Existing version-one saves at a
 briefing remain there. Completed pages are available for rereading. The journal derives its
-entries from story progress and flags. Its open state and current selection are transient.
+entries from completed levels, specific decisions and collected finds. Its open state and current selection are transient.

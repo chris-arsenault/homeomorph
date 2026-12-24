@@ -7,16 +7,11 @@ export interface MissionDefinition {
   readonly act: CampaignAct;
   readonly title: string;
   readonly location: string;
-  readonly objective: string;
-  readonly teaches: readonly string[];
 }
 
 export interface CharacterDefinition {
   readonly id: string;
-  readonly name: string;
-  readonly role: string;
   readonly combatIdentity: string;
-  readonly arc: string;
   readonly branches: readonly [string, string];
 }
 
@@ -42,9 +37,7 @@ export interface SkillChoiceDefinition {
 
 export interface TaskDefinition {
   id: string;
-  name: string;
   position: Point;
   needed: number;
   optional: boolean;
-  flag: string | null;
 }

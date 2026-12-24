@@ -1,10 +1,26 @@
+import { dossiers, encyclopedia } from "./story";
+import { level, account } from "./story";
 import { describe, expect, it } from "vitest";
 import { campaign } from "./campaign";
-import { comicPage } from "./comics";
-import { dossiers, names } from "./dossiers";
-import { encyclopedia } from "./encyclopedia";
-import { fieldScene } from "./scenes";
-import { epilogueAccounts } from "./testimony";
+
+function comicPage(n: number, state: string[]) {
+  const comic = level(n - 1, state).interlude[0].pages[0];
+  return {
+    title: comic.game.title,
+    panels: comic.parts.map((p) => [p.art, p.caption || p.balloons?.[0]]),
+  };
+}
+function fieldScene(i: number, route: string[]) {
+  return level(i, route)
+    .debrief.flatMap((s) => s.pages.flatMap((p) => p.parts))
+    .filter((p) => p.kind === "line")
+    .map((b) => ({ line: b.text! }));
+}
+function epilogueAccounts(route: string[]) {
+  return Object.fromEntries(
+    ["mara", "iven", "sela", "tarn", "nera"].map((id) => [id, account(9, id, route)?.line])
+  );
+}
 
 describe("Crew Seven’s field journal", () => {
   it("keeps the return channel, the Quiet Map and Nera’s decision out of the opening", () => {
@@ -24,9 +40,22 @@ describe("Crew Seven’s field journal", () => {
   });
 
   it("gives every speaker a dossier and preserves the five final accounts", () => {
-    const flags = ["independent-repair", "nera-speaks", "ari-trusted", "private-records"];
+    const flags = ["ring=dockhands", "tram=nera", "ferry=ari", "map=lift"];
     const final = dossiers(10, flags);
-    expect(final.map((person) => person.name).sort()).toEqual(Object.values(names).sort());
+    expect(final.map((person) => person.name).sort()).toEqual(
+      [
+        "Mara Ell",
+        "Iven Ro",
+        "Sela Om",
+        "Tarn Vey",
+        "Nera Quill",
+        "Commander Ossa Renn",
+        "Kero Vale",
+        "Eni Ro",
+        "Convenor Jalen Mora",
+        "Ari Tann",
+      ].sort()
+    );
     for (const [id, line] of Object.entries(epilogueAccounts(flags))) {
       const notes = final.find((person) => person.id === id)!.notes;
       expect(notes).toContainEqual({ after: 10, text: line });
@@ -39,22 +68,22 @@ describe("Crew Seven’s field journal", () => {
   });
 
   it("distinguishes optional rescues from assistance earned elsewhere", () => {
-    expect(fieldScene(3, ["mercy"], false)[0].line).not.toContain("medic");
-    expect(fieldScene(3, ["mercy"], true)[0].line).toContain("medic");
-    expect(fieldScene(6, ["shared-repair"], false)[0].line).toContain("tree");
-    expect(fieldScene(6, ["shared-repair"], true)[0].line).toContain("my people");
+    expect(fieldScene(3, ["enemy=spared"])[0].line).not.toContain("medic");
+    expect(fieldScene(3, ["medic=saved"])[0].line).toContain("medic");
+    expect(fieldScene(6, ["winch=saved"])[0].line).toContain("tree");
+    expect(fieldScene(6, ["riggers=saved"])[0].line).toContain("my people");
   });
 
   it.each([
-    ["open-oversight", "garden", "Every fever tree", "come apart"],
-    ["shared-authority", "workshop", "three beans", "lathe"],
+    ["tow=garden", "garden", "Every fever tree", "come apart"],
+    ["tow=workshop", "workshop", "three beans", "lathe"],
   ])(
     "carries the one surviving building through the comic, journal and walk for %s",
     (flag, saved, sela, tarn) => {
       expect(comicPage(9, [flag]).panels[0][1]).toContain(saved);
       const notes = dossiers(9, [flag]).find((person) => person.id === "sela")!.notes;
       expect(notes.find((note) => note.after === 9)!.text).toContain(saved);
-      const accounts = epilogueAccounts([flag]);
+      const accounts = epilogueAccounts([flag, "ring=vale", "tram=ari"]);
       expect(accounts.sela).toContain(sela);
       expect(accounts.tarn).toContain(tarn);
     }
@@ -66,32 +95,34 @@ describe("Crew Seven’s field journal", () => {
         .find((p) => p.id === "renn")!
         .notes.find((n) => n.after === 9)!.text;
     }
-    expect(renn(["mercy", "shared-repair", "local-truth"])).toContain("herself");
-    expect(renn(["nera-speaks"])).toContain("relieved");
-    expect(renn(["private-records"])).toContain("reserve rig");
+    expect(renn(["enemy=spared", "winch=saved", "train=beacon"])).toContain("herself");
+    expect(renn(["tram=nera"])).toContain("relieved");
+    expect(renn(["map=lift"])).toContain("reserve rig");
   });
 });
 
 describe("the illustrated crossings", () => {
   it("has a unique, lettered four-panel page between each pair of assignments", () => {
-    const pages = campaign.slice(1).map((m) => comicPage(m.sequence, []));
+    const pages = campaign
+      .slice(1)
+      .map((m) => comicPage(m.sequence, ["tow=garden", "tram=mora", "ferry=ari", "ring=vale"]));
     expect(new Set(pages.map((p) => p.title)).size).toBe(9);
     for (const page of pages) {
       expect(page.panels).toHaveLength(4);
       for (const [alt, caption] of page.panels) {
         expect(alt).toBeTruthy();
-        expect(typeof caption === "string" ? caption : caption.line).toBeTruthy();
+        expect(typeof caption === "string" ? caption : caption?.text).toBeTruthy();
       }
     }
   });
   it("keeps a dark crossing dark when Ari tows the tram later", () => {
-    const book = ["private-passengers"];
-    const later = [...book, "ari-trusted"];
+    const book = ["ferry=dark"];
+    const later = [...book, "tram=ari"];
     expect(comicPage(5, later)).toEqual(comicPage(5, book));
     expect(comicPage(5, later).panels[0][1]).toContain("dark");
-    expect(comicPage(8, later).panels[0][1]).toMatchObject({ speaker: "Ari, on the line" });
-    expect(comicPage(8, ["ari-trusted", "nera-speaks"]).panels[0][1]).toMatchObject({
-      speaker: "Nera, on the line",
+    expect(comicPage(8, later).panels[0][1]).toMatchObject({ speaker: "ari" });
+    expect(comicPage(8, ["ferry=ari", "tram=nera"]).panels[0][1]).toMatchObject({
+      speaker: "nera",
     });
     const ari = dossiers(9, later).find((p) => p.id === "ari")!;
     expect(ari.notes[0].text).toContain("sealed");

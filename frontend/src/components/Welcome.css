@@ -151,15 +151,30 @@ body:has(.welcome) .save-status:empty {
     width: auto;
   }
 }
+
+.welcome-art {
+  display: none;
+}
 @media (min-width: 701px) {
-  body:has(.welcome) {
-    background:
-      linear-gradient(90deg, #041517fb 0%, #06181aec 24%, #001214a6 40%, transparent 64%),
-      url("../assets/nacre.webp") center right / cover no-repeat;
+  .welcome-art,
+  .welcome::before {
+    display: block;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -2;
+    object-fit: cover;
+    object-position: right center;
+  }
+  .welcome::before {
+    content: "";
+    z-index: -1;
+    background: linear-gradient(90deg, #041517fb 0%, #06181aec 24%, #001214a6 40%, transparent 64%);
   }
 }
 @media (701px <= width <= 900px) {
-  body:has(.welcome) {
-    background-position: 60% center;
+  .welcome-art {
+    object-position: 60% center;
   }
 }

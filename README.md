@@ -15,6 +15,10 @@ miniatures and a [ten-piece Voltaflora score](docs/music/README.md). The
 [encounter worksheet](docs/design/difficulty.md) records automated routes. Human playtests
 are still needed to measure campaign length and difficulty.
 
+The [Yarnomancy campaign](docs/adr/0005-yarn-campaign.md) supplies the story. Listen to the crew
+channel during play and inspect ✧ markers from **Field finds** at no action cost. Reopen collected
+pages under **Journal → Finds**.
+
 ## Play offline
 
 Open `frontend/dist/index.html` in a desktop browser. The file contains the whole game and can be
@@ -95,8 +99,8 @@ offering to replace progress. No accounts, telemetry, or cloud saves are used.
 ## Architecture
 
 The application is a browser-only React and TypeScript project built with Vite. Authored game
-content lives as typed data in `frontend/src/content`; deterministic rules live in
-`frontend/src/game`; the React layer renders those contracts. There is no server, account,
+content and the frozen .yarn package live in `frontend/src/content`. Deterministic rules live in
+`frontend/src/game`. The React layer renders those contracts. There is no server, account,
 telemetry, live economy, procedural campaign, or runtime dependency on canon repositories.
 
 ## Publishing

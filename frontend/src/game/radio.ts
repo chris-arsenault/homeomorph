@@ -1,21 +1,30 @@
 import type { Battle } from "./types";
-import { calls } from "../content/radio";
-
+import { level, names } from "../content/story";
+import { isWalk } from "../content/levels";
 const prefix = "Radio · ";
-
+export function eventCall(b: Battle, trigger: string) {
+  const parts = level(b.mission, b.route).event(trigger);
+  if (parts.length)
+    return (
+      prefix +
+      parts.map((p) => [names[p.speaker ?? ""], p.text].filter(Boolean).join(" · ")).join(" ")
+    );
+}
 export function radioCall(before: Battle, after: Battle) {
-  const channel = calls[after.mission];
-  if (!channel) return;
+  if (isWalk(after.mission)) return;
   const task = after.objectives.find(
     (entry, index) => entry.progress > before.objectives[index].progress
   );
   if (!task) return;
-  const lines = channel[task.id];
-  const line =
-    typeof lines === "string" ? task.progress === task.needed && lines : lines?.[task.progress - 1];
-  return line ? prefix + line : undefined;
+  const lines = level(after.mission, after.route)
+    .objective(task.id)
+    .onProgress(task.progress, task.progress === task.needed);
+  if (lines.length)
+    return (
+      prefix +
+      lines.map((p) => [names[p.speaker ?? ""], p.text].filter(Boolean).join(" · ")).join(" ")
+    );
 }
-
 export function lastCall(battle: Battle) {
   return battle.log
     .slice()

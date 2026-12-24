@@ -1,7 +1,7 @@
 import { Journal } from "./components/Journal";
-import { Interlude } from "./components/Comic";
+import { Narrative } from "./components/Narrative";
 import { useLayoutEffect, useState } from "react";
-import { Briefing, Debrief, Ending, Welcome } from "./components/CampaignFlow";
+import { Briefing, Ending, Welcome } from "./components/CampaignFlow";
 import { Sound } from "./components/Sound";
 import { TacticalGame } from "./components/TacticalGame";
 import { useCampaign } from "./components/useCampaign";
@@ -15,9 +15,9 @@ function Screen({
   session,
   onChange,
 }: Readonly<{ session: Session; onChange: (session: Session) => void }>) {
-  if (session.stage === "interlude") return <Interlude session={session} onChange={onChange} />;
   if (session.stage === "briefing") return <Briefing session={session} onChange={onChange} />;
-  if (session.stage === "debrief") return <Debrief session={session} onChange={onChange} />;
+  if (["debrief", "interlude", "opening", "introduction"].includes(session.stage))
+    return <Narrative session={session} onChange={onChange} />;
   if (session.stage === "ending") return <Ending session={session} />;
   if (session.battle)
     return (
@@ -129,7 +129,7 @@ function EntryScreen({
   onChange,
 }: Readonly<{ loading: boolean; session: Session | null; onChange: (session: Session) => void }>) {
   function start(difficulty: Difficulty) {
-    onChange(newSession(difficulty));
+    onChange(newSession(difficulty, crypto.getRandomValues(new Uint32Array(1))[0]));
   }
   if (loading)
     return (
@@ -171,7 +171,7 @@ function App() {
     setPendingImport(null);
   }
   function startNew() {
-    setSession(newSession());
+    setSession(newSession(undefined, crypto.getRandomValues(new Uint32Array(1))[0]));
     setConfirmNew(false);
   }
   function openNew() {

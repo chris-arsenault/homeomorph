@@ -62,6 +62,20 @@ describe("playable browser controls", () => {
   });
 });
 
+it("collects a map find for the journal without an activation", async () => {
+  await saveSession(deploy(newSession()));
+  await act(async () => root.render(<App />));
+  expect(container.querySelectorAll(".find-mark")).toHaveLength(2);
+  await click("Inspect at");
+  expect(container.textContent).toContain("Depot chalkboard");
+  expect((await loadSession())?.found).toHaveLength(1);
+  await click("Journal");
+  const tab = [...document.querySelectorAll("dialog button")].find((b) =>
+    b.textContent?.includes("Finds")
+  ) as HTMLButtonElement;
+  await act(async () => tab.click());
+  expect(document.querySelector(".journal-entry")?.textContent).toContain("feet drawn in chalk");
+});
 describe("orchard truce", () => {
   it("offers a walk without combat preparation and lets the player revisit a voice", async () => {
     await saveSession({ ...newSession(), mission: 4, completed: [0, 1, 2, 3] });
@@ -169,11 +183,11 @@ describe("illustrated crossings", () => {
       stage: "interlude",
       mission: 1,
       completed: [0],
-      flags: ["careful-routes"],
+      story: ["wall=opened"],
     });
     await act(async () => root.render(<App />));
     expect(container.querySelectorAll(".comic-page figure")).toHaveLength(4);
-    expect(container.querySelectorAll(".comic-page img[alt][src]")).toHaveLength(4);
+    expect(container.querySelectorAll(".comic-page svg[aria-label] image[href]")).toHaveLength(4);
     await click("Continue to Receiving Light");
     expect((await loadSession())?.stage).toBe("briefing");
     await click("Begin Receiving Light");

@@ -121,3 +121,15 @@
     1rem/1.3 Georgia,
     serif;
 }
+.story-art {
+  max-width: 100%;
+}
+.story-page {
+  max-width: 70ch;
+}
+.debrief .conversation {
+  max-width: 65ch;
+}
+.debrief .story-choices {
+  max-width: 55rem;
+}

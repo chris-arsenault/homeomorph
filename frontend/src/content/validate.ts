@@ -6,7 +6,7 @@ import type {
 } from "./types";
 
 export interface GameContent {
-  readonly missions: readonly MissionDefinition[];
+  readonly missions: readonly Pick<MissionDefinition, "id" | "sequence">[];
   readonly characters: readonly CharacterDefinition[];
   readonly enemies: readonly EnemyDefinition[];
   readonly skills: readonly SkillChoiceDefinition[];
@@ -26,7 +26,9 @@ function duplicateIds(items: readonly { readonly id: string }[]): string[] {
   return [...duplicates];
 }
 
-function validateSequences(missions: readonly MissionDefinition[]): string[] {
+function validateSequences(
+  missions: readonly Pick<MissionDefinition, "id" | "sequence">[]
+): string[] {
   const sequences = missions.map((mission) => mission.sequence).sort((left, right) => left - right);
   const errors: string[] = [];
 
@@ -64,10 +66,10 @@ function validateCharacterSkills(
     const countErrors =
       choices.length === 2 && branches.size === 2
         ? []
-        : [`${character.name} must have two distinct choices at tier ${tier}.`];
+        : [`${character.id} must have two distinct choices at tier ${tier}.`];
     const branchErrors = [...branches]
       .filter((branch) => !character.branches.includes(branch))
-      .map((branch) => `${character.name} has an unknown skill branch: ${branch}.`);
+      .map((branch) => `${character.id} has an unknown skill branch: ${branch}.`);
 
     return [...countErrors, ...branchErrors];
   });

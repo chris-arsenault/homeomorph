@@ -85,6 +85,14 @@ shows a different moment in the new city. The last image belongs to the people w
 Help stacks across these four groups. Each benefit applies once. The story remembers
 which passengers crossed in the dark even if Ari takes the helm later.
 
+## Incidental writing
+
+The campaign remains playable without opening a find or hearing an exchange. Crew banter
+belongs outside the ordered story and uses available speakers. A discovery can belong
+to a specific place, a level, a stretch of the story or the whole campaign. Conditions
+can delay it until a rescue or decision makes it relevant. The journal retains collected
+pages when the player leaves.
+
 ## Player contract
 
 One four-panel crossing connects each pair of missions. The art fixes the visible action.
@@ -93,6 +101,6 @@ journal articles as the crew learns what happened. A later choice must never cha
 happened on the ferry. Optional rescues are distinct from help earned elsewhere.
 
 Use the existing objective rules, skill milestones, two untimed walks and deployments.
-Keep the original save identifiers for tasks, flags and skills. Their displayed names come
+Keep the original identifiers for tasks and skills. Migrate previous flags to facts and preserve earned assistance. Display names come
 from current content. Older saves retain tactical progress and carry equivalent assistance
 into the new story. No action checks for the presence of a particular character.

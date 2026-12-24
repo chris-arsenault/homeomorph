@@ -1,6 +1,6 @@
 import { encounters } from "../content/encounters";
 import { enemies } from "../content/enemies";
-import { lessons } from "../content/lessons";
+import { lessons } from "../content/story";
 import { alive } from "../game/board";
 import { forecastIntents } from "../game/intents";
 import { activeLock, deadline, isHold, qualifiedCrew, prerequisite } from "../game/objectives";

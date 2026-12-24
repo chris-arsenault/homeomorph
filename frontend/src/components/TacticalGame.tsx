@@ -1,5 +1,8 @@
 import { useMemo, useState } from "react";
-import { account, isWalk } from "../content/testimony";
+import { Banter } from "./Incidental";
+import { markers } from "../game/incidental";
+import { account } from "../content/story";
+import { isWalk } from "../content/levels";
 import { WalkVoice } from "./Story";
 import { lastCall } from "../game/radio";
 import { campaign } from "../content/campaign";
@@ -29,10 +32,10 @@ function nearbyTask({ battle, difficulty }: Session) {
   );
 }
 
-function lastVisit({ battle, flags }: Session) {
+function lastVisit({ battle, story }: Session) {
   if (!battle || !isWalk(battle.mission)) return;
   return battle.objectives.find(
-    (task) => account(battle.mission, task.id, flags)?.line === battle.log[battle.log.length - 1]
+    (task) => account(battle.mission, task.id, story)?.line === battle.log[battle.log.length - 1]
   )?.position;
 }
 
@@ -111,6 +114,7 @@ export function TacticalGame(props: Props) {
         <div className="board-column">
           <span className="pan-hint">Swipe the board sideways to see all objectives</span>
           <Board
+            finds={markers(session).map((m) => m.coordinate)}
             battle={battle}
             target={orders.target}
             reachable={orders.reachable}
@@ -133,6 +137,7 @@ export function TacticalGame(props: Props) {
             </p>
           )}
           <Radio battle={battle} />
+          <Banter session={session} />
           <details className="record">
             <summary>Action record</summary>
             <ol className="action-log">
@@ -158,6 +163,8 @@ export function TacticalGame(props: Props) {
           <Outcome target={orders.target} session={session} battle={battle} onChange={onChange} />
         )}
         <MissionPanel
+          session={session}
+          onChange={onChange}
           battle={battle}
           difficulty={session.difficulty}
           queue={queue}
@@ -214,25 +221,12 @@ function MissionToolbar({ session, battle, onChange }: Props) {
   );
 }
 
-const victoryTitles = [
-  "A bell behind the wall",
-  "The gate lifts",
-  "The tram breaks free",
-  "A voice from above",
-  "All aboard",
-  "The brass city turns",
-  "The ring breaks free",
-  "Three ferries through",
-  "One last shot",
-  "A familiar face",
-];
-
 function Outcome({ session, battle, onChange, target }: Props & { target: Point }) {
   const won = battle.outcome === "won";
   return (
     <section className="outcome panel" role="status">
       <WalkVoice session={session} battle={battle} target={target} />
-      <h2>{won ? victoryTitles[battle.mission] : "Mission interrupted"}</h2>
+      <h2>{won ? "Assignment complete" : "Mission interrupted"}</h2>
       <p>{objectiveSummary(battle)}</p>
       <button
         className="primary"

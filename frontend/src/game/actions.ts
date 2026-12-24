@@ -1,5 +1,5 @@
-import { radioCall } from "./radio";
-import { encounters } from "../content/encounters";
+import { eventCall, radioCall } from "./radio";
+import { level } from "../content/story";
 import { isHold, optionalDeadline, prerequisite, work } from "./objectives";
 import { getAbility, applyAbility, restoreAlly } from "./abilities";
 import {
@@ -132,8 +132,8 @@ export function transition(source: Battle, command: Command, difficulty: Difficu
       message = state.log.slice(source.log.length).join(" ");
     } else message = act(state, command.action, command.target, difficulty);
     updateTethers(state);
-    const call = radioCall(source, state);
-    if (call) state.log.splice(state.log.length - 1, 0, call);
+    const calls = announcements(source, state);
+    state.log.splice(state.log.length - 1, 0, ...calls);
     state.log = state.log.slice(-60);
     return { state, legal: true, message };
   } catch (error) {
@@ -154,6 +154,22 @@ export function objectiveSummary(battle: Battle): string {
       return "Too few rounds left to hold the line. Keep a worker on or beside marker 3 at round end.";
     return "The deadline passed with unfinished objectives.";
   }
-  if (battle.outcome === "won") return encounters[battle.mission].resolution;
+  if (battle.outcome === "won")
+    return (
+      level(battle.mission, battle.route)
+        .debrief[0]?.pages.flatMap((p) => p.parts)
+        .find((p) => p.kind === "aftermath")?.text ?? "Mission complete."
+    );
   return "Complete the required objectives. Fighting is optional; incapacitation is reversible.";
+}
+
+function announcements(source: Battle, state: Battle) {
+  const calls = [radioCall(source, state)];
+  if (
+    state.units.some((u, i) => u.side === "enemy" && u.surrendered && !source.units[i]?.surrendered)
+  )
+    calls.push(eventCall(state, "surrender"));
+  if (state.outcome !== source.outcome)
+    calls.push(eventCall(state, state.outcome === "won" ? "success" : "failure"));
+  return calls.filter((line): line is string => !!line);
 }

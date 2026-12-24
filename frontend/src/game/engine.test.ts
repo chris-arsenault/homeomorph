@@ -1,3 +1,4 @@
+import { choices } from "./progression";
 import { activation } from "./trials/plan";
 import { describe, expect, it } from "vitest";
 import { transition } from "./actions";
@@ -164,7 +165,11 @@ describe("intent and round boundaries", () => {
 describe("campaign progression", () => {
   it("applies assistance to the finale without removing required anchors", () => {
     const battle = battleOf(
-      deploy({ ...newSession(), mission: 8, flags: ["shared-repair", "open-passage", "mercy"] })
+      deploy({
+        ...newSession(),
+        mission: 8,
+        story: ["winch=saved", "wreck=rammed", "enemy=spared"],
+      })
     );
     expect(
       battle.objectives.filter((task) => task.id.startsWith("anchor")).map((task) => task.needed)
@@ -210,7 +215,8 @@ describe("authored campaign completion", () => {
         session = parseSession(JSON.stringify(activation(session)));
       }
       expect(battleOf(session).outcome, `Mission ${mission}`).toBe("won");
-      session = advance(debrief(session), encounters[mission].choices[0][0]);
+      session = debrief(session);
+      session = advance(session, choices(session)[0].sets);
       session = parseSession(JSON.stringify(session));
       if (mission < 9) {
         expect(session.stage).toBe("interlude");
@@ -259,7 +265,7 @@ describe("encounter routes", () => {
       const optional = battle.objectives.find((task) => task.optional)!;
       expect(optional.progress).toBe(optional.needed);
       expect(battle.outcome).toBe("won");
-      expect(debrief(session).flags).toContain(optional.flag);
+      expect(debrief(session).story).toContain(optional.flag);
     }
   );
 

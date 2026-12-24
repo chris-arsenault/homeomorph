@@ -1,11 +1,17 @@
+import { eventCall } from "./radio";
+import { scatter, quietMove } from "./incidental";
 import { characters } from "../content/characters";
 import { deploymentPoints, encounters, mapTiles } from "../content/encounters";
 import { skillChoices } from "../content/skills";
-import { account, isWalk } from "../content/testimony";
+import { account, level, story } from "../content/story";
+import { isWalk } from "../content/levels";
+import { start } from "./progression";
 import { transition } from "./actions";
 import { declareIntents } from "./intents";
 import type { Battle, Command, Difficulty, Session } from "./types";
 import { createUnit } from "./units";
+
+export { advance, continueStory, debrief } from "./progression";
 
 export const difficulties: readonly Difficulty[] = [
   {
@@ -34,20 +40,25 @@ export const difficulties: readonly Difficulty[] = [
   },
 ];
 
-export function newSession(difficulty: Difficulty = difficulties[1]): Session {
-  return {
-    version: 1,
+export function newSession(difficulty: Difficulty = difficulties[1], seed = 0): Session {
+  return start({
+    version: 2,
+    page: 0,
+    seed,
+    chatter: {},
+    found: [],
+    placements: {},
     stage: "briefing",
     mission: 0,
     completed: [],
     roster: ["mara", "iven", "sela", "tarn"],
     skills: {},
-    flags: [],
+    story: [],
     difficulty: { ...difficulty },
     battle: null,
     checkpoint: null,
     rewindsUsed: 0,
-  };
+  });
 }
 
 export const skillMilestones = [1, 3, 5] as readonly number[];
@@ -73,7 +84,7 @@ function skillSelection(session: Session, id: string): string[] {
 
 function finaleAssistance(battle: Battle, flags: string[]): void {
   if (battle.mission !== 8) return;
-  if (flags.includes("shared-repair")) {
+  if (flags.includes("repair=yes")) {
     battle.objectives
       .filter((task) => task.id.startsWith("anchor"))
       .forEach((task) => {
@@ -81,17 +92,17 @@ function finaleAssistance(battle: Battle, flags: string[]): void {
       });
     battle.log.push("Vale's team prepares the anchors: each repair now needs 1 interaction.");
   }
-  if (flags.some((flag) => ["open-passage", "ari-trusted"].includes(flag))) {
+  if (flags.includes("passage=yes")) {
     const passage = battle.objectives.find((task) => task.id === "passage");
     if (passage) passage.progress = passage.needed;
     battle.log.push("Civilian crews keep voluntary passage open.");
   }
-  if (flags.some((flag) => ["mercy", "nera-speaks"].includes(flag))) {
+  if (flags.includes("watch=yes")) {
     const enemy = battle.units.find((unit) => unit.template === "field-coordinator");
     if (enemy) enemy.surrendered = true;
     battle.log.push("The coordinator turns away from the fight and lowers a line to the orchard.");
   }
-  if (flags.includes("local-truth")) {
+  if (flags.includes("guard=yes")) {
     battle.pressure = 0;
     battle.units
       .filter((unit) => unit.side === "crew")
@@ -111,7 +122,9 @@ export function deploy(session: Session): Session {
     return session;
   if (session.roster.some((id) => !availableRoster(session).includes(id))) return session;
   const encounter = encounters[session.mission];
+  const narrative = level(session.mission, session.story);
   const battle: Battle = {
+    route: session.story,
     mission: session.mission,
     round: 1,
     tiles: mapTiles(session.mission),
@@ -132,8 +145,9 @@ export function deploy(session: Session): Session {
     ],
     objectives: encounter.tasks.map((task) => ({
       ...task,
+      name: narrative.objective(task.id).text!,
       optional: task.optional ?? false,
-      flag: task.flag ?? null,
+      flag: narrative.objective(task.id).sets ?? null,
       progress: 0,
     })),
     intents: [],
@@ -143,9 +157,11 @@ export function deploy(session: Session): Session {
     outcome: "playing",
     log: ["Round 1. Choose a ready crew member."],
   };
-  finaleAssistance(battle, session.flags);
+  finaleAssistance(battle, story.resolve(session.story));
   declareIntents(battle);
-  return { ...session, stage: "battle", battle, checkpoint: null, rewindsUsed: 0 };
+  const arrival = eventCall(battle, "enter");
+  if (arrival) battle.log.unshift(arrival);
+  return scatter({ ...session, stage: "battle", battle, checkpoint: null, rewindsUsed: 0 });
 }
 
 export function dispatch(session: Session, command: Command): Session {
@@ -156,12 +172,12 @@ export function dispatch(session: Session, command: Command): Session {
     const task = result.state.objectives.find(
       (entry) => entry.position.x === command.target.x && entry.position.y === command.target.y
     );
-    const voice = task && account(session.mission, task.id, session.flags);
+    const voice = task && account(session.mission, task.id, session.story);
     if (voice) result.state.log[result.state.log.length - 1] = voice.line;
   }
   const checkpoint =
     command.type === "select" ? structuredClone(session.battle) : session.checkpoint;
-  return { ...session, battle: result.state, checkpoint };
+  return quietMove({ ...session, battle: result.state, checkpoint }, command);
 }
 
 export function rewind(session: Session): Session {
@@ -174,46 +190,6 @@ export function rewind(session: Session): Session {
     checkpoint: null,
     rewindsUsed: session.rewindsUsed + 1,
   };
-}
-
-export function debrief(session: Session): Session {
-  if (session.battle?.outcome !== "won") return session;
-  const optionalFlags = session.battle.objectives
-    .filter((task) => task.optional && task.progress >= task.needed && task.flag)
-    .map((task) => task.flag!);
-  const mercy = session.battle.units.some((unit) => unit.side === "enemy" && unit.surrendered)
-    ? ["mercy"]
-    : [];
-  return {
-    ...session,
-    stage: "debrief",
-    flags: [...new Set([...session.flags, ...optionalFlags, ...mercy])],
-    checkpoint: null,
-  };
-}
-
-export function advance(session: Session, flag: string): Session {
-  if (
-    session.stage !== "debrief" ||
-    !encounters[session.mission].choices.some((choice) => choice[0] === flag)
-  )
-    return session;
-  const completed = [...new Set([...session.completed, session.mission])];
-  const stage = session.mission === 9 ? "ending" : "interlude";
-  return {
-    ...session,
-    completed,
-    flags: [...new Set([...session.flags, flag])],
-    stage,
-    mission: Math.min(9, session.mission + 1),
-    battle: null,
-    checkpoint: null,
-    rewindsUsed: 0,
-  };
-}
-
-export function continueStory(session: Session): Session {
-  return session.stage === "interlude" ? { ...session, stage: "briefing" } : session;
 }
 
 export function restart(session: Session): Session {

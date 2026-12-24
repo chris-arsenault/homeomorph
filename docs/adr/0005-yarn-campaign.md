@@ -1,0 +1,43 @@
+# 0005 — Play a frozen Yarnomancy campaign
+
+**Status** Accepted
+
+## Decision
+
+The source manuscript lives in Yarnomancy. Homeomorph checks in its frozen export at
+`frontend/src/content/homeomorph.yarn` and the corresponding library tarball in
+`frontend/vendor`. A clean build can run independently of the studio or a sibling checkout.
+The package includes the campaign, character art, dialogue, instructions, comics, journal,
+incidental exchanges and discoveries. The game retains its boards, roster mechanics, skills,
+unit profiles, enemy intent, map artwork, sound, input and presentation.
+
+The current milestone is **Homeomorph game 1**, frozen from **Playable campaign**.
+Its Experience is **The campaign as played**. To refresh it, edit the working edition,
+review the Experience, freeze another milestone, select the Experience on that milestone's
+storyboard, then choose **Export .yarn**. Replace the file above and run `make ci`.
+An engine change is needed for a new tactical rule. Writing, conditional dialogue,
+additional introductions, debrief screens and illustrated interludes travel with the export.
+
+## Bindings
+
+The opening starts with the title page. The ending contains the reunion and final accounts.
+Level keys follow the encounter list. Each gameplay objective key identifies a task.
+Its trigger key fires at completion and a numeric suffix selects a progress step.
+Walk interactions use the visited task as the trigger. The engine also emits enter,
+success, failure and surrender. The route records enemy=spared when an opponent
+surrenders. The final defense consumes repair=yes, passage=yes, watch=yes and guard=yes.
+Writers define how those outcomes follow from choices. Vite checks the bindings and assets.
+
+## Incidental content and saves
+
+Each new campaign draws a seed once. The first confirmed move of a combat mission can play
+an exchange among standing deployed crew. The crew channel is separate from objective calls.
+Each map has a field site. The depot also has a fixed notice. Local writing takes priority,
+then unlocked conditional material, then general discoveries. Inspecting a marked find
+costs no actions. The journal retains it. Missing one never prevents progression.
+
+Version two keeps a screen position, route facts, seed, placement IDs, heard exchanges and
+collected finds. Rewinding restores the tactical checkpoint alone. Retrying retains the
+level's placements. Version one imports preserve earned assistance and infer decisions only
+where the old flags allow it. Several old routes earned the same help, so optional rescues
+cannot always be identified. A migrated campaign uses seed zero for reproducible retries.

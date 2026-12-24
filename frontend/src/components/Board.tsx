@@ -9,6 +9,7 @@ import { UnitArt } from "./art/UnitArt";
 import "./Board.css";
 
 interface Props {
+  finds: string[];
   battle: Battle;
   target: Point;
   action: Action;
@@ -184,7 +185,9 @@ export function Board(props: Props) {
               data-index={index}
               tabIndex={same(point, target) ? 0 : -1}
               className={cellClasses(props, point)}
-              aria-label={tileLabel(battle, point)}
+              aria-label={
+                tileLabel(battle, point) + (props.finds.includes(key(point)) ? " Field find" : "")
+              }
               title={tileLabel(battle, point)}
               onKeyDown={navigate}
               aria-pressed={same(point, target)}
@@ -192,6 +195,7 @@ export function Board(props: Props) {
               onFocus={() => onTarget(point)}
             >
               {cellContent(battle, point)}
+              {props.finds.includes(key(point)) && <span className="find-mark">✧</span>}
             </button>
           ))}
         </div>

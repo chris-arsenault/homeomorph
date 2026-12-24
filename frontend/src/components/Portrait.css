@@ -1,38 +1,7 @@
 .portrait {
   display: block;
   aspect-ratio: 1;
-  background: var(--deep) url("../assets/crew.webp") 0 0 / 300% 200%;
   border-radius: 4px;
+  object-fit: cover;
   flex: none;
-}
-.portrait-iven {
-  background-position: 50% 0;
-}
-.portrait-sela {
-  background-position: 100% 0;
-}
-.portrait-tarn {
-  background-position: 0 100%;
-}
-.portrait-nera {
-  background-position: 50% 100%;
-}
-.portrait-renn {
-  background-position: 100% 100%;
-}
-.portrait-ari,
-.portrait-eni,
-.portrait-vale,
-.portrait-mora {
-  background-image: url("../assets/witnesses.webp");
-  background-size: 200% 200%;
-}
-.portrait-eni {
-  background-position: 100% 0;
-}
-.portrait-vale {
-  background-position: 0 100%;
-}
-.portrait-mora {
-  background-position: 100% 100%;
 }

@@ -1,3 +1,7 @@
+import { scatter } from "../game/incidental";
+import { migrate } from "./migrate";
+import { level, story } from "../content/story";
+import { screens } from "../game/progression";
 import { characters } from "../content/characters";
 import { enemies } from "../content/enemies";
 import { encounters } from "../content/encounters";
@@ -107,20 +111,27 @@ const skills: Check = (value) =>
     ([id, choices]) =>
       heroIds.includes(id as (typeof heroIds)[number]) && array(oneOf(skillIds), 3)(choices)
   );
+const allowedFacts = new Set([
+  ...story.data.inputs,
+  ...story.data.outcomes.map((x) => x.sets),
+  ...story.data.screens.flatMap((s) =>
+    s.pages.flatMap((p) => p.parts.flatMap((b) => (b.sets ? [b.sets] : [])))
+  ),
+]);
+const findIds = story.data.discoveries.map((p) => p.id);
 const sessionShape = shape({
-  version: oneOf([1]),
-  stage: oneOf(["briefing", "battle", "debrief", "interlude", "ending"]),
+  version: oneOf([2]),
+  page: number(0, 10000),
+  seed: number(0, 4294967295),
+  chatter: (v) => record(v) && Object.values(v).every(oneOf(story.data.banter.map((p) => p.id))),
+  found: array(oneOf(findIds)),
+  placements: (v) => record(v) && Object.values(v).every(oneOf(findIds)),
+  stage: oneOf(["opening", "introduction", "briefing", "battle", "debrief", "interlude", "ending"]),
   mission: number(0, 9),
   completed: array(number(0, 9), 10),
   roster: array(oneOf(heroIds), 4),
   skills,
-  flags: array(
-    oneOf([
-      ...encounters.flatMap((entry) => entry.choices.map((choice) => choice[0])),
-      ...encounters.flatMap((entry) => entry.tasks.map((task) => task.flag).filter(Boolean)),
-      "mercy",
-    ])
-  ),
+  story: array(oneOf([...allowedFacts])),
   difficulty,
   battle: nullable(battle),
   checkpoint: nullable(battle),
@@ -225,14 +236,16 @@ function resumeOrchard(session: Session): Session {
   }
   if (won) battle.outcome = "won";
   if (visited.includes("guide") || old.units.some((u) => u.side === "enemy" && u.surrendered))
-    walk.flags = [...new Set([...walk.flags, "mercy"])];
+    walk.story = [...new Set([...walk.story, "enemy=spared"])];
+  battle.route = walk.story;
   battle.log.push("The pilots have called a truce. Select a completed stop to hear its account.");
   return walk;
 }
 
 export function parseSession(input: string): Session {
-  const value: unknown = JSON.parse(input);
-  if (record(value) && value.version !== 1)
+  const raw: unknown = JSON.parse(input);
+  const value = record(raw) ? migrate(raw) : raw;
+  if (record(value) && value.version !== 2)
     throw new Error(
       "This save uses an unsupported version. Your existing save has not been replaced."
     );
@@ -241,6 +254,9 @@ export function parseSession(input: string): Session {
       "This save is incomplete or damaged. Import a valid backup or start a new campaign."
     );
   const session = value as Session;
+  return validateSession(session);
+}
+function validateSession(session: Session) {
   const statesMatch = ["battle", "debrief"].includes(session.stage) === (session.battle !== null);
   const snapshots = [session.battle, session.checkpoint].filter((entry) => entry !== null);
   if (
@@ -256,9 +272,15 @@ export function parseSession(input: string): Session {
   // Version-one snapshots include old display labels. Keep the work done and
   // restore the current objective names in both the active and rewind states.
   for (const snapshot of snapshots) {
+    snapshot.route = session.story;
     snapshot.objectives.forEach((task, index) => {
-      task.name = encounters[session.mission].tasks[index].name;
+      const source = level(session.mission, session.story).objective(task.id);
+      task.name = source.text!;
+      task.flag = source.sets ?? null;
+      task.optional = encounters[session.mission].tasks[index].optional;
     });
   }
-  return resumeOrchard(session);
+  if (!["battle", "briefing"].includes(session.stage) && !screens(session)[session.page])
+    throw Error("This story page is unavailable.");
+  return resumeOrchard(session.stage === "battle" ? scatter(session) : session);
 }

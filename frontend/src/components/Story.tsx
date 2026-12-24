@@ -1,10 +1,10 @@
-import { lessons } from "../content/lessons";
+import { WritingPage } from "./Narrative";
+import { story, briefing, names, account } from "../content/story";
 import { deadline } from "../game/objectives";
 import { campaign } from "../content/campaign";
-import { names } from "../content/dossiers";
+
 import { encounters } from "../content/encounters";
-import { account } from "../content/testimony";
-import { fieldScene } from "../content/scenes";
+
 import { same } from "../game/board";
 import type { Battle, Point, Session } from "../game/types";
 import { Portrait } from "./Portrait";
@@ -16,7 +16,7 @@ export function WalkVoice({
   target,
 }: Readonly<{ session: Session; battle: Battle; target: Point }>) {
   const task = battle.objectives.find((o) => o.progress === o.needed && same(target, o.position));
-  const voice = task && account(session.mission, task.id, session.flags);
+  const voice = task && account(session.mission, task.id, session.story);
   if (!voice) return null;
   return (
     <div className="speech walk-voice" role="status">
@@ -29,31 +29,16 @@ export function WalkVoice({
   );
 }
 
-export function Conversation({ session }: Readonly<{ session: Session }>) {
-  const helped = session.battle?.objectives.some(
-    (task) => task.optional && task.progress === task.needed
-  );
-  const scene = fieldScene(session.mission, session.flags, helped);
-  return (
-    <section className="conversation" aria-label="Field conversation">
-      {scene.map(({ speaker, line }) => (
-        <div className="speech" key={line}>
-          <Portrait id={speaker} />
-          <div>
-            <strong>{names[speaker]}</strong>
-            <p>{line}</p>
-          </div>
-        </div>
-      ))}
-    </section>
-  );
-}
-
 export function Assignment({ session }: Readonly<{ session: Session }>) {
   const { mission, difficulty } = session;
   const last = deadline(mission, difficulty);
   const definition = campaign[mission];
   const encounter = encounters[mission];
+  const copy = briefing(mission, session.story);
+  const extra = story
+    .stage(definition.id, "briefing", session.story)
+    .flatMap((s) => s.pages)
+    .filter((p) => p.layout !== "Mission");
   const section = definition.act === "Epilogue" ? "Epilogue" : `Act ${definition.act}`;
   return (
     <section className="assignment">
@@ -62,8 +47,11 @@ export function Assignment({ session }: Readonly<{ session: Session }>) {
           {section} · {mission + 1} / 10 · {definition.location}
         </p>
         <h1>{definition.title}</h1>
-        <p className="briefing-text">{encounter.briefing}</p>
-        <p className="task">{lessons[mission]}</p>
+        <p className="briefing-text">{copy.brief}</p>
+        {extra.map((page, i) => (
+          <WritingPage key={i} page={page} />
+        ))}
+        <p className="task">{copy.instructions}</p>
         <strong className="mission-stakes">
           {last
             ? `${encounter.enemies.length} opponents · ${last} rounds`

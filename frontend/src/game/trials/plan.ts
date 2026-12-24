@@ -1,5 +1,5 @@
 // Deterministic test player. Reads visible positions, published plans and legal actions only.
-import { isWalk } from "../../content/testimony";
+import { isWalk } from "../../content/levels";
 import { transition } from "../actions";
 import { alive, coverFor, distance, key, neighbors, tileAt, movement } from "../board";
 import { dispatch } from "../campaign";

@@ -1,3 +1,4 @@
+import { names } from "../content/story";
 import { characters } from "../content/characters";
 import { deploymentPoints, encounters } from "../content/encounters";
 import { deploy } from "../game/campaign";
@@ -35,7 +36,7 @@ export function Formation({ session, onChange }: Props) {
                 .filter((c) => session.roster.includes(c.id))
                 .map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.name}
+                    {names[c.id]}
                   </option>
                 ))}
             </select>

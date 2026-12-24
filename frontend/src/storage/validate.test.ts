@@ -10,7 +10,7 @@ describe("local save boundary", () => {
       ...newSession(),
       mission: 4,
       completed: [0, 1, 2, 3],
-      flags: ["open-passage"],
+      story: ["passage=yes"],
     });
     const battle = old.battle!;
     battle.units.push(createUnit("departure-auxiliary", "enemy-0", { x: 4, y: 3 }));
@@ -19,8 +19,10 @@ describe("local save boundary", () => {
     battle.objectives[1].progress = 2;
     Object.assign(battle.objectives[3], { optional: true, progress: 1, flag: "mercy" });
     const active = dispatch(old, { type: "select", unitId: "mara" });
-    const resumed = parseSession(JSON.stringify(active));
-    expect(resumed.flags).toEqual(["open-passage", "mercy"]);
+    const resumed = parseSession(
+      JSON.stringify({ ...active, version: 1, flags: ["open-passage"] })
+    );
+    expect(resumed.story).toEqual(["passage=yes", "iven=sails", "enemy=spared"]);
     expect(resumed.battle!.units).toHaveLength(4);
     expect(resumed.battle!.objectives.map((o) => o.progress)).toEqual([1, 0, 0, 1]);
     expect(resumed.checkpoint).toBeNull();
@@ -46,7 +48,7 @@ describe("local save boundary", () => {
     expect(parseSession(JSON.stringify(session))).toEqual(session);
   });
   it("rejects unknown versions instead of interpreting future data", () => {
-    expect(() => parseSession(JSON.stringify({ ...newSession(), version: 2 }))).toThrow(
+    expect(() => parseSession(JSON.stringify({ ...newSession(), version: 3 }))).toThrow(
       "unsupported version"
     );
   });
@@ -73,7 +75,7 @@ describe("local save boundary", () => {
 
 describe("intermission saves", () => {
   it("accepts old briefings as they were and rejects a comic before the prologue", () => {
-    const saved = { ...newSession(), mission: 1, completed: [0], flags: ["careful-routes"] };
+    const saved = { ...newSession(), mission: 1, completed: [0], story: ["wall=opened"] };
     expect(parseSession(JSON.stringify(saved))).toEqual(saved);
     expect(() => parseSession(JSON.stringify({ ...newSession(), stage: "interlude" }))).toThrow(
       "inconsistent"

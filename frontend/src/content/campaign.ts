@@ -1,95 +1,11 @@
+import { story } from "./story";
 import type { MissionDefinition } from "./types";
-
-export const campaign = [
-  {
-    id: "before-the-turn",
-    sequence: 0,
-    act: "I",
-    title: "Before the Turn",
-    location: "Turnward depot",
-    objective: "Brace the depot and get the first families off the Span.",
-    teaches: ["movement", "interaction", "cover", "shift preview"],
-  },
-  {
-    id: "receiving-light",
-    sequence: 1,
-    act: "I",
-    title: "Receiving Light",
-    location: "Market docks",
-    objective: "Save the downed flight crew, shore up the dock and break the blockade.",
-    teaches: ["strike", "guard", "incapacitation", "retrieval officer"],
-  },
-  {
-    id: "emergency-custody",
-    sequence: 2,
-    act: "I",
-    title: "Runaway",
-    location: "Skyrail junction",
-    objective: "Break a prison tram free and switch it onto the canal line.",
-    teaches: ["paired work", "departure auxiliary", "brace carrier"],
-  },
-  {
-    id: "the-unreceived",
-    sequence: 3,
-    act: "II",
-    title: "The Unreceived",
-    location: "Lower kitchen",
-    objective:
-      "String a line across two rooftops and hold the switch for the voice inside the wall.",
-    teaches: ["holding a line", "drone", "assist"],
-  },
-  {
-    id: "willing-passage",
-    sequence: 4,
-    act: "II",
-    title: "One Crossing",
-    location: "Low Orchard landing",
-    objective: "Find the Ro siblings and choose how to sail through the blockade.",
-    teaches: [],
-  },
-  {
-    id: "the-quiet-map",
-    sequence: 5,
-    act: "II",
-    title: "The Quiet Map",
-    location: "Pump hall beneath the orchard",
-    objective: "Wake both halves of the brass city and run it through the Turn.",
-    teaches: ["surveyor lane", "field coordinator", "linked mechanisms"],
-  },
-  {
-    id: "a-safe-shape",
-    sequence: 6,
-    act: "II",
-    title: "A Safe Shape",
-    location: "Fleet stabilizers",
-    objective: "Rip the locks off the moving ring before they tear it apart.",
-    teaches: ["lock engineer", "linked device", "linebreaker rig"],
-  },
-  {
-    id: "terms-of-survival",
-    sequence: 7,
-    act: "III",
-    title: "The Last Tram",
-    location: "Lower kitchen",
-    objective: "Launch the last tram, light the landing and talk three ferries through the storm.",
-    teaches: [],
-  },
-  {
-    id: "homeomorph",
-    sequence: 8,
-    act: "III",
-    title: "Homeomorph",
-    location: "Crown of the ring",
-    objective: "Catch High Orchard on three anchors, cut Renn’s lock and keep an escape lane open.",
-    teaches: [],
-  },
-  {
-    id: "aftershape",
-    sequence: 9,
-    act: "Epilogue",
-    title: "Aftershape",
-    location: "Where the bridge began",
-    objective: "Walk from the old depot to a street nobody has seen in seventeen years.",
-    teaches: [],
-  },
-] as const satisfies readonly MissionDefinition[];
+export const campaign: MissionDefinition[] = story.data.levels.map(
+  ({ id, title, location }, sequence) => ({
+    id,
+    title,
+    location,
+    sequence,
+    act: (["I", "I", "I", "II", "II", "II", "II", "III", "III", "Epilogue"] as const)[sequence],
+  })
+);

@@ -1,3 +1,5 @@
+import { yarnCampaign } from "@yarnomancy/campaign/vite";
+import { validateBindings } from "./src/content/bindings";
 import react from "@vitejs/plugin-react";
 import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
@@ -79,6 +81,7 @@ export default defineConfig(({ mode }) => {
     },
     plugins: [
       react(),
+      yarnCampaign(validateBindings),
       offline ? standalone : storefront,
       {
         name: "validate-authored-campaign",

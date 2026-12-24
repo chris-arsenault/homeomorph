@@ -1,20 +1,23 @@
 import { optionalDeadline } from "../game/objectives";
 import { ObjectiveNote, OngoingObjective } from "./FieldGuide";
-import { isWalk } from "../content/testimony";
-import { lessons } from "../content/lessons";
+import { isWalk } from "../content/levels";
+import { briefing } from "../content/story";
 import { key, unitAt } from "../game/board";
 import { encounters } from "../content/encounters";
 import type { forecastIntents } from "../game/intents";
 import { displacement, shiftPoint } from "../game/turns";
-import type { Battle, Difficulty, Point } from "../game/types";
+import { Finds } from "./Incidental";
+import type { Session, Battle, Difficulty, Point } from "../game/types";
 
 interface Props {
+  session: Session;
+  onChange: (s: Session) => void;
   battle: Battle;
   difficulty: Difficulty;
   queue: ReturnType<typeof forecastIntents>;
   onLocate: (point: Point) => void;
 }
-export function MissionPanel({ battle, difficulty, queue, onLocate }: Props) {
+export function MissionPanel({ session, onChange, battle, difficulty, queue, onLocate }: Props) {
   const encounter = encounters[battle.mission];
   const cutoff = optionalDeadline(battle, difficulty);
   return (
@@ -46,14 +49,15 @@ export function MissionPanel({ battle, difficulty, queue, onLocate }: Props) {
         </ul>
         <OngoingObjective battle={battle} difficulty={difficulty} />
       </section>
+      <Finds session={session} onChange={onChange} />
       {encounter.shiftRound > 0 && <Forecast battle={battle} difficulty={difficulty} />}
       {queue.length > 0 && (
         <IntentQueue battle={battle} difficulty={difficulty} queue={queue} onLocate={onLocate} />
       )}
       <details className="panel briefing-notes">
         <summary>Briefing &amp; controls</summary>
-        <p>{encounter.briefing}</p>
-        <p>{lessons[battle.mission]}</p>
+        <p>{briefing(battle.mission, battle.route).brief}</p>
+        <p>{briefing(battle.mission, battle.route).instructions}</p>
         {isWalk(battle.mission) ? (
           <p>Select a completed visit to listen again.</p>
         ) : (
@@ -108,7 +112,7 @@ function Forecast({ battle, difficulty }: Readonly<{ battle: Battle; difficulty:
   );
 }
 
-function IntentQueue({ battle, difficulty, queue, onLocate }: Props) {
+function IntentQueue({ battle, difficulty, queue, onLocate }: Omit<Props, "session" | "onChange">) {
   return (
     <section className="panel intent-panel">
       <h2>Enemy order</h2>
