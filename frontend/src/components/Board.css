@@ -184,6 +184,16 @@ button.board-cell:hover:not(:disabled)::after {
   background: var(--nacre);
   color: #094842;
 }
+/* Draw the tick directly so completion is visible even without symbol fonts. */
+.objective-token.complete span {
+  width: 33%;
+  height: 61%;
+  transform: translate(-13%, -8%);
+  border: solid currentColor;
+  border-width: 0 0.19em 0.19em 0;
+  overflow: hidden;
+  text-indent: -10em;
+}
 .unit-token + .objective-token {
   position: absolute;
   top: 0;

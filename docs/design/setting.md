@@ -16,55 +16,52 @@ loop. Matter does not randomly mutate. Relationships between prepared thresholds
 to patterns that residents have studied for generations.
 
 The Long Turn takes three days. Turnward crews inspect thresholds, paint temporary routes, move
-people with limited mobility, and brace spaces whose next relationship is uncertain. Most people
-treat it as difficult civic work: consequential, occasionally dangerous, and inseparable from
-home. This Turn is worse than forecast because Nacre's Assembly concealed evidence that several
-old anchors are degrading.
+people with limited mobility, and brace spaces whose next relationship is uncertain. People walk their old routes one last time on the eve of the Turn.
 
-For production, Nacre has four reusable environment families: Receiving, Civic Shell, Works, and
-Turn Interior. Maps revisit these spaces in different adjacency states.
+Receiving, Civic Shell, Works and Turn Interior are the four environment families.
+Return to familiar ground after the crossings change so the player can see the difference.
 
-## The Turnward
+## The Span and the Turnward
 
-The protagonists belong to Turnward Crew Seven, a municipal maintenance and transition team. They
-are credible tactical actors because their work already involves route planning, rescue, cutting,
-temporary construction, medical response, and coordinated movement. They are not prophesied,
-military commandos, or representatives of the whole hab.
+The inhabited tram bridge outside the depot is just wide enough for two rows of houses.
+On a sunny afternoon it rains for ten minutes when Sela waters her rooftop garden.
+Below the tracks Tarn’s lathe shakes the teacups. This is where Crew Seven lives.
 
-## The Nacre Assembly
+The Turnward paints shifting thresholds violet and strings lines across them for people
+coming through in the dark. Carrying stretchers, rerouting trams and working a winch
+together give these workers everything they need to take on an invading fleet.
 
-Nacre's elected coordinators fund the Turnward and negotiate contact. Convenor Jalen Mora and a
-small emergency committee suppressed an engineering forecast that predicted possible anchor
-failures. They feared an uncontrolled exodus and believed local crews could repair the system.
-Their secrecy gives the invaders real evidence without making occupation legitimate.
+## High Orchard
+
+Seventeen years ago the bridge gang cut a district loose to keep it from dragging the
+rest of the shell with it. The last man across told an apprentice that everyone was out.
+Eight hundred people now live on the other side, raising crops under lamps, drawing
+water from hot springs. The garden bell once rang twice when there was fruit to spare.
+
+Low Orchard and High Orchard draw on the same water. When the taps run dry on the
+landing, the cook’s kitchen has lost its supply too. Their next chance to return is
+one pass of the ring beneath the depot. The next pass after that is seventeen years away.
 
 ## The Safekeeping
 
-The Safekeeping is a mobile society descended from people who escaped several failed habitats.
-Its founding principle is that a home can be replaced and a person cannot. Its fleets map unstable
-habitats, offer passage, and retain the capacity to evacuate populations quickly.
+The fleet descends from survivors of several lost habitats. Children grow up hearing
+that you can find another home and you cannot replace a person. The ships carry clinics,
+folding beds, tugs and retrieval crews. A clamp can pin two streets long enough to bring
+a train across. Commander Renn orders enough clamps driven to stop a whole city.
 
-Repeated rescue failures hardened a compassionate mandate into doctrine. When leaders conclude
-that residents cannot meaningfully consent under local pressure, they declare emergency custody,
-secure transit nodes, and remove people anyway. Nacre's coming Turn resembles the early signals of
-a disaster in their institutional memory. Commander Ossa Renn believes delay will kill millions.
-
-The Safekeeping is the primary enemy force. Its retrieval crews use restraint weapons, drones,
-portable cover, survey tools, and devices that lock local geometry. Individual personnel can
-surrender, disagree, or assist the player. The institution remains responsible for coercion.
+The clamps hold. The ring bearing the weight of the streets starts to tear apart.
+Individual officers can surrender or turn on their own commander. Their weapons,
+drones, portable cover, survey tools and locks stay dangerous until they do.
 
 ## The Departure Circle
 
-The Departure Circle is a loose Nacre movement advocating the right and practical means to leave.
-It predates contact with the Safekeeping. Some members collaborate because outside ships make a
-long-denied option possible; others resist when voluntary passage becomes detention. The Circle
-prevents the story from equating love of home with compulsory staying.
+Civilian pilots and neighbours keep beds by the water for people thinking of leaving.
+Some help the fleet. Others hide passengers from it. A lantern on the reservoir
+lets a family see someone on deck from across the water. A gunner can see them too.
 
-## The conflict
+## How the rescue works
 
-The Safekeeping plans to freeze Nacre into one stable adjacency long enough to evacuate everyone.
-Its model correctly identifies damaged anchors but incorrectly treats the Long Turn itself as a
-failure cascade. Permanent stabilization would sever water, cultivation, and heat relationships
-that only exist across Turn states, making evacuation appear necessary by destroying the conditions
-for staying. The player must stop the lock, expose Nacre's concealed risks, and make voluntary
-passage possible before the Turn closes.
+A working brass model hidden in the pump hall can run the whole Turn in minutes.
+A ship cannot fit down the shaft. The city itself can lift the lost district if three
+anchors catch it and the Span drops as a counterweight. The bridge will disintegrate.
+The crew has time to evacuate every neighbour and tow one building clear.

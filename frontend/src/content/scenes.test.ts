@@ -34,11 +34,11 @@ describe("field conversations", () => {
     expect(scenes[9][0].line).toContain("Twice");
     expect(scenes.every((scene) => scene.length >= 2 && scene.length <= 4)).toBe(true);
   });
-  it("keeps passenger statements distinct from publishing names", () => {
+  it("remembers how the ferry crossed when the last tram needs help", () => {
     const statement = (flags: string[]) => fieldScene(7, flags)[0].line;
-    expect(statement(["ari-trusted"])).toContain("statements");
-    expect(statement(["public-passengers"])).toContain("names");
-    expect(statement(["private-passengers"])).toContain("my own crossing");
+    expect(statement(["ari-trusted"])).toContain("boats");
+    expect(statement(["public-passengers"])).toContain("lanterns");
+    expect(statement(["private-passengers"])).toContain("smuggled");
   });
   it("distinguishes Renn standing down, relief and forced shutdown", () => {
     const report = (flags: string[]) =>
@@ -50,7 +50,7 @@ describe("field conversations", () => {
     expect(report(["mercy"])).toContain("relieved you");
     expect(report(["open-passage", "local-truth"])).toContain("Cut the feed");
   });
-  it("carries trust, privacy and repair arrangements into different futures", () => {
+  it("carries the rescue and the cost of the last tow into the new morning", () => {
     const account = epilogueAccounts([
       "independent-repair",
       "shared-repair",
@@ -58,12 +58,12 @@ describe("field conversations", () => {
       "private-records",
       "nera-speaks",
     ]);
-    expect(account.tarn).toContain("Six workshops");
+    expect(account.tarn).toContain("six new benches");
     expect(account.iven).toContain("I leave");
-    expect(account.sela).toContain("two receipts");
-    expect(account.nera).toContain("hearing");
-    expect(epilogueAccounts(["mora-speaks"]).mara).toContain("minutes");
+    expect(account.sela).toContain("new roof");
+    expect(account.nera).toContain("captain");
+    expect(epilogueAccounts(["mora-speaks"]).mara).toContain("tram");
     expect(epilogueAccounts(["mercy"]).nera).toContain("stay");
-    expect(epilogueAccounts([]).nera).toContain("struck me");
+    expect(epilogueAccounts([]).nera).toContain("civilian ship");
   });
 });

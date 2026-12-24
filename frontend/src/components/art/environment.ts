@@ -14,6 +14,7 @@ import {
   vent,
 } from "./paint";
 import type { Brush } from "./paint";
+import { horizon, inlay } from "./highOrchard";
 
 type District = (typeof encounters)[number]["map"];
 
@@ -203,9 +204,17 @@ function threshold({ box, line }: Brush) {
   }
 }
 
-function drawObstacle(c: CanvasRenderingContext2D, b: Brush, kit: Kit, x: number, y: number) {
-  if (x === 0 || y === 0 || x === 11 || y === 8) border(b, kit, x, y);
-  else wall(b, kit, x, y);
+function drawObstacle(
+  c: CanvasRenderingContext2D,
+  b: Brush,
+  kit: Kit,
+  x: number,
+  y: number,
+  open: boolean
+) {
+  if (x === 0 || y === 0 || x === 11 || y === 8) {
+    if (!open) border(b, kit, x, y);
+  } else wall(b, kit, x, y);
   if ((x === 0) !== (y === 0)) plaque(c, b, x || y);
 }
 
@@ -216,7 +225,7 @@ function paintTile(c: CanvasRenderingContext2D, b: Brush, battle: Battle, x: num
   c.save();
   c.translate(x * 64, y * 64);
   if (tile === "#") {
-    drawObstacle(c, b, kit, x, y);
+    drawObstacle(c, b, kit, x, y, battle.mission === 8 || battle.mission === 9);
   } else {
     floor(b, kit, x, y);
     decoration(b, district, x, y);
@@ -229,7 +238,9 @@ function paintTile(c: CanvasRenderingContext2D, b: Brush, battle: Battle, x: num
 export function paint(c: CanvasRenderingContext2D, battle: Battle) {
   c.setTransform(2, 0, 0, 2, 0, 0);
   const b = brush(c);
+  horizon(c, b, battle);
   battle.tiles.forEach((row, y) => [...row].forEach((_, x) => paintTile(c, b, battle, x, y)));
+  inlay(c, b, battle);
   battle.tiles.forEach((row, y) =>
     [...row].forEach((tile, x) => {
       if (tile !== "#") return;

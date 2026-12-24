@@ -237,3 +237,22 @@
   border-top: 1px dashed var(--line);
   color: var(--muted);
 }
+
+.reunion {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  align-items: center;
+  gap: clamp(1rem, 3vw, 3rem);
+}
+.reunion img {
+  width: 100%;
+  border-radius: 6px;
+}
+.reunion h1 {
+  font-size: clamp(2rem, 3.4vw, 3.4rem);
+}
+@media (max-width: 850px) {
+  .reunion {
+    grid-template-columns: 1fr;
+  }
+}

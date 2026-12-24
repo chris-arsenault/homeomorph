@@ -16,9 +16,9 @@ const articles: readonly Article[] = [
     after: 0,
     map: "civic",
     overview:
-      "A city built in layers, with streets on surfaces that look like ceilings from the quay below. Residents call each inhabited layer a shell. A street address gives the shell, the door and, in small print, the nearest working threshold.",
+      "From the canal at night you can see a hundred streets of light above you. Each belongs to a different layer of the city. People here call the layers shells. If you live on one of those high streets, it’s the canal that winds across your sky.",
     detail:
-      "The Glass Frontier holds many connected habitats. What a doorway does in Nacre tells a visitor very little about the next place they’ll land.",
+      "There are other habitats in the Glass Frontier where the sky is empty for miles. A traveller from Nacre can spend a long first night awake there, waiting for the lights to come on.",
   },
   {
     title: "The Long Turn",
@@ -26,19 +26,19 @@ const articles: readonly Article[] = [
     after: 0,
     map: "anchor",
     overview:
-      "Every seventeen local years, Nacre takes three days to change which passages meet. A school wall becomes the approach to a bridge. An orchard reaches its winter reservoir. The school and the trees stay where they are.",
+      "Every seventeen years Nacre spends three days changing which streets meet. A wall comes away from a schoolyard to reveal a flight of steps. At the far end of the steps a door opens and the smell of the sea comes in.",
     detail:
-      "There are adults working this Turn who slept through the last one in a basket. Older crews walk them around the long way before showing them which walls will open.",
+      "On the eve of the Turn, people walk the old route to a favourite place one last time. The very young tend to run ahead. The very old have a way of stopping at every corner.",
   },
   {
-    title: "Thresholds and anchors",
-    category: "Public works",
+    title: "The Span",
+    category: "Home",
     after: 0,
-    map: "works",
+    map: "depot",
     overview:
-      "A threshold is a place where two routes can meet. An anchor holds its frame steady under the strain of changing neighbours. Look for violet paint at a crossing due to move.",
+      "The inhabited bridge between the depot and the canal is just wide enough for two rows of houses and a tram. At the narrow end, you can lean out of a window and pass a hot dish to the other side of the street.",
     detail:
-      "A good inspection means walking both approaches. A sound frame on the depot side is small comfort to someone facing a flight of stairs on the other.",
+      "Crew Seven lives here. Tarn’s workshop shakes the spoons in their cups all morning. In the afternoon Sela waters the seed garden on the roof and it rains for ten minutes on the sunny side of the bridge.",
   },
   {
     title: "The Turnward",
@@ -46,19 +46,19 @@ const articles: readonly Article[] = [
     after: 0,
     map: "depot",
     overview:
-      "The municipal crews paint temporary routes, brace crossings and help people move before a shift. A crew carries medical supplies and enough tools to cut its way out of a room.",
+      "Long before the shells begin to move, the Turnward crews walk the crossings with paint and string. A stripe of violet marks a threshold due to shift. A length of string from rail to rail helps a hand find the new route in the dark.",
     detail:
-      "Crew Seven works out of the canal depot. Before a Turn, the dispatch desk takes requests for a hand on the stairs. After it, the same desk takes reports of where the stairs ended up.",
+      "At the depot, Crew Seven practises carrying a full cup of water up and down the stairs on a stretcher. The first time they get it back with the floor dry, they stop for tea.",
   },
   {
-    title: "The Nacre Assembly",
-    category: "Government",
+    title: "Thresholds and anchors",
+    category: "Public works",
     after: 0,
-    map: "civic",
+    map: "works",
     overview:
-      "The districts elect coordinators who fund the Turnward and negotiate with visitors. During a Turn a smaller committee can issue urgent route orders in the Assembly’s name.",
+      "A threshold is a place where two streets can meet. An anchor takes the strain as the moving ends come together. Stand near one as it catches and you’ll feel a deep knock in your chest.",
     detail:
-      "The person who signs an order keeps one copy. A second goes to the civic archive. At a public hearing a resident can ask for both to be read side by side.",
+      "The frames have a little play in them. If the gap gets wide enough to swallow a tram wheel, a worker lays a temporary bridge across it. On the busiest routes those bridges wear smooth in a day.",
   },
   {
     title: "The Departure Circle",
@@ -66,119 +66,119 @@ const articles: readonly Article[] = [
     after: 0,
     map: "orchard",
     overview:
-      "Long before the rescue ships came, neighbours met after work to find passages out of Nacre. The Circle matches travellers with pilots, a place to wait and someone to carry a letter back.",
+      "A seat on a ship out of Nacre used to be a family secret. The Departure Circle began when people waiting on the same quay got talking. Between them they had a pilot, enough fare for a crossing and nowhere to sleep.",
     detail:
-      "The Circle has a simple test for a pilot. If a passenger changes their mind at the top of the gangway, who carries the bag back down?",
+      "The Circle still keeps beds near the water for anyone thinking of leaving. A bed is yours for the night even if you decide to go home in the morning.",
   },
   {
-    title: "Receiving",
-    category: "District",
+    title: "The garden bell",
+    category: "Canal depot",
     after: 1,
-    map: "receiving",
+    map: "depot",
     overview:
-      "Passengers off a ship share a platform with the market trams. The dock was built this way so a worker could unload a whole harvest between tides.",
+      "A wire finer than a sewing needle runs through the tiles behind the dispatch desk. On the end of it hangs a brass bell, dented along the lip from years of being struck in the same place.",
     detail:
-      "One row of barriers can stop both a tram and a ship’s passengers. When that happens, the keys in the east office become the only public way to release the gates.",
+      "For seventeen years it hung there quietly. As the Span emptied and the depot took the weight of the moving streets, it rang once.",
   },
   {
     title: "The Safekeeping",
-    category: "Visiting society",
+    category: "Rescue fleet",
     after: 1,
     map: "receiving",
     overview:
-      "Descendants of survivors from several lost habitats travel together in rescue fleets. Their ships carry survey teams, mobile clinics and enough empty berths to take whole districts aboard.",
+      "The ships approaching Receiving belong to a society descended from the survivors of several lost habitats. The fleet carries mobile clinics, whole streets of folding beds and spare engines powerful enough to tow a stricken ship.",
     detail:
-      "Their oldest teaching goes from parent to child. You can find another home. You cannot replace a person. It explains both the empty berths and the restraints in the lockers beneath them.",
+      "Their oldest teaching goes from parent to child. You can find another home. You cannot replace a person.",
   },
   {
-    title: "Emergency custody",
-    category: "Fleet doctrine",
+    title: "The clamps",
+    category: "Fleet machinery",
     after: 2,
     map: "receiving",
     overview:
-      "When a commander believes local pressure makes free consent impossible, the fleet can take control of transit and order evacuation. Officers call the act of taking someone aboard a retrieval.",
+      "One jaw bites into the street on either side of a moving joint. With the bolts driven home, the two halves hold still long enough to load an evacuation train. The teeth leave a mark in the paving the size of a front door.",
     detail:
-      "Some Circle volunteers took work as auxiliaries to get the quays open. Once custody began, even a willing passenger needed an officer’s permission to walk back down the ramp.",
+      "Renn’s ships brought enough clamps to pin the streets of Nacre together. When the fleet came down on Receiving, the floor of the depot jumped with each bolt driven home.",
   },
   {
-    title: "The return channel",
-    category: "Communications",
+    title: "The prison train",
+    category: "Receiving",
     after: 3,
-    map: "depot",
+    map: "receiving",
     overview:
-      "A transit key opens more than a gate. It also releases correspondence held for travellers whose passages the Assembly has yet to recognize.",
+      "The market cars used to bring fruit straight off the boats. Their doors could be latched from the platform to keep the load from spilling on a steep turn. The fleet found a use for those latches.",
     detail:
-      "Each month a navigator sent the depot a message for Iven Ro. The system accepted every one. When the key turned, six years of mail arrived together.",
+      "When Crew Seven broke the train free, the carriages carried the sound of every wheel over the joints in the track. From the platform came a different sound. A civilian navigator was trying to reach Iven Ro.",
   },
   {
     title: "The lower kitchen",
-    category: "Household record",
+    category: "Household lines",
     after: 4,
     map: "civic",
     overview:
-      "Three occupied homes were marked empty on the evacuation register. With the household lines cut, a cook beat a spoon on a water pipe until somebody came upstairs.",
+      "There’s a switch in the lower kitchen that springs open when you let go. Press it and a length of copper in the wall carries your voice to whatever kitchen is touching the other end.",
     detail:
-      "The switch in the lower kitchen springs open as soon as a hand lets go. Anyone can hold it. That makes it possible to trade places and keep talking while the next person puts dinner on.",
+      "This Turn it touched the High Orchard. Seventeen years after the district slipped away, a cook answered. Mara Ell was standing close enough to hear her mother take a breath.",
   },
   {
-    title: "The reservoir crossing",
-    category: "Civilian passage",
+    title: "Low Orchard reservoir",
+    category: "Truce",
     after: 5,
     map: "orchard",
     overview:
-      "The orchard ferry carries fruit on its lower deck and passengers above. The civilian pilots negotiated a pause in retrievals long enough to take a roll at the landing.",
+      "The Low Orchard trees grow along the bank with their roots in the cracks between the stones. Ferries tie up under the branches. In season a pilot can pick breakfast without leaving the wheel.",
     detail:
-      "A signature can prove someone boarded by choice. A published name can also tell a pursuer which ship to follow. The pilot needs a head count. Who needs the names is a harder question.",
+      "The truce held for one crossing. Out on the reservoir a single lamp shows twice, once on deck and once in the water. A family searching the far shore and a ship hunting a fugitive have the same good view.",
   },
   {
     title: "The Quiet Map",
-    category: "Civic archive",
+    category: "Working model",
     after: 6,
     map: "works",
     overview:
-      "Superimpose generations of Turnward surveys. The busy lines show a street changing neighbours. The quiet parts show the connections people have always been able to count on, including the supply route to the orchard.",
+      "Turn the brass handle slowly and a whole city moves under your hand. The little streets slide past one another on curved rails. At the end of the run, three hooks turn out to meet the High Orchard.",
     detail:
-      "Three anchor readings have drifted outside that history. The Assembly’s committee had the forecast before the fleet arrived. The fleet detected the fractures but had only a single view of the changing streets.",
+      "It takes a weight falling down the shaft to lift the district into reach of all three anchors. There is one spare weight on the ring. In the palm of your hand it’s a little strip of brass with a tram track down the middle. It’s the Span.",
   },
   {
-    title: "The stabilization lock",
-    category: "Fleet machinery",
+    title: "The High Orchard",
+    category: "Lost district",
     after: 6,
-    map: "works",
+    map: "orchard",
     overview:
-      "A relay drives clamps that pin neighbouring surfaces together. At a damaged dock that can buy a rescue team precious minutes. Applied across Nacre, the lock holds an entire city in one part of its cycle.",
+      "Last Turn the bridge was cut before the High Orchard could be emptied. As the district fell away from the city, the hot springs went with it. The water was too hot to drink straight from the ground. In the kitchens it came to the boil in seconds.",
     detail:
-      "The orchard relies on the next alignment to draw water. Keep the current one and the trees go dry. The same danger faces the heating and cultivation lines across the shells.",
+      "For seventeen years the district grew food under lamps and drew water from the springs. Now the water is failing. The ferries can’t reach across the gap. The whole district has to come home.",
   },
   {
-    title: "The paired test",
-    category: "Evidence",
+    title: "The ring under strain",
+    category: "Stabilizer works",
     after: 7,
     map: "works",
     overview:
-      "Vale and Tarn took readings at both ends of the orchard supply. Every time the lock drew current, the water stopped. When it let go, both needles rose.",
+      "The ring carries the load of the moving shells. Every joint held still by the fleet’s clamps put a little more of that load on the next. Down in the works the metal began to sing.",
     detail:
-      "People listening over a household line could hear the test for themselves. The sharp knock is the valve. The silence after it is the part that matters.",
+      "When Crew Seven severed the clamps, the note fell so low it could only be felt. The ring held. For the first time in seventeen years the High Orchard was coming round to the depot side.",
   },
   {
-    title: "The kitchen hearing",
-    category: "Public record",
+    title: "Three crossings",
+    category: "Evacuation",
     after: 8,
     map: "civic",
     overview:
-      "The emergency committee shut the public feed. Residents lent their kitchen line to the Assembly. With each change of hands on the switch, another witness could put a question to the people who signed the orders.",
+      "As the sky turned, the Span swung out of sight of the landing. From the other end of the kitchen line the High Orchard could see the ferries below. The cook who used to call out supper called the pilots through.",
     detail:
-      "Mora named the vote that buried the forecast. Mara named the crew that carried out the routing order. Both names went into the same record.",
+      "Three crossings carried people off the Span. The last tram ran out along the empty street. Behind it, every house still had a number, every door a key.",
   },
   {
     title: "The garden door",
-    category: "New survey",
+    category: "Canal depot",
     after: 9,
     map: "depot",
     overview:
-      "The depot now opens directly onto the orchard. A buried wire behind the dispatch desk reaches the pickers’ bell again. Two rings mean there’s fruit to spare.",
+      "The Span fell down the shaft. The pull of it lifted the High Orchard until the three anchors caught. In the depot the door that used to open onto the bridge stood shut for a moment, with light showing underneath.",
     detail:
-      "A brass plate by the threshold still lists the old canal approach. The first entry in the new maintenance book asks for a second hook beside it, for a basket.",
+      "The orchard is on the other side now. There’s a little patch of bare wood on the door at shoulder height, worn smooth by everyone who ever pushed through on the way home.",
   },
 ];
 

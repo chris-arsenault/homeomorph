@@ -20,7 +20,7 @@ export function MissionPanel({ battle, difficulty, queue, onLocate }: Props) {
   return (
     <aside className="mission-sidebar">
       <section className="panel">
-        <h2>{isWalk(battle.mission) ? "People to hear" : "Objectives"}</h2>
+        <h2>{isWalk(battle.mission) ? "People to find" : "Objectives"}</h2>
         <ul className="objectives">
           {battle.objectives.map((objective, index) => (
             <li key={objective.id} className={objective.progress >= objective.needed ? "done" : ""}>
@@ -55,7 +55,7 @@ export function MissionPanel({ battle, difficulty, queue, onLocate }: Props) {
         <p>{encounter.briefing}</p>
         <p>{lessons[battle.mission]}</p>
         {isWalk(battle.mission) ? (
-          <p>Select a completed visit to hear the account again.</p>
+          <p>Select a completed visit to listen again.</p>
         ) : (
           <>
             <p>

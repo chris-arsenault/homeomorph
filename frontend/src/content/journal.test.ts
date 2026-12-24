@@ -7,7 +7,7 @@ import { fieldScene } from "./scenes";
 import { epilogueAccounts } from "./testimony";
 
 describe("Crew Seven’s field journal", () => {
-  it("keeps the return channel, the forecast and Nera’s decision out of the opening", () => {
+  it("keeps the return channel, the Quiet Map and Nera’s decision out of the opening", () => {
     expect(dossiers(0, []).map((person) => person.id)).toEqual(["mara", "iven", "sela", "tarn"]);
     const namesAt = (through: number) => dossiers(through, []).map((person) => person.id);
     expect(namesAt(2)).not.toContain("eni");
@@ -41,11 +41,26 @@ describe("Crew Seven’s field journal", () => {
   it("distinguishes optional rescues from assistance earned elsewhere", () => {
     expect(fieldScene(3, ["mercy"], false)[0].line).not.toContain("medic");
     expect(fieldScene(3, ["mercy"], true)[0].line).toContain("medic");
-    expect(fieldScene(6, ["shared-repair"], false)[0].line).toContain("second gauge");
+    expect(fieldScene(6, ["shared-repair"], false)[0].line).toContain("tree");
     expect(fieldScene(6, ["shared-repair"], true)[0].line).toContain("my people");
   });
 
-  it("records who overruled the final custody order", () => {
+  it.each([
+    ["open-oversight", "garden", "Every fever tree", "come apart"],
+    ["shared-authority", "workshop", "three beans", "lathe"],
+  ])(
+    "carries the one surviving building through the comic, journal and walk for %s",
+    (flag, saved, sela, tarn) => {
+      expect(comicPage(9, [flag]).panels[0][1]).toContain(saved);
+      const notes = dossiers(9, [flag]).find((person) => person.id === "sela")!.notes;
+      expect(notes.find((note) => note.after === 9)!.text).toContain(saved);
+      const accounts = epilogueAccounts([flag]);
+      expect(accounts.sela).toContain(sela);
+      expect(accounts.tarn).toContain(tarn);
+    }
+  );
+
+  it("records who overruled the gun order", () => {
     function renn(flags: string[]) {
       return dossiers(9, flags)
         .find((p) => p.id === "renn")!
@@ -69,14 +84,14 @@ describe("the illustrated crossings", () => {
       }
     }
   });
-  it("keeps a sealed passenger book sealed when Ari later speaks at the Assembly", () => {
+  it("keeps a dark crossing dark when Ari tows the tram later", () => {
     const book = ["private-passengers"];
     const later = [...book, "ari-trusted"];
     expect(comicPage(5, later)).toEqual(comicPage(5, book));
-    expect(comicPage(5, later).panels[0][1]).toContain("seal");
-    expect(comicPage(8, later).panels[0][1]).toMatchObject({ speaker: "Ari, on air" });
+    expect(comicPage(5, later).panels[0][1]).toContain("dark");
+    expect(comicPage(8, later).panels[0][1]).toMatchObject({ speaker: "Ari, on the line" });
     expect(comicPage(8, ["ari-trusted", "nera-speaks"]).panels[0][1]).toMatchObject({
-      speaker: "Nera, on air",
+      speaker: "Nera, on the line",
     });
     const ari = dossiers(9, later).find((p) => p.id === "ari")!;
     expect(ari.notes[0].text).toContain("sealed");

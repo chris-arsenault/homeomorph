@@ -71,9 +71,8 @@ be displaced. Objectives never become impossible because of a shift.
 
 ## Mission outcomes
 
-Primary objectives include evacuation, repair, access, delay, escort, evidence recovery, and
-device shutdown. Every mission can end with opponents still standing. Optional objectives express the four story positions and grant later tactical
-assistance, not currency.
+Primary objectives include evacuation, repair, access, signalling, rescue, and
+device shutdown. Every mission can end with opponents still standing. Optional rescues can bring allies to the ring or change how people find shelter.
 
 The player loses if all deployed heroes are incapacitated, a named protected objective fails, or a
 mission-specific round deadline expires. Restarting a mission has no campaign penalty.
@@ -91,7 +90,7 @@ fire, or permanent death. Each would add tuning surfaces without strengthening t
   The end preview runs those actions in order, including any threshold displacement and the
   round boundary. Hold progress is counted after the last attack of the round.
 - A free action can remain legal at zero AP. Iven can use Already Gone after striking. Nera
-  can use Chain of Custody for her first interaction of the activation.
+  can use Quick Release for her first interaction of the activation.
 - Walls block orthogonal movement and line of sight. Standing units block movement; fallen and
   surrendered units remain visible but can be crossed. Cover tiles reduce incoming damage by one.
   A brace carrier also gives that protection to adjacent allies. Guard never stacks.
@@ -110,8 +109,8 @@ fire, or permanent death. Each would add tuning surfaces without strengthening t
   the first relay is finished in the works or Renn's lock is disabled in the finale.
   Each point of objective work removes one pressure. At eight pressure the mission fails.
 - The kitchen switch counts a round if a standing worker is on it or orthogonally adjacent
-  after all enemies act. Hold for two rounds to take the household call, three for the Assembly
-  broadcast. Workers can rotate, gaps preserve progress and extra workers cannot speed the call.
+  after all enemies act. Hold for two rounds to reach High Orchard, three to guide the
+  ferries across. Workers can rotate, gaps preserve progress and extra workers cannot speed the call.
   Complete the other two links in either order, before or after the call. Victory requires all
   three objectives. A gap with too few rounds left to finish ends the mission.
 - A deadline includes the last round. Optional work must finish before the primary victory

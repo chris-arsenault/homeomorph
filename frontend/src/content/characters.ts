@@ -6,7 +6,7 @@ export const characters = [
     name: "Mara Ell",
     role: "Turn captain",
     combatIdentity: "Anchors positions and transfers actions between allies.",
-    arc: "From containing uncertainty to making risk and authority public.",
+    arc: "Returns to the cut she made as an apprentice and finds her mother alive.",
     branches: ["Anchor", "Coordinator"],
   },
   {
@@ -14,7 +14,7 @@ export const characters = [
     name: "Iven Ro",
     role: "Route-reader",
     combatIdentity: "Reveals routes, marks targets, and moves through shifting space.",
-    arc: "From private restlessness to building legitimate contact beyond Nacre.",
+    arc: "Finds the sibling he thought had left him behind.",
     branches: ["Pathfinder", "Opportunist"],
   },
   {
@@ -22,7 +22,7 @@ export const characters = [
     name: "Sela Om",
     role: "Medic and civic liaison",
     combatIdentity: "Restores allies, clears conditions, and creates surrender openings.",
-    arc: "From neutral facilitator to advocate for enforceable consent.",
+    arc: "Makes a place on the boats for people with nowhere safe to run.",
     branches: ["Triage", "Advocate"],
   },
   {
@@ -30,7 +30,7 @@ export const characters = [
     name: "Tarn Vey",
     role: "Structure technician",
     combatIdentity: "Builds cover, opens routes, and disables stabilizer machinery.",
-    arc: "From solitary repair to transparent civic stewardship.",
+    arc: "Puts his own street on the hook to bring another one home.",
     branches: ["Builder", "Breaker"],
   },
   {
@@ -38,7 +38,7 @@ export const characters = [
     name: "Nera Quill",
     role: "Retrieval officer",
     combatIdentity: "Redirects enemy intents and disrupts Safekeeping command.",
-    arc: "From proving doctrine works to accepting the people it failed as authorities.",
-    branches: ["Interdictor", "Witness"],
+    arc: "Turns against her own gun deck to catch a falling district.",
+    branches: ["Interdictor", "Defector"],
   },
 ] as const satisfies readonly CharacterDefinition[];

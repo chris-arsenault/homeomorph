@@ -253,5 +253,12 @@ export function parseSession(input: string): Session {
     throw new Error(
       "This save has inconsistent campaign data. Your existing save has not been replaced."
     );
+  // Version-one snapshots include old display labels. Keep the work done and
+  // restore the current objective names in both the active and rewind states.
+  for (const snapshot of snapshots) {
+    snapshot.objectives.forEach((task, index) => {
+      task.name = encounters[session.mission].tasks[index].name;
+    });
+  }
   return resumeOrchard(session);
 }

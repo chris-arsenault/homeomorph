@@ -3,6 +3,7 @@ import { transition } from "./actions";
 import { deploy, difficulties, dispatch, newSession } from "./campaign";
 import { declareIntents } from "./intents";
 import { activeLock, deadline, optionalDeadline } from "./objectives";
+import { lastCall } from "./radio";
 import { endOutlook } from "./outlook";
 import { createUnit } from "./units";
 
@@ -35,7 +36,7 @@ describe("shared objectives", () => {
     expect(transition(battle, cmd, standard).state.objectives[0].progress).toBe(1);
   });
 
-  it("allows either record first but needs both before transmission", () => {
+  it("allows either drum first but needs both to run the Quiet Map", () => {
     const battle = start(5);
     const [north, south, transmit] = battle.objectives;
     function tryTask(target: typeof north.position) {
@@ -71,6 +72,8 @@ describe("the kitchen switch", () => {
     battle.units[1].ready = false;
     battle = transition(battle, { type: "end" }, standard).state;
     expect(battle.objectives[2].progress).toBe(1);
+    const firstCall = lastCall(battle);
+    expect(firstCall).toContain(mission === 3 ? "hear me" : "First boat");
     battle.units[0].position = { x: 7, y: 7 };
     function finishRound() {
       for (const unit of battle.units) {
@@ -80,10 +83,16 @@ describe("the kitchen switch", () => {
     }
     finishRound();
     expect(battle.objectives[2].progress).toBe(1);
+    expect(lastCall(battle)).toBe(firstCall);
     battle.units[1].position = { x: 8, y: 7 };
     finishRound();
     expect(battle.objectives[2].progress).toBe(2);
     expect(battle.outcome).toBe("playing");
+    expect(lastCall(battle)).toContain(mission === 3 ? "Pip" : "Second boat");
+    if (mission === 7) {
+      finishRound();
+      expect(lastCall(battle)).toContain("Three boats");
+    }
   });
   it("counts a defended round once after enemy actions, even with two speakers", () => {
     const battle = start(7);
@@ -95,11 +104,11 @@ describe("the kitchen switch", () => {
     expect(
       transition(battle, { type: "act", action: "interact", target: mic.position }, standard).legal
     ).toBe(false);
-    expect(endOutlook(battle, standard).changes).toContain("Broadcast · 1/3 rounds");
+    expect(endOutlook(battle, standard).changes).toContain("Ferries across · 1/3 rounds");
     expect(transition(battle, { type: "end" }, standard).state.objectives[2].progress).toBe(1);
     expect(mic.progress).toBe(0);
   });
-  it("warns of a missed broadcast when the last attack drops the only speaker", () => {
+  it("warns of a missed crossing when the last attack drops the only speaker", () => {
     const battle = start(7);
     battle.round = 5;
     const [mara, iven] = battle.units;

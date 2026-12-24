@@ -1,36 +1,41 @@
 type Flags = readonly string[];
 
-function statement(flags: Flags): string {
+function nera(flags: Flags): string {
   if (flags.includes("nera-speaks"))
-    return "I’m going back with a signed account of every retrieval I led. Twelve officers have asked to add their names. Our first hearing is aboard the ship where I learned the procedure.";
+    return "The gun deck followed me. Now they want me to captain a ship. I asked Renn what to say to them. She said to start with where we’re going.";
   if (flags.includes("mercy"))
-    return "I asked the west district for leave to stay. They offered me a room above the clinic and a seat at the inquiry. I accepted both. I’ve started with the names of the people I took.";
-  return "I gave the inquiry my orders and my own account of carrying them out. The fleet has struck me from its rolls. A civilian ship will take me as far as its next stop. I don’t know what comes after that.";
+    return "I’m staying. An old man I dragged out of his house handed me the other end of a plank today. We carried it half a mile. Tomorrow I’ll ask what we’re building.";
+  return "My bunk’s been stripped. Even the little stars I stuck to the ceiling. Ari found me a cabin on a civilian ship. This one has a window.";
 }
 
-function workshop(flags: Flags): string {
+function tarn(flags: Flags): string {
+  const place = flags.includes("shared-authority")
+    ? "The lathe is level. I checked three times. I keep waiting for the floor to sway and the biscuit drawer to slide open."
+    : "Saw my whole workshop come apart on the way down. I could tell you the order the bolts went. I wish I couldn’t.";
   if (flags.includes("independent-repair"))
-    return "Six workshops have a copy of the plans. Each keeps its own tools. By noon three had sent corrections, two of them to my arithmetic.";
-  if (flags.includes("shared-authority"))
-    return "Vale’s crew cut the brackets. We fit them. Tomorrow we swap jobs, so if either of us has to leave, someone here can still make the whole thing.";
-  return "The public workshop has a window big enough to see the gauges from the street. A child caught a pressure drop yesterday before I did. Sharp eyes. I’ve put a stool by the window.";
+    return place + " The dockhands saved enough steel for six new benches.";
+  return place + " Vale brought biscuits.";
 }
 
 export function epilogueAccounts(flags: Flags): Record<string, string> {
+  const garden = flags.includes("open-oversight")
+    ? "Every fever tree made it. One even kept its bird’s nest."
+    : "I had three beans in my pocket when the garden went. We’ll plant them where the sun hits first.";
   return {
     mara: flags.includes("mora-speaks")
-      ? "Mora released the minutes. My signature is on page four. The west households asked to chair the next routing meeting. I’ve put them first on the agenda."
-      : "I took the route order back to the west households. They wanted to know why I hadn’t come to ask. I said I thought I knew the answer. They let me sit through the rest of the meeting.",
+      ? "Mora drove that tram all the way to the depot. He’s still sitting in the cab. He wants me to introduce him to my mother. He can wait."
+      : "I used to imagine the last thing she saw was me with the cutters. She just told Sela over the phone she was downstairs with a pot boiling over. She never saw me at all.",
     iven:
       flags.includes("open-passage") || flags.includes("ari-trusted")
-        ? "Eni’s ship needs a route-reader. I leave on the morning watch. We’ve agreed on a terrible rate of pay and a berth by a hatch that always opens onto the same corridor. Imagine that."
-        : "I’m staying through the first harvest. Eni sent me a chart of the next survey run. I’ve sent back a chart of the new kitchen and a very formal invitation to breakfast.",
+        ? "I leave with Eni on the evening tide. Terrible pay. A bunk that smells of onions. A hatch that always opens onto the same corridor. Imagine that."
+        : "I’m staying through the first harvest. Eni sent a chart of the next voyage. I sent back a chart of the new kitchen and a very formal invitation to breakfast.",
     sela:
-      flags.includes("private-records") || flags.includes("private-passengers")
-        ? "Our independent passage office issues two receipts. One says a seat is taken. The other says who took it. Only the passenger gets the second one."
-        : "The first outbound medical ship needs a medic, so I’m going. The departure office has my return date. If I want to change it, there’s a box on the form. I drew it there myself.",
-    tarn: workshop(flags),
-    nera: statement(flags),
+      garden +
+      (flags.includes("private-records") || flags.includes("private-passengers")
+        ? " The people we slipped past the fleet have found us a new roof."
+        : " I’ve got eight hundred people offering advice."),
+    tarn: tarn(flags),
+    nera: nera(flags),
   };
 }
 
@@ -41,19 +46,19 @@ export function isWalk(mission: number) {
 const orchard: Record<string, { speaker: string; line: string }> = {
   gather: {
     speaker: "ari",
-    line: "See the cross beside my name? I made it myself. If they say I was dragged aboard, I want my neighbours to see that page.",
+    line: "See that man on the roof with the lamp? His daughters are on my boat. He’s trying to teach them how to flash their names before we sail.",
   },
   crossing: {
     speaker: "sela",
-    line: "A woman asked if we could put her down as a second crate of pears. The man she’s leaving checks the lists at every port.",
+    line: "A woman asked if I could put her down as a second crate of pears. The man she’s running from flies one of those gunships. I told her to bring a blanket. It’s cold in the hold.",
   },
   transport: {
     speaker: "eni",
-    line: "I spent six years trying to get one word back to Iven. Alive. I’d have given a week’s pay to have it printed beside my name.",
+    line: "I’d rehearsed what I’d say. Then he got his coat button caught in my hair. Six years apart and the first thing I said was ‘Iven, for pity’s sake, hold still.’",
   },
   guide: {
     speaker: "iven",
-    line: "The guide’s been taking letters for Ari. You seal yours, write one name on the fold and Ari finds them. Here’s one for me.",
+    line: "When I was little I thought Eni could steer by the stars. Turns out they watch the water. You can see a bridge coming in the reflection a full minute before it’s overhead.",
   },
 };
 

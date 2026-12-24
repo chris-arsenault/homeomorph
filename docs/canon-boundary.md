@@ -27,7 +27,7 @@ accepted upstream:
 - Turnward Crew Seven and all named characters;
 - the Safekeeping, its history, doctrine, technology, and expedition;
 - the Departure Circle and Nacre Assembly;
-- the anchor failure, emergency custody, Quiet Map, stabilization plan, and outcome;
+- the Span, High Orchard, the garden bell, the Quiet Map, the clamps and the rescue;
 - any implied travel time, contact practice, or relationship to other habitats.
 
 ## Rules for writers and agents

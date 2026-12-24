@@ -5,10 +5,9 @@ The Unreceived and The Quiet Map (missions 1, 3 and 5). This puts a full kit in 
 for all three final combat missions. Nera joins with all three choices available. Choose one of
 two skills at each tier independently and change any unlocked choice at deployment.
 
-The dock escape prompts a review of emergency drills. The households share their own ways
-through the shell after the crew gets them back on the line. These options can wait until the
-archive deployment. Nera brings the expedition’s procedures to a crew that now has the full
-transition map. The last three fights ask which of those techniques to use.
+The dock escape prompts a review of emergency drills. The cook shares old escape routes through
+the shell after the crew gets her on the line. Try them after the truce, in the pump hall.
+Nera shows the crew where to strike when the fleet turns its guns. The last three fights ask which of those techniques to use.
 
 The default selection is the first skill at each tier. A saved battle keeps its deployed kit
 through the encounter. A combat deployment fills any newly available tiers from the defaults. The two story walks keep the previous roster, set skill loadouts aside and offer Move, Interact and Iven’s Traverse.
@@ -55,13 +54,13 @@ surrender when isolated.
 
 Core: **Brace** places temporary cover; **Tool Strike** deals high adjacent damage to armor and devices.
 
-## Nera — Interdictor / Witness
+## Nera — Interdictor / Defector
 
-| Tier | Interdictor                                                                           | Witness                                                                        |
+| Tier | Interdictor                                                                           | Defector                                                                       |
 | ---- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| 1    | **Countermand:** jam a visible enemy within four tiles                                | **Known Procedure:** reserves arrive without Guard                             |
-| 2    | **Return Order:** make a visible coordinator within four tiles stand down             | **Chain of Custody:** the first Interact each activation costs zero AP         |
-| 3    | **Stand Down:** isolated humans within three tiles at 1–3 vitality surrender for 2 AP | **Full Record:** copy a visible enemy’s weapon power and range for the mission |
+| 1    | **Countermand:** jam a visible enemy within four tiles                                | **Ambush:** reserves arrive without Guard                                      |
+| 2    | **Return Order:** make a visible coordinator within four tiles stand down             | **Quick Release:** the first Interact each activation costs zero AP            |
+| 3    | **Stand Down:** isolated humans within three tiles at 1–3 vitality surrender for 2 AP | **Mirror Fire:** copy a visible enemy’s weapon power and range for the mission |
 
 **Interpose** redirects a pending strike at an ally to Nera if the attacker can legally hit
 her from its declared destination. It respects the surveyor's fixed aim. **Service Codes**

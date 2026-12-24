@@ -2,15 +2,14 @@
 
 ## The game in one sentence
 
-A deterministic, story-led tactical RPG about five habitat workers resisting compulsory rescue
-during the periodic spatial transformation that makes their home possible.
+Five maintenance workers fight through a rescue fleet to catch a lost district as
+their city turns beneath them.
 
 ## Player promise
 
-Homeomorph gives the player a strange place to understand through familiar, highly legible
-tactics. Every mission reveals how Nacre works, why the Safekeeping believes occupation is mercy,
-and what each protagonist considers worth preserving. Victory is not proving that one society was
-always right; it is creating enough room for informed choices before irreversible action.
+Learn to read the streets, recognise the people who live there and find out what it
+will cost to bring the missing neighbours home. Every turn shows who is in danger
+and how the map will change. The player decides where the crew is needed most.
 
 ## Canonical design documents
 

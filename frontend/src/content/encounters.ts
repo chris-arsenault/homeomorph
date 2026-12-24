@@ -34,12 +34,12 @@ export const encounters: readonly Encounter[] = [
     hold: null,
     map: "depot",
     briefing:
-      "Mara: The streets will shift for three days. Check the west and north thresholds and get the last chairs into shelter. When round 2 starts, the violet crossing closes and the upper passage opens.",
+      "Mara: That bridge with the houses on it? We call it the Span. We live there. A tram just came through my bedroom wall. Set both braces and get our neighbours into shelter. The middle crossing moves north in round 2.",
     resolution:
-      "The last wheelchair rolls into shelter. Behind the old dispatch desk, a strip of loose tile comes away in Iven’s hand.",
+      "The last wheelchair clears the tracks. Fire crews wave from the rooftops of the Span. Iven hears a tiny sound behind the tiles.",
     tasks: [
-      task("west", "Inspect west threshold", 3, 2),
-      task("north", "Brace north threshold", 8, 2),
+      task("west", "Brace the west rail", 3, 2),
+      task("north", "Brace the north rail", 8, 2),
       task("residents", "Guide residents to shelter", 9, 6),
     ],
     enemies: [],
@@ -49,8 +49,8 @@ export const encounters: readonly Encounter[] = [
     choices: [
       [
         "careful-routes",
-        "Publish the maintenance report",
-        "The crew records the neglected routes openly.",
+        "Tear out the tiles",
+        "Whatever is ringing in there has waited long enough.",
       ],
     ],
   },
@@ -58,29 +58,25 @@ export const encounters: readonly Encounter[] = [
     hold: null,
     map: "receiving",
     briefing:
-      "Sela: The surveyors found a crack. Their commander just declared emergency custody. Get the survey team off the dock, check the anchor and open the market exit. People are being taken aboard against their will.",
+      "Sela: One ship came down in the market. I got halfway through bandaging the pilot before the sun went out. Look up. There must be a thousand of them. Their troops are dragging people aboard. Get the pilots clear, brace the dock and lift the market gate.",
     resolution:
-      "The market shutters lift. Above the noise of the crowd, Commander Ossa Renn asks for a private line to the crew.",
+      "The gate lifts a handspan. People roll through on their sides. A face fills every window on the quay. Commander Ossa Renn speaks from the flagship.",
     tasks: [
-      task("survey", "Guide surveyors from the dock", 4, 2),
-      task("anchor", "Inspect damaged anchor", 9, 2),
-      task("exit", "Open market escape", 9, 6),
-      task("equipment", "Preserve survey equipment", 7, 7, 1, "shared-repair"),
+      task("survey", "Rescue the fallen pilots", 4, 2),
+      task("anchor", "Brace the cracked dock", 9, 2),
+      task("exit", "Lift the market gate", 9, 6),
+      task("equipment", "Salvage Vale’s winch", 7, 7, 1, "shared-repair"),
     ],
     enemies: [post("retrieval-officer", 6, 3), post("retrieval-officer", 8, 5)],
     shiftRound: 2,
     deadline: 7,
     reinforcement: null,
     choices: [
-      [
-        "shared-repair",
-        "Return the survey instruments",
-        "A surveyor keeps a copy of the crew's measurements.",
-      ],
+      ["shared-repair", "Tow the wreck to Vale", "Save his heavy lifting gear for the ring."],
       [
         "open-passage",
-        "Use the instruments to open another exit",
-        "Residents gain a second way through custody.",
+        "Ram the blockade with the wreck",
+        "Clear a channel for the civilian ferries.",
       ],
     ],
   },
@@ -88,13 +84,13 @@ export const encounters: readonly Encounter[] = [
     hold: null,
     map: "receiving",
     briefing:
-      "Tarn: That drain runs to the east office. Recover the keys there and free the concourse. The lock has three catches. Send a pair to work faster, or split up to reach the passengers.",
+      "Tarn: They’ve packed a whole platform into one tram. The key washed down here. Get it out of the sump and break the wheel clamps. We need both before that ship hauls the car off the rails.",
     resolution:
-      "The boards light up. One of the transit keys releases six years of mail for Iven Ro. Then a call comes through.",
+      "The tram drops onto the canal line and tears the tow hook out of the ship. On the roof, Iven plugs his headset into a nest of sparking wires.",
     tasks: [
-      task("keys", "Recover transit keys", 9, 2),
-      task("route", "Release concourse lock", 9, 6, 3),
-      task("detained", "Release detained passengers", 7, 1, 2, "open-passage"),
+      task("keys", "Fish out the switch key", 9, 2),
+      task("route", "Break the wheel clamps", 9, 6, 3),
+      task("detained", "Free the ferry pilots", 7, 1, 2, "open-passage"),
     ],
     enemies: [
       post("retrieval-officer", 6, 6),
@@ -108,27 +104,27 @@ export const encounters: readonly Encounter[] = [
     choices: [
       [
         "mercy",
-        "Give the retreating officers safe passage",
-        "An officer reports that Crew Seven kept its word.",
+        "Pull the boarding party onto the roof",
+        "Bring the stranded officers with you before the tram dives into the tunnel.",
       ],
       [
         "local-truth",
-        "Broadcast the custody orders",
-        "The districts hear the orders in the commander's own words.",
+        "Climb the mast and fire the first beacon",
+        "Show the next district how to find the gap in the fleet.",
       ],
     ],
   },
   {
     map: "civic",
     briefing:
-      "Sela: Three kitchens marked empty. I can hear someone knocking on the pipe. Reconnect the west and east lines. The switch in the lower kitchen springs back. Somebody has to hold it down while they answer.",
+      "Sela: Someone’s beating a spoon on the pipe. The sound follows me upstairs. We can patch the two roof aerials into the kitchen phone. The switch springs back, so keep a hand on it while we listen.",
     resolution:
-      "Sela listens until the last household answers. She lays the evacuation register next to Mara’s work sheet.",
+      "For a moment the steam clears. In the kitchen window, above the clouds, a second kitchen hangs upside down. A woman lifts a spoon to the glass.",
     tasks: [
-      task("house-a", "Reconnect west household", 4, 1),
-      task("house-b", "Reconnect east household", 9, 3, 2),
-      task("house-c", "Hold the kitchen line", 9, 7, 2),
-      task("medic", "Protect the field medic", 6, 6, 2, "mercy"),
+      task("house-a", "Rig west aerial", 4, 1),
+      task("house-b", "Rig east aerial", 9, 3, 2),
+      task("house-c", "Hold the kitchen switch", 9, 7, 2),
+      task("medic", "Rescue the fleet medic", 6, 6, 2, "mercy"),
     ],
     enemies: [
       post("restraint-drone", 4, 5),
@@ -143,13 +139,13 @@ export const encounters: readonly Encounter[] = [
     choices: [
       [
         "mercy",
-        "Share supplies with the field medic",
-        "The medic will treat people from either side.",
+        "Lower a rope to the stranded patrol",
+        "Mara stays on the roof until every white coat is up.",
       ],
       [
         "local-truth",
-        "Publish the omitted register",
-        "The Assembly must answer for every missing address.",
+        "Light the roof beacons",
+        "Give the districts a way to find each other when the streets go dark.",
       ],
     ],
   },
@@ -157,14 +153,14 @@ export const encounters: readonly Encounter[] = [
     hold: null,
     map: "orchard",
     briefing:
-      "Ari: The pilots have a truce until we cast off. We’ve got four different answers to a simple question. Who gets to see the passenger book?",
+      "Ari: We get one crossing before Renn sends the gunships back. Even the pilots have gone ashore. There’s hot bread at the gate and two people on the jetty who haven’t seen each other in six years.",
     resolution:
-      "The ferry sounds its whistle. Ari Tann lays the passenger book on the rail and offers Eni Ro a pen.",
+      "The whistle blows. On the far side of the ferry, a gangway unfolds towards a wall of cloud. Iven stands on the last plank.",
     tasks: [
       task("gather", "Meet Ari at the gate", 4, 2),
-      task("crossing", "Find Sela at the shelter", 7, 4),
+      task("crossing", "Find Sela by the ovens", 7, 4),
       task("transport", "Visit Eni on deck", 10, 6),
-      task("guide", "Join Iven and the guide", 8, 1),
+      task("guide", "Join Iven on the jetty", 8, 1),
     ],
     enemies: [],
     shiftRound: 0,
@@ -173,33 +169,29 @@ export const encounters: readonly Encounter[] = [
     choices: [
       [
         "public-passengers",
-        "Publish the passenger list",
-        "Public testimony establishes that departure was voluntary.",
+        "Set every lantern blazing",
+        "Give the families searching from shore a chance to see each other.",
       ],
       [
         "private-passengers",
-        "Seal the passenger list",
-        "Residents retain control of their whereabouts.",
+        "Slip past in the dark",
+        "Carry people the fleet is hunting under the noses of the gunships.",
       ],
-      [
-        "ari-trusted",
-        "Entrust the record to Ari",
-        "Ari will speak for the passengers at the Assembly.",
-      ],
+      ["ari-trusted", "Give Ari the helm", "Take the lead boat out to rally the scattered pilots."],
     ],
   },
   {
     hold: null,
     map: "works",
     briefing:
-      "Iven: The archive is still here. It is the door that moved. Recover both records in either order, then transmit the forecast. Their coordinator strengthens nearby attacks. Surveyors aim at a tile. Step off it before they fire.",
+      "Iven: It’s Nacre in miniature. There’s even a chip in the roof where I dropped a spanner. Wind both drums, then throw the drive lever. We can watch the next hour happen in seconds. Get off the surveyors’ sights before they fire.",
     resolution:
-      "The districts hear the warning. Before Iven can send the records, the officer from the ferry puts down her weapon. Her badge reads Nera Quill.",
+      "The model runs. A brass orchard swings up from underneath the table. Three hooks miss it by a hair. A tiny street of houses hangs on the other end of the chain.",
     tasks: [
-      task("record-a", "Recover transition records", 8, 1, 2),
-      task("record-b", "Recover concealed forecast", 9, 6, 2),
-      task("transmit", "Transmit the Quiet Map", 10, 4, 3),
-      task("privacy", "Redact private medical routes", 6, 7, 2, "private-records"),
+      task("record-a", "Wind the sky drum", 8, 1, 2),
+      task("record-b", "Wind the canal drum", 9, 6, 2),
+      task("transmit", "Run the Quiet Map", 10, 4, 3),
+      task("privacy", "Free the clinic lift", 6, 7, 2, "private-records"),
     ],
     enemies: [
       post("surveyor", 4, 1),
@@ -214,13 +206,13 @@ export const encounters: readonly Encounter[] = [
     choices: [
       [
         "local-truth",
-        "Release the full engineering record",
-        "Neither government can suppress the measurements.",
+        "Send the ring’s rhythm up the beacon chain",
+        "The districts can time their crossings to the moving bridges.",
       ],
       [
         "private-records",
-        "Publish with residents' routes protected",
-        "The evidence stands without exposing private journeys.",
+        "Turn the drive shaft into a hidden escape lift",
+        "Give Sela a way to smuggle the wounded past the fleet.",
       ],
     ],
   },
@@ -228,14 +220,14 @@ export const encounters: readonly Encounter[] = [
     hold: null,
     map: "works",
     briefing:
-      "Nera: I know the service codes. We can cut all three relays. The network adds one pressure each round until we finish a relay. Each engineer adds another on their turn. At eight pressure the anchors fail.",
+      "Nera: No ship fits down that shaft. We need the ring, and the clamps I helped install are tearing it apart. Cut any relay to stop the pulse, then take down the other two. The engineers can still push the pressure to eight.",
     resolution:
-      "The relays fall silent. Kero Vale, the expedition’s senior engineer, asks to see the orchard supply line.",
+      "The first free spoke rises through the pump hall floor. In the spray, a fleet engineer hangs by his knees from a ladder, laughing.",
     tasks: [
-      task("relay-a", "Disable upper lock relay", 8, 1, 3),
-      task("relay-b", "Disable central lock relay", 10, 4, 3),
-      task("relay-c", "Disable lower lock relay", 8, 7, 3),
-      task("vale", "Secure Vale's tools and team", 6, 6, 2, "shared-repair"),
+      task("relay-a", "Shear the upper relay", 8, 1, 3),
+      task("relay-b", "Cut the hub relay", 10, 4, 3),
+      task("relay-c", "Blow the lower relay", 8, 7, 3),
+      task("vale", "Haul Vale’s team clear", 6, 6, 2, "shared-repair"),
     ],
     enemies: [
       post("lock-engineer", 9, 3),
@@ -251,28 +243,28 @@ export const encounters: readonly Encounter[] = [
     choices: [
       [
         "shared-repair",
-        "Keep Vale's team working with the crew",
-        "Outside engineers join the final repairs.",
+        "Bring Vale onto the anchor crew",
+        "His engineers can rig the three catches before you reach them.",
       ],
       [
         "independent-repair",
-        "Put the network under neighborhood control",
-        "Local crews share the procedures openly.",
+        "Give the dockhands the cutting torches",
+        "They can split the jammed gears and salvage steel for new benches.",
       ],
     ],
   },
   {
     map: "civic",
-    hold: { task: "relay-c", label: "Broadcast" },
+    hold: { task: "relay-c", label: "Ferries across" },
     briefing:
-      "Mara: The committee cut the public feed. The cook from the lower kitchen has offered us a microphone and the use of her table. Connect both testimonies and give them three rounds on air.",
+      "Mara: There are still people on the Span. The ferries are flying blind between the spokes. Light the landing and start the tram for everyone left on the bridge. Eni needs a voice on that kitchen switch for each of three crossings.",
     resolution:
-      "The emergency committee loses its vote. For the first time, residents on both sides of the crossing can question Convenor Jalen Mora directly.",
+      "Three ferries come out of the storm. The last tram is clear of the bridge, hanging on a single rail. A man in a torn coat climbs out of its rear window.",
     tasks: [
-      task("relay-a", "Connect residents' testimony", 4, 1),
-      task("relay-b", "Connect departure testimony", 9, 3),
-      task("relay-c", "Hold the kitchen microphone", 9, 7, 3),
-      task("witness", "Protect independent witnesses", 6, 6, 2, "local-truth"),
+      task("relay-a", "Light the landing", 4, 1),
+      task("relay-b", "Launch the last tram", 9, 3),
+      task("relay-c", "Guide three ferries", 9, 7, 3),
+      task("witness", "Save the beacon crew", 6, 6, 2, "local-truth"),
     ],
     enemies: [
       post("field-coordinator", 4, 4),
@@ -288,14 +280,18 @@ export const encounters: readonly Encounter[] = [
     choices: [
       [
         "mora-speaks",
-        "Let Mora answer last",
-        "Mora must open the committee minutes to the households.",
+        "Trust Mora to drive the tram home",
+        "Put him at the controls with the families he nearly left behind.",
       ],
-      ["ari-trusted", "Give Ari the final word", "Civilian crews protect the passage lane."],
+      [
+        "ari-trusted",
+        "Call Ari for a tow",
+        "The flotilla can pull the tram in and hold the escape lane.",
+      ],
       [
         "nera-speaks",
-        "Give Nera the final word",
-        "Safekeeping personnel hear one of their own refuse custody.",
+        "Let Nera call her watch",
+        "Ask the flagship crew to turn their own guns away and catch the tram.",
       ],
     ],
   },
@@ -303,15 +299,15 @@ export const encounters: readonly Encounter[] = [
     hold: null,
     map: "anchor",
     briefing:
-      "Mara: Three anchors to repair. One lane to keep open. Renn’s lock adds one pressure each round until we cut it. The middle crossing closes in round 3 and returns in round 6. Check who answered our call before you split up.",
+      "Mara: All clear on the Span. I can see my washing on the line. Catch all three anchors, break Renn’s lock and keep the ferries clear. The crossing shuts in round 3 and returns in round 6. We have one tug. It can lift one building before we drop our street.",
     resolution:
-      "The last anchor catches. As the central lock drops out, a pipe runs cold under Mara’s hand. Someone opens the command channel.",
+      "Three cables sing. High Orchard swings below them, close enough to see faces in the windows. The fleet’s last gun turns towards the release pin.",
     tasks: [
-      task("anchor-a", "Repair upper anchor", 4, 1, 3),
-      task("anchor-b", "Repair east anchor", 9, 2, 3),
-      task("anchor-c", "Repair lower anchor", 8, 7, 3),
-      task("renn", "Disable Renn's central lock", 10, 4, 3),
-      task("passage", "Keep voluntary passage open", 10, 7),
+      task("anchor-a", "Catch the school tower", 4, 1, 3),
+      task("anchor-b", "Catch the east terraces", 9, 2, 3),
+      task("anchor-c", "Catch the spring house", 8, 7, 3),
+      task("renn", "Break Renn’s central lock", 10, 4, 3),
+      task("passage", "Open the ferry lane", 10, 7),
     ],
     enemies: [
       post("surveyor", 4, 4),
@@ -327,13 +323,13 @@ export const encounters: readonly Encounter[] = [
     choices: [
       [
         "open-oversight",
-        "Place the repairs under public oversight",
-        "Every district can inspect the new maintenance record.",
+        "Tow Sela’s rooftop garden. Cut the Span.",
+        "The fever trees and their seed beds come with us. Tarn’s workshop goes down with our homes.",
       ],
       [
         "shared-authority",
-        "Share authority among local and visiting crews",
-        "No single institution controls the routes again.",
+        "Tow Tarn’s workshop. Cut the Span.",
+        "Save the only lathe that can turn an anchor tooth. The rooftop garden falls with the street.",
       ],
     ],
   },
@@ -341,15 +337,15 @@ export const encounters: readonly Encounter[] = [
     hold: null,
     map: "depot",
     briefing:
-      "Iven: Same depot. Different garden through the door. Walk the district and speak with five people before filing our report. There is no deadline and nobody to fight.",
+      "Iven: Mind the gap outside the ticket hall. Habit took me three steps towards home before I remembered. There’s a path through the old dispatch office now. You’ll want to see what’s on the other side.",
     resolution:
-      "The depot door now opens onto the orchard. Five signed accounts lie on the dispatch desk beside a blank recommendation sheet.",
+      "A door opens behind the dispatch desk. Sunlight falls across a woman in a floury apron. Mara takes a step towards her and stops.",
     tasks: [
-      task("mara", "Hear Mara's account", 4, 1),
-      task("iven", "Ask Iven about the voyage", 8, 1),
-      task("sela", "Visit Sela's passage office", 9, 4),
-      task("tarn", "Inspect Tarn's public workshop", 8, 7),
-      task("nera", "Hear Nera's testimony", 4, 7),
+      task("mara", "Walk with Mara", 4, 1),
+      task("iven", "Find Iven by the gangway", 8, 1),
+      task("sela", "Meet Sela in the sun", 9, 4),
+      task("tarn", "Sit beside Tarn", 8, 7),
+      task("nera", "Find Nera at the rail", 4, 7),
     ],
     enemies: [],
     shiftRound: 0,
@@ -358,18 +354,18 @@ export const encounters: readonly Encounter[] = [
     choices: [
       [
         "report-stay",
-        "Recommend open civic stewardship",
-        "Each district elects a crew to inspect the anchors. At the first inspection, the cook brings Mara’s signed order and a pencil. This time they walk the route together.",
+        "Stay for breakfast",
+        "The crew pulls up four more chairs. Halfway through breakfast Mara catches her mother staring. “I’m trying to get used to the grey,” her mother says. Mara reaches across and pulls a white hair out of her mother’s sleeve. “You first.”",
       ],
       [
         "report-passage",
-        "Recommend a permanent right of passage",
-        "Ari secures a regular civilian crossing in both directions. The first timetable has a blank column for passengers to request new stops.",
+        "Take the first boat out",
+        "They put the cook at the wheel. She steers them straight through a school arch and out above the fleet. A thousand white hulls turn gold in the morning sun. “Again,” she says, before anyone can offer to take over.",
       ],
       [
         "report-repair",
-        "Recommend shared repair and accountability",
-        "The depot keeps two repair books, one here and one aboard the expedition. Each crew signs its work and sends the other a copy.",
+        "Build a way across the gap",
+        "By sunset a footbridge reaches the first of the new terraces. At both ends people wait for the other side to go first. Then a little girl runs the whole length of it to catch a dog.",
       ],
     ],
   },

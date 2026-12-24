@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { deploy, dispatch, newSession } from "../game/campaign";
+import { deploy, dispatch, newSession, rewind } from "../game/campaign";
+import { lastCall } from "../game/radio";
 import { createUnit } from "../game/units";
 import { parseSession } from "./validate";
 
@@ -78,4 +79,25 @@ describe("intermission saves", () => {
       "inconsistent"
     );
   });
+});
+
+it("refreshes old task labels and rewinds the radio with the work", () => {
+  const start = dispatch(deploy(newSession()), { type: "select", unitId: "mara" });
+  const target = { x: 3, y: 2 };
+  const moved = dispatch(start, { type: "act", action: "move", target });
+  expect(lastCall(moved.battle!)).toBeUndefined();
+  const braced = dispatch(moved, { type: "act", action: "interact", target });
+  const saved = JSON.stringify(braced).replaceAll("Brace the west rail", "Inspect the threshold");
+  const loaded = parseSession(saved);
+  expect(lastCall(loaded.battle!)).toContain("workshop");
+  expect(loaded.battle!.objectives[0]).toMatchObject({
+    name: "Brace the west rail",
+    progress: 1,
+  });
+  const before = rewind(loaded);
+  expect(before.battle!.objectives[0]).toMatchObject({
+    name: "Brace the west rail",
+    progress: 0,
+  });
+  expect(lastCall(before.battle!)).toBeUndefined();
 });

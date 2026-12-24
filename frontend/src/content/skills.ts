@@ -27,11 +27,11 @@ const choices: readonly [string, string, 1 | 2 | 3, string][] = [
   ["tarn-neighborhood-grid", "tarn", 3, "Builder"],
   ["tarn-clean-stop", "tarn", 3, "Breaker"],
   ["nera-countermand", "nera", 1, "Interdictor"],
-  ["nera-known-procedure", "nera", 1, "Witness"],
+  ["nera-known-procedure", "nera", 1, "Defector"],
   ["nera-return-order", "nera", 2, "Interdictor"],
-  ["nera-chain-of-custody", "nera", 2, "Witness"],
+  ["nera-chain-of-custody", "nera", 2, "Defector"],
   ["nera-stand-down", "nera", 3, "Interdictor"],
-  ["nera-full-record", "nera", 3, "Witness"],
+  ["nera-full-record", "nera", 3, "Defector"],
 ];
 
 export const skillChoices: readonly SkillChoiceDefinition[] = choices.map(

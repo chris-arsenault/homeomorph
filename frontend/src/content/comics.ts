@@ -8,26 +8,23 @@ interface Comic {
   panels: readonly [Panel, Panel, Panel, Panel];
 }
 
-function passengerBook(flags: Flags) {
+function crossing(flags: Flags) {
   if (flags.includes("public-passengers"))
-    return "They pin the list up beside the tap. A single drop hits the pail.";
+    return "A hundred lanterns answer from shore. At the landing, the water stops.";
   if (flags.includes("private-passengers"))
-    return "The seal on the book is still warm when the taps run dry.";
-  return "Ari slips the book into a bag. The orchard taps cough once.";
+    return "In the dark, a gunship passes over the ferry. On shore the taps run dry.";
+  return "Ari brings six boats through. At the landing, the taps run dry.";
 }
 
-function lastWord(flags: Flags) {
+function lastTram(flags: Flags) {
   if (flags.includes("mora-speaks"))
-    return { speaker: "Mora, on air", line: "Page four. I’ll read you every name on it." };
+    return { speaker: "Mora, on the line", line: "We’re in! All of us. You can cut her loose." };
   if (flags.includes("nera-speaks"))
     return {
-      speaker: "Nera, on air",
-      line: "Retrieval watch, this is Quill. I refused the order.",
+      speaker: "Nera, on the line",
+      line: "Watch, turn those guns. Catch the tram! I’ll answer to Renn.",
     };
-  return {
-    speaker: "Ari, on air",
-    line: "Pilots, take the lane. Leave room for people coming back.",
-  };
+  return { speaker: "Ari, on the line", line: "Tram’s on the deck. Get clear of the ring!" };
 }
 
 const crossings: readonly ((flags: Flags) => Comic)[] = [
@@ -35,7 +32,7 @@ const crossings: readonly ((flags: Flags) => Comic)[] = [
     title: "One ring",
     location: "Canal depot",
     panels: [
-      ["A brass bell swings in a shower of plaster.", "One ring. Too early for the fruit."],
+      ["A brass bell swings in a shower of plaster.", "One ring. The first in seventeen years."],
       [
         "Iven lunges for an orange tool cart hurtling towards the quay.",
         { speaker: "Iven", line: "That’s a month’s pay on wheels!" },
@@ -48,7 +45,7 @@ const crossings: readonly ((flags: Flags) => Comic)[] = [
         "A white and orange rescue ship sweeps low over the canal, throwing up a wall of water.",
         {
           speaker: "From the ship",
-          line: "Receiving, this is the Safekeeping. Where can we put down?",
+          line: "This is the Safekeeping. Clear the sky for the fleet.",
         },
       ],
     ],
@@ -59,7 +56,7 @@ const crossings: readonly ((flags: Flags) => Comic)[] = [
     panels: [
       [
         "Renn brings her hand down.",
-        { speaker: "Renn", line: "Close the platforms. Keep the families together." },
+        { speaker: "Renn", line: "Pin every moving street. Get the families aboard." },
       ],
       [
         "Rescue officers swing a barrier between the passengers.",
@@ -93,7 +90,7 @@ const crossings: readonly ((flags: Flags) => Comic)[] = [
       ],
       [
         "Sela ducks under the blue line of a flying restraint drone.",
-        "The rescue register says the whole floor is empty.",
+        "The knocking comes from the far side of a wall that opens onto sky.",
       ],
     ],
   }),
@@ -103,7 +100,7 @@ const crossings: readonly ((flags: Flags) => Comic)[] = [
     panels: [
       [
         "Iven throws a mooring line from the ferry towards the quay.",
-        "Eni brings the ferry for the cook’s neighbours. The quay slips sideways.",
+        "Eni brings the ferry alongside. The quay slips sideways.",
       ],
       [
         "Ari catches the rope and skids on wet tiles.",
@@ -115,7 +112,7 @@ const crossings: readonly ((flags: Flags) => Comic)[] = [
       ],
       [
         "Renn and a young officer step ashore among laughing passengers as oranges scatter.",
-        "Renn gives the pilots until castoff. For one crossing, everyone walks free.",
+        "The pilots pull Renn herself out of the water. She grants them one free crossing.",
       ],
     ],
   }),
@@ -123,18 +120,18 @@ const crossings: readonly ((flags: Flags) => Comic)[] = [
     title: "The dry end",
     location: "Orchard supply",
     panels: [
-      ["The last drop of water falls into an enamel pail.", passengerBook(flags)],
+      ["The last drop of water falls into an enamel pail.", crossing(flags)],
       [
         "Tarn vaults a dry irrigation channel.",
-        { speaker: "Tarn", line: "This was running when we tied up." },
+        { speaker: "Tarn", line: "Same pipe as High Orchard. They’ve lost their water too." },
       ],
       [
         "Tarn levers a hatch open through a cloud of steam.",
         "An old inspection hatch. Last Turn it opened onto the pump floor.",
       ],
       [
-        "Lamplight and torch beams pick out rolls of drawings in the civic archive.",
-        { speaker: "Tarn", line: "Iven. Bring a light. I’ve found the missing surveys." },
+        "Lamplight and torch beams pick out rolls of drawings in the buried pump hall.",
+        { speaker: "Tarn", line: "Iven, look under those drawings. Is that a little tram?" },
       ],
     ],
   }),
@@ -144,7 +141,7 @@ const crossings: readonly ((flags: Flags) => Comic)[] = [
     panels: [
       [
         "Nera pulls the earpiece out of her ear.",
-        { speaker: "Command", line: "Quill, confirm destruction of the archive." },
+        { speaker: "Command", line: "Quill! Smash the model. That ring stays still." },
       ],
       [
         "A huge clamp bites into a water main in a shower of sparks.",
@@ -152,7 +149,7 @@ const crossings: readonly ((flags: Flags) => Comic)[] = [
       ],
       [
         "Nera dives underneath a closing security shutter.",
-        { speaker: "Nera", line: "You’ve got the map. Go!" },
+        { speaker: "Nera", line: "Get clear! There’s no time for me." },
       ],
       [
         "Mara catches Nera’s wrist and pulls her through.",
@@ -170,28 +167,28 @@ const crossings: readonly ((flags: Flags) => Comic)[] = [
       ],
       [
         "Vale raises an orange recorder above the spray.",
-        { speaker: "Vale", line: "I’ve got the whole test. Where’s the public feed?" },
+        { speaker: "Vale", line: "I’ve got the beat. How do we get it to the pilots?" },
       ],
       [
         "Tarn heaves a valve wheel shut.",
-        { speaker: "Tarn", line: "Committee cut it. Try the kitchen." },
+        { speaker: "Tarn", line: "Try the kitchen. The cook can see the whole sky." },
       ],
       [
         "Vale connects his recorder to a wall exchange.",
         flags.includes("independent-repair")
-          ? "Six district workshops pick up. Then a woman asks him to play it again."
-          : "The crew at the far end picks up. Then a woman asks him to play it again.",
+          ? "The dockhands cut the gears free. The first pilot picks up the beat."
+          : "Vale sends his riggers up the ring. The pilots count the beats.",
       ],
     ],
   }),
   (flags) => ({
-    title: "The last word",
-    location: "Assembly line",
+    title: "One revolution",
+    location: "Lower kitchen",
     panels: [
-      ["The cook presses the kitchen switch beside the microphone.", lastWord(flags)],
+      ["The cook presses the kitchen switch beside the microphone.", lastTram(flags)],
       [
         "Bridges wheel around a great brass ring above the clouds.",
-        "Before the switch springs back, the city turns.",
+        "The last car lands. Above the empty Span, the city turns.",
       ],
       [
         "Mara runs and casts a grappling line across a widening gap.",
@@ -204,22 +201,22 @@ const crossings: readonly ((flags: Flags) => Comic)[] = [
     ],
   }),
   (flags) => ({
-    title: "First delivery",
+    title: "First light",
     location: "The new crossing",
     panels: [
       [
-        "Water surges along an aqueduct under the great ring.",
+        "A street of houses plummets into the shaft, trailing roof tiles and washing.",
         flags.includes("shared-authority")
-          ? "Vale and Tarn call out the readings together. Full flow."
-          : "The district inspectors chalk up their first reading. Full flow.",
+          ? "The tug lifts Tarn’s workshop. Mara pulls the pin. Their street falls away in pieces."
+          : "The garden clears the rail. Mara pulls the pin. Their street falls away in pieces.",
       ],
       [
-        "A ripe orange tumbles towards the rushing water.",
-        "The upper orchard sends a test shipment.",
+        "Chains haul a terraced district through the clouds. People wave from sunlit balconies.",
+        "The weight of their homes lifts eight hundred people into the sun.",
       ],
       [
         "An orange rides the current through an archway into the depot.",
-        "Travel time to the depot used to be forty minutes.",
+        "High Orchard to the depot used to take forty minutes.",
       ],
       [
         "A soaked, grinning Iven catches the orange on the depot steps.",

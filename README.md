@@ -1,11 +1,10 @@
 # Homeomorph
 
-Homeomorph is a compact, deterministic tactical RPG set in one habitat of the Glass
-Frontier. A rescue society arrives during the habitat's periodic spatial reconfiguration,
-mistakes a difficult way of life for an extinction event, and places the population under
-emergency custody. A five-person local crew must resist without turning sincere rescuers
-into monsters—or denying the real failures their own leaders concealed.
+Seventeen years ago Mara cut a bridge and watched a whole district fall out of the sky.
+Tonight its garden bell rings. A thousand rescue ships have come to pin every street
+in Nacre in place. Get a maintenance crew through the blockade before the city turns.
 
+Homeomorph is a deterministic tactical RPG set in the Glass Frontier.
 Play nine missions and an epilogue across six hand-built maps. Deploy four of the five
 protagonists, read enemy plans and decide which routes to protect before the streets move.
 The crew's choices come back in conversations, help during the final defense and the accounts
@@ -23,7 +22,7 @@ copied on its own. To create it from a fresh checkout, install the dependencies 
 and run `pnpm build` from `frontend`. No server is required to play.
 
 Choose **Start campaign** and **Begin Before the Turn**. Select Mara Ell, then the gold
-**1** on the map. Confirm **Move**, then **Interact** to inspect the threshold. End her activation
+**1** on the map. Confirm **Move**, then **Interact** to brace the west rail. End her activation
 and send the others toward **2** and **3**. Story difficulty gives unlimited rewinds.
 
 Saves from the earlier orchard escort resume at the truce with the crew together at the entrance. Completed stops and help earned carry over. Select a completed stop to read its account.
@@ -65,7 +64,7 @@ pnpm dev
 ```
 
 From the repository root, `make ci` runs linting, formatting checks, type checking, unit tests,
-the production build, and Terraform formatting. Individual targets are also available.
+and both production builds. Individual targets are also available.
 
 ## Playing
 
@@ -73,7 +72,7 @@ Choose a difficulty and deploy four crew members. Swap starting positions to pre
 enemy plan. Skill choices unlock after Receiving Light, The Unreceived and The Quiet Map.
 You can switch them before every fight. At the orchard and in the epilogue, walk and Interact in any order. Select a completed visit to read the account again.
 
-A standing teammate on or beside the same marker doubles interaction progress. In The Unreceived, hold the kitchen line for two round ends. Return to the same switch for three rounds of Assembly testimony. You can swap speakers or leave and come back. The [balance notes](docs/design/difficulty.md)
+A standing teammate on or beside the same marker doubles interaction progress. In The Unreceived, hold the kitchen line for two round ends. Return to the same switch to guide three ferries through a storm. You can swap callers or leave and come back. The [balance notes](docs/design/difficulty.md)
 compare routes and difficulty settings.
 
 Select a ready person, choose an action, inspect a board tile, and confirm the preview. Each activation has two AP. Check **If you end now** for
@@ -100,9 +99,16 @@ content lives as typed data in `frontend/src/content`; deterministic rules live 
 `frontend/src/game`; the React layer renders those contracts. There is no server, account,
 telemetry, live economy, procedural campaign, or runtime dependency on canon repositories.
 
-Terraform follows the Ahara static-website convention. CI runs the complete verification suite
-without AWS credentials. Deployment remains intentionally disabled until the project is registered
-in Ahara infrastructure; `scripts/deploy.sh` is the single deployment entry point after that.
+## Publishing
+
+A push to `main` publishes the verified web build at
+[frontierarcana.com/homeomorph/](https://frontierarcana.com/homeomorph/). Pull requests and
+manual checks build both editions without publishing. See the
+[publishing decision](docs/adr/0004-frontier-arcana.md) for the artifact boundary.
+
+To preview locally, run `pnpm build` followed by `pnpm exec vite preview` in `frontend`.
+The web edition fetches pictures and music during play. Use the single-file edition above for
+a trip offline. Export a save before switching between editions and import it at the destination.
 
 ## License
 

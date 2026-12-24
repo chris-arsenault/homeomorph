@@ -63,7 +63,7 @@ and deployment are verified. Remaining work is release-blocking defects only.
 If progress slows, cut in this order: extra scene variants, secondary animation, optional dialogue
 interactions, one skill tier per character, mission-specific props, then one middle mission folded
 into its neighbor. Do not cut intent clarity, deterministic previews, accessibility foundations,
-the voluntary-passage mission, the Assembly revelation, or the playable epilogue.
+the truce at the landing, the cost of lifting High Orchard, or the playable epilogue.
 
 ## Change test
 

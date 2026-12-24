@@ -70,7 +70,7 @@ export function OngoingObjective({ battle, difficulty }: Readonly<Props>) {
   const mic = battle.objectives.find((o) => isHold(battle, o));
   if (!mic) return null;
   const label = encounters[battle.mission].hold!.label;
-  if (mic.progress === mic.needed) return <p>{label} complete. Connect the remaining lines.</p>;
+  if (mic.progress === mic.needed) return <p>{label} complete. Finish the other objectives.</p>;
   const [speaker] = qualifiedCrew(battle, mic);
   const slack =
     deadline(battle.mission, difficulty) - battle.round + 1 - (mic.needed - mic.progress);

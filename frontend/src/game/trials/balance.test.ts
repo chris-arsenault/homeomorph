@@ -35,14 +35,14 @@ describe("learning curve on the same four workers and earned skills", () => {
     expect(fixed.won && responsive.won).toBe(true);
     expect(responsive.vitality).toBeGreaterThan(fixed.vitality);
   });
-  it("fighting first protects workers at the locks but delays the Assembly broadcast", () => {
+  it("fighting first protects workers at the locks but delays the ferry crossings", () => {
     const locks = trial(6, { fightFirst: true });
-    const assembly = trial(7, { fightFirst: true });
-    expect(locks.won && assembly.won).toBe(true);
+    const ferries = trial(7, { fightFirst: true });
+    expect(locks.won && ferries.won).toBe(true);
     expect(locks.vitality).toBeGreaterThan(trial(6, {}).vitality);
-    expect(assembly.round).toBeGreaterThan(trial(7, {}).round);
+    expect(ferries.round).toBeGreaterThan(trial(7, {}).round);
   });
-  it("clearing opposition first opens a faster route through the archive", () => {
+  it("clearing opposition first opens a faster route to the Quiet Map", () => {
     const cautious = trial(5, { fightFirst: true });
     expect(cautious.won).toBe(true);
     expect(cautious.round).toBeLessThan(trial(5, {}).round);

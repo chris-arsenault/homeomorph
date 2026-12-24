@@ -1,3 +1,4 @@
+import { radioCall } from "./radio";
 import { encounters } from "../content/encounters";
 import { isHold, optionalDeadline, prerequisite, work } from "./objectives";
 import { getAbility, applyAbility, restoreAlly } from "./abilities";
@@ -131,6 +132,8 @@ export function transition(source: Battle, command: Command, difficulty: Difficu
       message = state.log.slice(source.log.length).join(" ");
     } else message = act(state, command.action, command.target, difficulty);
     updateTethers(state);
+    const call = radioCall(source, state);
+    if (call) state.log.splice(state.log.length - 1, 0, call);
     state.log = state.log.slice(-60);
     return { state, legal: true, message };
   } catch (error) {

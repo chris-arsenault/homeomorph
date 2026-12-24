@@ -67,7 +67,7 @@ describe("orchard truce", () => {
     await saveSession({ ...newSession(), mission: 4, completed: [0, 1, 2, 3] });
     await act(async () => root.render(<App />));
     expect(container.querySelector(".deployment-grid")).toBeNull();
-    await click("Begin Willing Passage");
+    await click("Begin One Crossing");
     await click("Mara Ell");
     expect(container.querySelector(".action-options")?.textContent).not.toContain("Strike");
     await act(async () => boardTile(3, 2).click());
@@ -78,7 +78,7 @@ describe("orchard truce", () => {
     await click("Visit Eni");
     expect(container.querySelector(".walk-voice")).toBeNull();
     await click("Meet Ari");
-    expect(container.querySelector(".walk-voice")?.textContent).toContain("I made it myself");
+    expect(container.querySelector(".walk-voice")?.textContent).toContain("flash their names");
   });
 });
 

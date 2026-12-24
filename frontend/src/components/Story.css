@@ -110,3 +110,14 @@
     1.04rem/1.45 Georgia,
     serif;
 }
+
+.radio-call {
+  margin: 0.55rem 0;
+  padding: 0.5rem 0.8rem;
+  color: var(--ink);
+  background: linear-gradient(90deg, #342a20, transparent);
+  border-left: 3px solid var(--focus);
+  font:
+    1rem/1.3 Georgia,
+    serif;
+}

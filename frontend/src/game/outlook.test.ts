@@ -43,7 +43,7 @@ describe("activation forecast", () => {
     expect(forecast.outcome).toBe(actual.outcome);
     expect(forecast.changes).toEqual([
       "Mara Ell · 8 → 3 HP, marked",
-      "Broadcast · 3/3 rounds",
+      "Ferries across · 3/3 rounds",
       "Defense complete",
     ]);
   });

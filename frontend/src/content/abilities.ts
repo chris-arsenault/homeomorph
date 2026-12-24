@@ -181,7 +181,7 @@ export const selectable: Record<string, Ability> = {
   ),
   "nera-known-procedure": ability(
     "procedure",
-    "Known Procedure",
+    "Ambush",
     "Passive: the reinforcements enter with no Guard."
   ),
   "nera-return-order": ability(
@@ -192,7 +192,7 @@ export const selectable: Record<string, Ability> = {
   ),
   "nera-chain-of-custody": ability(
     "chain",
-    "Chain of Custody",
+    "Quick Release",
     "Passive: first objective interaction each activation costs 0 AP."
   ),
   "nera-stand-down": ability(
@@ -203,7 +203,7 @@ export const selectable: Record<string, Ability> = {
   ),
   "nera-full-record": ability(
     "record",
-    "Full Record",
+    "Mirror Fire",
     "Copy a visible enemy's weapon power and range for this mission.",
     2
   ),

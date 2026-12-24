@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { account, isWalk } from "../content/testimony";
 import { WalkVoice } from "./Story";
+import { lastCall } from "../game/radio";
 import { campaign } from "../content/campaign";
 import { deadline } from "../game/objectives";
 import { objectiveSummary, transition } from "../game/actions";
@@ -88,6 +89,15 @@ function useOrders({ session, battle, onChange }: Props) {
   return { action, target, reachable, command, pick, setTarget, setAction, locate };
 }
 
+function Radio({ battle }: Readonly<{ battle: Battle }>) {
+  const call = lastCall(battle);
+  return call ? (
+    <p className="radio-call" aria-live="polite">
+      {call}
+    </p>
+  ) : null;
+}
+
 export function TacticalGame(props: Props) {
   const { session, battle, onChange } = props;
   const orders = useOrders(props);
@@ -122,6 +132,7 @@ export function TacticalGame(props: Props) {
                 : last}
             </p>
           )}
+          <Radio battle={battle} />
           <details className="record">
             <summary>Action record</summary>
             <ol className="action-log">
@@ -203,23 +214,32 @@ function MissionToolbar({ session, battle, onChange }: Props) {
   );
 }
 
-function victoryTitle(battle: Battle) {
-  return isWalk(battle.mission) ? "Accounts gathered" : "Route secured";
-}
+const victoryTitles = [
+  "A bell behind the wall",
+  "The gate lifts",
+  "The tram breaks free",
+  "A voice from above",
+  "All aboard",
+  "The brass city turns",
+  "The ring breaks free",
+  "Three ferries through",
+  "One last shot",
+  "A familiar face",
+];
 
 function Outcome({ session, battle, onChange, target }: Props & { target: Point }) {
   const won = battle.outcome === "won";
   return (
     <section className="outcome panel" role="status">
       <WalkVoice session={session} battle={battle} target={target} />
-      <h2>{won ? victoryTitle(battle) : "Mission interrupted"}</h2>
+      <h2>{won ? victoryTitles[battle.mission] : "Mission interrupted"}</h2>
       <p>{objectiveSummary(battle)}</p>
       <button
         className="primary"
         type="button"
         onClick={() => onChange(won ? debrief(session) : restart(session))}
       >
-        {won ? "Continue to the crew’s report" : "Retry without campaign penalty"}
+        {won ? "Continue the story" : "Retry without campaign penalty"}
       </button>
     </section>
   );

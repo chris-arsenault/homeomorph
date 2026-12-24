@@ -148,7 +148,7 @@ describe("intent and round boundaries", () => {
       action: "interact",
       target: { x: 10, y: 6 },
     }).battle!;
-    expect(visit.log.join(" ")).toContain("Alive");
+    expect(visit.log.join(" ")).toContain("hold still");
     expect(visit.objectives[2].progress).toBe(visit.objectives[2].needed);
     expect(visit.objectives[0].progress).toBe(0);
   });

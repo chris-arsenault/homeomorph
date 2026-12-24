@@ -1,90 +1,69 @@
 # Cast
 
-The roster contains exactly five playable characters. Four deploy per tactical mission. A required
-mission never assumes a specific optional deployment; protagonist-specific interactions provide
-advantages or alternate routes rather than mandatory completion keys.
+Four workers deploy. From the stabilizer works onward the player chooses four of five.
+Crew members can speak from off the board. No interaction requires a particular worker.
 
 ## Mara Ell — Turn captain
 
-Mara coordinates Crew Seven and knows how to hold a plan together while the space around it
-changes. She signed an emergency routing order based on the Assembly's concealed forecast and did
-not ask why several neighborhoods were quietly deprioritized.
+Mara coordinates the crew, protects positions and transfers actions. She counts twice.
+As an apprentice she took Mora’s word that everyone had crossed. She cut the bridge
+to High Orchard, and her mother went over the edge with it.
 
-- **Combat identity:** anchor and coordinator; protects positions and transfers actions.
-- **Need:** distinguish responsibility from obedience.
-- **Arc:** from containing uncertainty to making risk and authority public.
-- **Voice:** precise, dry, attentive to the person who has not spoken.
+Give Mara practical things to say. When she recognises her mother’s voice after seventeen
+years, they talk about a coat. When she orders her own street cut away she can still see
+the washing. When Mora wants her forgiveness, he can wait.
 
-## Iven Ro — route-reader
+## Iven Ro — Route-reader
 
-Iven reads adjacency cues faster than anyone on the crew. He loves Nacre without believing that
-staying proves devotion. His older sibling left through an illicit passage years ago and has never
-been permitted to send an official message home.
+Iven scouts, marks targets and slips through gaps. His older sibling taught him to read
+a route backwards. He has spent six years thinking Eni never wrote. On the roof of a
+runaway prison tram, the messages finally come through.
 
-- **Combat identity:** scout and repositioner; reveals routes and exploits marked targets.
-- **Need:** stop treating departure and abandonment as the same wound.
-- **Arc:** from private restlessness to building legitimate contact beyond Nacre.
-- **Voice:** irreverent, observant, first to name an absurdity.
+Give him jokes when the going is bad. Let the player’s work with the civilian boats
+decide whether he sails with Eni tonight or invites them back for breakfast.
 
-## Sela Om — medic and civic liaison
+## Sela Om — Medic
 
-Sela treats Turn injuries and mediates the arguments that follow them. She has worked with the
-Departure Circle and sees the arrival of safe ships as a genuine opportunity until custody makes
-choice meaningless.
+Sela heals, clears conditions and gets people to put down their weapons. She can get
+someone past a gunship in the hold of a ferry. On the roof of the Span she grows beans
+and fever trees. She knows which of the passengers will need their medicine next week.
 
-- **Combat identity:** recovery and de-escalation; clears conditions and converts surrender states.
-- **Need:** act decisively without becoming another person deciding for others.
-- **Arc:** from neutral facilitator to advocate for enforceable consent.
-- **Voice:** patient but not gentle by default; asks concrete questions.
+She will have to start again with three beans in her pocket if the workshop takes the tow.
+If the garden makes it, she has a nest full of birds and a hole where the workshop used to be.
 
-## Tarn Vey — structure technician
+## Tarn Vey — Structure technician
 
-Tarn maintains old anchors with parts the Assembly pretends are temporary. He has warned about the
-degradation for years and distrusts both outside certainty and local ceremony.
+Tarn builds cover, opens paths and disables machinery. He loves a well-cut thread.
+He is the first to understand how to bring High Orchard home. He runs the model
+backwards to see if there is any way to keep his workshop too.
 
-- **Combat identity:** builder and breacher; creates cover, opens paths, disables machines.
-- **Need:** turn justified distrust into structures other people can share.
-- **Arc:** from solitary repair to transparent civic stewardship.
-- **Voice:** blunt, materially specific, unexpectedly delighted by good workmanship.
+Give him details he wishes he could forget. He can identify the bolts as they shear.
+If his workshop survives, the floor stays level for the first time in his life.
 
-## Nera Quill — retrieval officer
+## Nera Quill — Retrieval officer
 
-Nera enters as a Safekeeping officer and becomes playable after refusing an order to destroy local
-records. She is not a naive newcomer: she has participated in coercive evacuations that saved lives
-and one that she now suspects did not need to happen.
+Nera jams orders, redirects attacks and knows where to cut a fleet clamp because she
+installed them. She refuses Renn’s order to destroy the model. Mara pulls her under
+the shutter and counts her as the fifth member of Crew Seven.
 
-- **Combat identity:** interdictor and intelligence specialist; redirects intents and disables command.
-- **Need:** replace institutional innocence with accountable loyalty.
-- **Arc:** from proving the doctrine works to accepting the people it failed as authorities.
-- **Voice:** formal, candid, uncomfortable with reassurance she cannot evidence.
+Nera still respects the woman who taught her to fly. Turning the gun deck against Renn
+might put Nera in the captain’s seat. She goes to Renn for advice.
 
-## Principal non-player characters
+## The people on the line
 
-### Commander Ossa Renn
-
-The expedition commander and central antagonist. Renn survived a failed evacuation as a child and
-has since learned that hesitation can be disguised as respect. She listens seriously, changes
-tactics when evidence changes, and cannot accept that residents may choose a risk she can prevent.
-
-### Convenor Jalen Mora
-
-Nacre's public coordinator. Mora concealed the anchor forecast to avoid panic and uncontrolled
-departure. He remains useful during the crisis but must not be vindicated merely because the
-invaders are worse.
-
-### Ari Tann
-
-A Departure Circle organizer who secures places on the first transports. Ari opposes compulsory
-removal and also refuses pressure to perform loyalty by staying. Protecting Ari's convoy makes the
-game's commitment to agency tangible.
-
-### Kero Vale
-
-The Safekeeping's senior stabilization engineer. Vale initially treats Nacre expertise as anecdote,
-then recognizes that the expedition's own lock is damaging the hab. Preserving Vale's team creates
-an additional repair option in the finale.
-
-### Eni Ro
-
-Iven's older sibling, now a junior navigator on a civilian ship shadowing the expedition. Their
-delayed messages show that the world outside Nacre is neither salvation nor betrayal.
+- **Commander Ossa Renn** escaped a dying world at eight. Her mother stayed to count
+  the others. Renn still carries the ticket. In the last seconds before the cut, a
+  gunner is waiting for her to give the order to weld the ring shut.
+- **Convenor Jalen Mora** ran the bridge gang last Turn. He believed both districts
+  would fall if they waited another minute. He lied to Mara. This time he goes door
+  to door on the Span before he boards the last tram.
+- **Ari Tann** keeps a bed for anyone considering passage. Ari’s civilian pilots can
+  pull a tram off a broken rail or keep a lane open under fire.
+- **Kero Vale** can fix a clamp to a moving street from the deck of a ship. He hears the
+  metal tear around his own bolts. His riggers can set the three anchors in advance.
+- **Eni Ro** left six years ago and learned to pilot a ferry by watching the reflection
+  of the city in the water. They saved a berth for Iven for two years. Then they needed
+  somewhere to put the onions.
+- **The cook** has fed High Orchard through seventeen winters. Mara knows her by the
+  name she calls her daughter, Pip. Give her a spoon, a pipe and a view of the sky.
+  She can bring three ferries home.

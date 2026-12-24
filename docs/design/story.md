@@ -1,108 +1,98 @@
 # Story
 
-## Dramatic question
+What would you let fall to bring your mother home?
 
-Can the people of Nacre preserve the right to choose their future when their own government hid a
-real danger and an outside rescuer has decided that consent is too risky to honor?
+Mara Ell once cut a bridge with her mother on the far side. She was an apprentice.
+Mora swore the district was empty. Seventeen years later someone rings the garden bell.
 
-## Act I — Receiving
+## I · The invasion
 
-Turnward Crew Seven prepares for an ordinary Long Turn. A Safekeeping survey ship makes contact
-and offers technical aid. Its data exposes damaged anchors that the Nacre Assembly knew about.
-Before the crew can establish what the danger means, Commander Ossa Renn declares emergency
-custody, occupies Receiving, and begins compulsory registration for departure.
+Let the player work on the Span before they know what it will cost. It is the inhabited
+bridge beside the depot where the crew lives. Sela grows medicine on the roof. Tarn has
+spent his life building a workshop under the tracks. The first shift throws a tram off
+its rails. The crew brings families to shelter. Some neighbours stay to fight the fires.
 
-The act establishes three truths simultaneously: Nacre is a functioning home, the Assembly lied,
-and the Safekeeping's invasion is grounded in a sincere but incomplete diagnosis.
+A ship flies low enough to lift a wall of canal water. Then the sky fills with them.
+Renn has seen those cracks before. At eight she went through a hatch alone while her mother
+stayed to count the others. She intends to leave nobody behind. She pins the streets in place
+and sends retrieval troops through the markets. People are already aboard when the crew
+breaks a prison tram free. In the rush of signals comes a birthday greeting, six years of
+undelivered mail and the voice of Iven’s older sibling, Eni.
 
-## Act II — Custody
+## II · The other side of the sky
 
-The crew crosses occupied districts to reconnect local services, protect both people staying and
-people choosing passage, and recover the Quiet Map: generations of transition records omitted from
-the visitors' model. Safekeeping retrieval officer Nera Quill witnesses her command classify local
-evidence as contamination and defects to the crew.
+The knocking on the line comes from inside the walls. Keep a hand on the spring switch
+in the lower kitchen. A cook answers from High Orchard, missing since the last Turn.
+Mara knows the voice. The people she cut loose survived in the dark on hot springs and
+lamp gardens. Water is running out. The district will pass within reach once.
 
-The Quiet Map shows that most transformations remain survivable, but three anchors will fail unless
-repaired during the Turn. It also shows that the Safekeeping's stabilizers are creating the cascade
-they predict. The crew publishes both the Assembly's concealment and the invaders' error. Neither
-side can retain a simple account of itself.
+A truce lasts for one ferry crossing. Let the siblings have time together. Let the player
+walk the lower landing, see why people might choose to leave and decide how to run the
+ferry through the blockade. The water stops. Behind an old pump hatch Tarn finds a brass
+model of Nacre. The Quiet Map can move even while the city is pinned.
 
-## Act III — The Turn
+Run the model. The Turn brings the lost district under the depot like the other car of a
+lift. The ring has three failing anchors. To haul High Orchard the last mile, the crew must
+drop the entire Span down the shaft as a counterweight. It will break up on the way down.
+The fleet orders Nera to smash the model. She keeps it turning long enough for Mara to see
+her street disappear. Mara pulls Nera under the shutter and counts her as crew.
 
-As Nacre changes, the crew protects an open civic assembly and wins enough Safekeeping personnel
-away from immediate stabilization to create a narrow alternative. In the final mission the player
-coordinates three tasks: repair the failing anchors, disable the central lock, and keep a voluntary
-departure corridor open. No single task can be abandoned without human cost.
+Cut the fleet clamps before the ring tears itself apart. Vale risks his life at the pumps.
+The sound of the mechanism gives the pilots a way to fly when the sky starts turning.
 
-The crew succeeds because locals, defectors, outside engineers, and voluntary evacuees each hold a
-different part of the solution. Nacre completes the Long Turn damaged but viable. Some residents
-leave. Some Safekeeping personnel remain to answer for their actions or help repair them. Commander
-Renn can stand down, be relieved by her own officers, or force the crew to disable her command rig,
-depending on accumulated mission outcomes.
+## III · The fall
 
-## Choice model
+Back at the kitchen, bring up the landing lights, free the last tram and guide three
+ferries out through the turning streets. The player already knows how the switch works.
+This time pilots are counting on the hand that holds it. Mora admits his lie and goes back
+for the last neighbours. Nobody is left on the Span when the crew takes the ring.
 
-The campaign has four tracked positions, expressed through actions rather than dialogue meters:
+At the central anchor, keep a way out for anyone who wants it, break Renn’s lock and catch
+High Orchard on three cables. The order is the player’s. During the fight the crew can hear
+what each cable catches. Earlier rescues make room for different approaches.
 
-- **Open passage:** protect voluntary departure and do not obstruct non-coercive transports.
-- **Local truth:** recover and publish evidence of the Assembly's concealment.
-- **Mercy:** accept surrenders and avoid optional harm to trapped retrieval crews.
-- **Shared repair:** preserve tools and personnel capable of repairing Nacre during the finale.
+- District beacons give the crew cover. With Vale’s help, Renn sees the lit district for
+  herself and turns her ships around to take the strain.
+- Otherwise, mercy or Nera’s call to her watch brings a mutiny.
+- Without either intervention the crew must cut the reserve rig in the scene at the lock.
 
-These flags change assistance, scenes, final mission options, and epilogue testimony. They never
-remove a required mission. There is no single morality total and no perfect ending unlocked by
-collecting enough virtue.
+The ring can lift a single building clear before the drop. Choose between the rooftop
+garden and the workshop. The choice commits the cut. Give the fall space on the page.
+There is no branch in which the crew keeps the street. The surviving building changes
+what Sela and Tarn can do when the sun comes up.
 
-## Character resolutions
+## Aftershape
 
-- Mara accepts public responsibility for enforcing an emergency decision she privately doubted.
-- Iven chooses whether to join a survey voyage after helping make departure genuinely voluntary.
-- Sela establishes a permanent independent passage office or joins the first outbound medical ship.
-- Tarn either rebuilds civic anchors under open oversight or creates small neighborhood systems that
-  cannot be hidden behind one authority.
-- Nera testifies against emergency custody doctrine and chooses exile, Nacre residency, or return to
-  organize reform depending on whom the player trusted.
+An orange comes down the aqueduct in three seconds. The trip once took forty minutes.
+Walk the depot again. See the landing, see where the Span used to be, and hear what
+each worker will do next. Let Mara and her mother meet in person. They have lost
+seventeen years. Give them something small to do together before they try to speak.
 
-The ending is neither restoration nor utopia. Nacre survives in a new shape, with open records,
-open passage, and relationships that make future coercion harder.
+The final choice is where Crew Seven goes on its first morning without a home. Each ending
+shows a different moment in the new city. The last image belongs to the people who live there.
 
-## Field conversations and testimony
+## Who helps at the ring
 
-A field conversation follows each mission resolution. It can react to optional work completed on
-that map and to earlier choices. The following decision changes later scenes. The depot bell links
-the two visits to the depot. The lower kitchen has a broken switch that someone must hold
-down for the household to speak. When the committee closes the official channels, the same family
-lends its line to the Assembly. At the orchard a pause in retrievals gives Ari time to take a
-passenger roll. Each voice offers a different reason to publish, protect or entrust the names. The orchard's water line gives the crew and Vale a shared test of the lock.
+- Save Vale’s winch, tow him the wreck, rescue his team or send him to the ring.
+  Each anchor starts with a single point of work left instead of three.
+- Open the ferry channel, free the pilots or trust Ari with a crossing or tow.
+  The pilots keep the ferry lane open from the start.
+- Spare an opponent, rescue stranded officers or the medic, or let Nera call her watch.
+  The field coordinator steps out of the fight.
+- Light the beacons, send the ring’s rhythm or rescue the beacon crew.
+  The four deployed workers start with Guard.
 
-At the central anchor, corroborated readings from shared repair and the public record of local
-failure persuade Renn to stand down. Otherwise, mercy or Nera's public testimony gives her watch
-the confidence to relieve her. If neither intervention occurs, Crew Seven cuts power to her reserve
-rig. The crew has to disable the central lock and keep the departure lane open in all three cases.
+Help stacks across these four groups. Each benefit applies once. The story remembers
+which passengers crossed in the dark even if Ari takes the helm later.
 
-The walk through the depot establishes each worker's next step before the public recommendation.
-Mora's statement changes Mara's access to the minutes. Open passage or Ari's participation gives
-Iven a berth with Eni. Protected records draw Sela to the passage office. Otherwise she boards the
-medical ship. Local ownership of repair procedures takes precedence in Tarn's workshop even if
-Vale helped at the anchors. Nera returns for a fleet hearing if she addressed the Assembly,
-stays for a local inquiry after an act of mercy, or takes civilian passage after dismissal.
-The final recommendation determines the civic arrangement without rewriting those accounts.
+## Player contract
 
-## The field journal and the nine crossings
+One four-panel crossing connects each pair of missions. The art fixes the visible action.
+Lettering can change with the player’s decisions. Reveal the ten dossiers and seventeen
+journal articles as the crew learns what happened. A later choice must never change what
+happened on the ferry. Optional rescues are distinct from help earned elsewhere.
 
-After each of the first nine decisions, a single illustrated page takes the crew from the
-place they just left to their next assignment. The page has four beats. Show a physical cause,
-somebody acting on it and a consequence the next scene can use. The pilot’s truce comes out of
-a shared rescue. A dry irrigation spout sends Tarn to the archive. The last crossing brings an
-orange through the depot door before the bell rings. No page requires a tactical action or a
-second decision. Only the last report goes straight to the ending.
-
-The journal travels with the campaign. A dossier starts with the person’s work and an observed
-habit. Notes accumulate as the crew learns more. The encyclopedia explains the setting through
-ordinary practices, with evidence of the crisis appearing only after discovery. The journal
-includes the ten named characters, and the reader can reopen every crossing already reached.
-An unfinished turn, a selected skill and the player’s place in a scene survive opening the book.
-
-The crew can earn the same assistance in several ways. A reference to a particular rescue in a
-field conversation must come from that encounter’s work. The later account of a public choice
-must stay consistent when a different choice grants similar assistance.
+Use the existing objective rules, skill milestones, two untimed walks and deployments.
+Keep the original save identifiers for tasks, flags and skills. Their displayed names come
+from current content. Older saves retain tactical progress and carry equivalent assistance
+into the new story. No action checks for the presence of a particular character.

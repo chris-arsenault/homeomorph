@@ -4,15 +4,15 @@ import { continueStory } from "../game/campaign";
 import type { Session } from "../game/types";
 import "./Comic.css";
 
-import page1 from "../assets/comics/1.webp?inline";
-import page2 from "../assets/comics/2.webp?inline";
-import page3 from "../assets/comics/3.webp?inline";
-import page4 from "../assets/comics/4.webp?inline";
-import page5 from "../assets/comics/5.webp?inline";
-import page6 from "../assets/comics/6.webp?inline";
-import page7 from "../assets/comics/7.webp?inline";
-import page8 from "../assets/comics/8.webp?inline";
-import page9 from "../assets/comics/9.webp?inline";
+import page1 from "../assets/comics/1.webp";
+import page2 from "../assets/comics/2.webp";
+import page3 from "../assets/comics/3.webp";
+import page4 from "../assets/comics/4.webp";
+import page5 from "../assets/comics/5.webp";
+import page6 from "../assets/comics/6.webp";
+import page7 from "../assets/comics/7.webp";
+import page8 from "../assets/comics/8.webp";
+import page9 from "../assets/comics/first-light.webp";
 
 const sheets = [page1, page2, page3, page4, page5, page6, page7, page8, page9];
 

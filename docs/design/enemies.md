@@ -30,8 +30,8 @@ has no consequences.
 ## Command encounters
 
 At the works a linebreaker occupies the central approach. Shutting down any relay cancels
-the automatic pressure increase, leaving the engineer as a separate threat. In the Assembly,
-a coordinator supports attacks while the crew holds the microphone. At the central anchor
+the automatic pressure increase, leaving the engineer as a separate threat. In The Last Tram,
+a coordinator supports attacks while the crew guides the ferries. At the central anchor
 two engineers in cover channel independently of Renn's lock. Disabling the central lock
 stops the round-end pulse. The engineers still have their own declared actions.
 

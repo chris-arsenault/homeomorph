@@ -7,167 +7,178 @@ function say(speaker: Speaker, line: string) {
   return { speaker, line };
 }
 
-function atTheLock(flags: Flags): Scene {
-  if (flags.includes("shared-repair") && flags.includes("local-truth"))
-    return [
-      say(
-        "vale",
-        "Commander, the orchard meter just turned. Ask the depot to read you the other end."
-      ),
-      say("mara", "Four hundred litres. And rising. You can hear it in the pipes."),
-      say("renn", "I can hear it. All crews, stand down. Keep the ships here for anyone who asks."),
-      say("renn", "Vale, stay on this channel. I have to tell the families what I ordered."),
-    ];
-  if (flags.includes("nera-speaks") || flags.includes("mercy"))
-    return [
-      say("renn", "Transfer custody control to the reserve deck."),
-      say(
-        "nera",
-        "The watch has relieved you, Commander. They’ve asked me to witness the handover."
-      ),
-      say("renn", "Who has the departure ships?"),
-      say("ari", "The pilots. I’m standing here with the next passenger."),
-    ];
-  return [
-    say(
-      "renn",
-      "My reserve rig can still hold the crossing. Give me nine minutes to clear those houses."
-    ),
-    say("tarn", "Cut the feed. Both ends. The rig has its own cell."),
-    say("mara", "Done. Ossa, can you hear me through the glass?"),
-    say("renn", "Yes. There’s a child here asking which way is home. Show me."),
-  ];
+export function rennFate(flags: Flags) {
+  if (flags.includes("shared-repair") && flags.includes("local-truth")) return "stand-down";
+  return flags.includes("nera-speaks") || flags.includes("mercy") ? "relieved" : "cut";
 }
 
-function onRecord(flags: Flags): Scene {
-  const list = flags.includes("public-passengers")
-    ? "You’ve seen our names. Now listen to what we asked for."
-    : "I can speak for my own crossing. Anyone else who wants to speak has the line.";
+function atTheLock(flags: Flags): Scene {
+  switch (rennFate(flags)) {
+    case "stand-down":
+      return [
+        say("vale", "Ossa, look down the cable I rigged. See the beacons on the ring?"),
+        say("renn", "There are lights between them. Thousands of them."),
+        say("mara", "Those are windows. We need a little help pulling."),
+        say(
+          "renn",
+          "Gunners, stand down. All ships, put your backs to the sun. On her mark, burn."
+        ),
+      ];
+    case "relieved":
+      return [
+        say("renn", "Gun deck, you have a clear shot. Fuse the pin."),
+        say("nera", "They’ve turned the gun around, Commander. Your watch has relieved you."),
+        say("renn", "Who’s flying my ship?"),
+        say(
+          "nera",
+          flags.includes("nera-speaks")
+            ? "Your first pilot. You taught me how to catch a falling city. I need you on the brake."
+            : "The officers Crew Seven spared. They’ve got a line on the school tower."
+        ),
+      ];
+    case "cut":
+      return [
+        say(
+          "renn",
+          "I can hold it here for nine minutes. Give me nine minutes to get the children out."
+        ),
+        say("tarn", "That cable has nine seconds. Cut the feed to her reserve rig. Both ends!"),
+        say("mara", "Done. Ossa, can you hear me through the glass?"),
+        say("renn", "Yes. There’s a child here asking which way is home. Show me."),
+      ];
+  }
+}
+
+function ferrySignal(flags: Flags) {
+  if (flags.includes("public-passengers"))
+    return "Remember the lanterns on our ferry? Every window along the track has one now.";
+  if (flags.includes("private-passengers"))
+    return "The people we smuggled out are back. They’re crawling along the rail with a rope.";
+  return "The boats that followed me out of Low Orchard are right under that car.";
+}
+
+function lastTram(flags: Flags, helped: boolean): Scene {
   return [
-    say(
-      "ari",
-      flags.includes("ari-trusted")
-        ? "I have the passenger record here. Seven people asked me to read their statements."
-        : list
-    ),
+    say("ari", ferrySignal(flags)),
+    say("mora", "Span’s empty, Mara. I walked the length of it. I looked under every bed."),
+    say("mara", "Last time you said that, I cut my mother loose. Did you know?"),
     say(
       "mora",
-      "Six people fell on the stairs at the last alarm. When the committee tied on whether to publish the forecast, I voted to hold it back."
+      helped
+        ? "Yes. Another minute and we’d have lost both sides. Ask the beacon crew on the roof to count us again. Please."
+        : "Yes. Another minute and we’d have lost both sides. I could have told you that. I let you think she’d gone home."
     ),
-    say(
-      "mara",
-      "I put those homes last. The fleet counted every door we hadn’t reached as empty. I signed the order. Put my name under his."
-    ),
-    say("sela", "The cook wants to know which of you will be here tomorrow to put the names back."),
   ];
 }
 
 const scenes: readonly ((flags: Flags, helped: boolean) => Scene)[] = [
   () => [
-    say("iven", "Found a doorbell behind the depot tiles. Anyone expecting a house?"),
+    say("iven", "Did your wall just ring?"),
+    say("tarn", "High Orchard garden bell. Two rings meant there was fruit to spare."),
     say(
-      "tarn",
-      "That’s a garden bell. Last Turn the pickers rang twice when there was fruit to spare."
+      "mara",
+      "I cut the bridge to High Orchard seventeen years ago. I watched the whole district go over the edge."
     ),
-    say("mara", "Leave the wire connected. Mark it on the report."),
+    say("iven", "Well, somebody down there wants your attention."),
   ],
   (_, helped) => [
     say(
       "renn",
-      "Back home, we waited for a second reading. I was eight. My mother put me through a hatch and stayed to count the others. I still have her ticket."
+      "I’ve seen a crack like that go right around a world. By the time we felt it under our feet there was room for one more ship."
     ),
-    say("sela", "My patients are behind your gate, Commander. Who’s gone back to count them?"),
+    say(
+      "renn",
+      "I was eight. My mother put me through the hatch and stayed to count the others. I still have her ticket."
+    ),
+    say(
+      "sela",
+      "Then look down. Your men are loading children. Their parents are on this side of the fence."
+    ),
     say(
       "vale",
       helped
-        ? "You saved the recorder. Hear that chirp? First fracture alarm. Your Assembly signed for it six months ago."
-        : "The first fracture alarm came six months ago. Your Assembly signed for it. Here’s the receipt."
+        ? "You got my winch out of the wreck. Give me a minute and I can lift that whole ship."
+        : "There’s one good engine left on that wreck. Where do you want me to point it?"
     ),
   ],
   (flags) => [
     say(
       "iven",
       flags.includes("open-passage")
-        ? "The second exit’s taking people in both directions. Someone just came back for a kettle."
-        : "A civilian ship just asked for our transit keys. Wait. I know that voice."
+        ? "Ferry traffic on the tram radio. Somebody’s singing that awful song about the eel."
+        : "Somebody’s singing that awful song about the eel. I only know one person who knows the last verse."
     ),
-    say("eni", "Iven? It’s Eni. Try the return channel. I’ve sent one a month since I left."),
-    say("iven", "Six years. You’re telling me I’ve got seventy-two messages from you?"),
+    say(
+      "eni",
+      "Iven? For six years I’ve been hailing this station. One message a month. Where have you been?"
+    ),
+    say("iven", "Here. Right here. You’re telling me I’ve got seventy-two messages from you?"),
     say("eni", "Seventy-three. Happy birthday, little brother."),
   ],
   (_, helped) => [
     say(
       "sela",
       helped
-        ? "A retrieval medic showed me the register. Three kitchens full of people, all marked empty."
-        : "Three kitchens full of people, all marked empty. The last one asked us to leave the line connected."
+        ? "The fleet medic gave me his stethoscope. Here. The cook’s asking for someone called Pip."
+        : "She’s asking for Pip. Captain, the cook keeps asking for Pip."
     ),
-    say("mara", "My initials. I put the west run last. Who changed ‘last’ to ‘empty’?"),
-    say("sela", "The woman with the spoon wants to know that too. I said I’d bring the captain."),
-    say("mara", "Give me a minute to find the order. She can keep my copy."),
+    say("mara", "Mum? But Mora said you’d all crossed. I asked him twice."),
+    say(
+      "mara",
+      "She says I’m to get a coat. It’s cold where they are. Seventeen years and she wants to know where my coat is."
+    ),
+    say("tarn", "Ask her how many dinners she made tonight."),
   ],
-  (flags) => [
-    say(
-      "eni",
-      "When I left, the clerk drew a line through my name. I’ve been trying to get back on that piece of paper ever since."
-    ),
-    say(
-      "ari",
-      flags.includes("open-passage")
-        ? "We’ve got an open crossing now. What do you want written beside your name?"
-        : "What should I put beside your name in the passenger book?"
-    ),
-    say("eni", "Navigator. And if I’m late again, tell him it’s the shift roster."),
-    say(
-      "ari",
-      "I’ve got a pilot asking for a count and a crowd asking for names. I can give the pilot a number. What do I tell the crowd?"
-    ),
+  () => [
+    say("iven", "You had a berth for me the whole time?"),
+    say("eni", "First two years. After that I let a man keep his onions in it."),
+    say("iven", "What would you have done if I’d come?"),
+    say("eni", "Thrown the onions overboard. You got your bag?"),
   ],
   (_, helped) => [
     say(
       "tarn",
-      "Three bad anchors. See the blue line under them? The orchard gets water when that line meets the reservoir. Freeze the streets and it never will."
+      "It’s a lift. The whole city’s a lift. High Orchard comes within reach once in seventeen years. Catch those three anchors and we can haul it up."
     ),
+    say("sela", "Run it again. What happens to our street?"),
     say(
-      "nera",
-      "Command labelled this map contamination. I was to destroy the original and certify there were no copies."
+      "tarn",
+      "We drop the Span down the shaft. The weight pulls them home. Look at the bottom of the model. That dust used to be our houses."
     ),
-    say("mara", "And the original?"),
     say(
       "nera",
       helped
-        ? "Safe in the clinic. You blacked out the patients’ routes on this copy. I’d like to sign it."
-        : "In my coat. I’ll sign for it, if you can find me a dry pen."
+        ? "I saw you pull our wounded through that lift. Officer Quill, gun deck. My orders are to smash this thing. How long do you need?"
+        : "Officer Quill, gun deck. They told me to smash the model. I’ve wedged my rifle in the gears of that shutter instead. Run it again."
     ),
   ],
   (_, helped) => [
     say(
       "vale",
       helped
-        ? "Your crew got my people out with both gauges. Let’s put one here and one at the orchard."
-        : "I need a second gauge. Has anyone got one that’ll take this pressure?"
+        ? "You got my people out. One of them saw a tree go past the window. Roots first."
+        : "There’s a tree going past the window. Roots first."
+    ),
+    say("tarn", "Those lamps in the branches. How long have they been growing food down there?"),
+    say(
+      "mara",
+      "Seventeen winters. Hot springs kept them alive. Mum cooked eight hundred dinners last night. Today the spring ran dry."
     ),
     say(
-      "tarn",
-      helped
-        ? "Good fittings. I’ll take the far end. Listen for the knock."
-        : "Take mine. Hold this end against the pipe. Now listen."
+      "vale",
+      "Listen. Three knocks and the spoke goes by. A pilot could fly through that gap with their eyes shut."
     ),
-    say("vale", "Every time our lock draws current, the water stops."),
-    say("tarn", "There. That’s the sound I’ve been trying to put in a report for eleven years."),
   ],
-  onRecord,
+  lastTram,
   atTheLock,
-  (flags) => [
+  () => [
     say("iven", "Someone’s ringing the depot bell. Twice."),
     say("tarn", "Told you."),
     say(
       "mara",
-      flags.includes("shared-authority")
-        ? "Ask the visiting crew how many they want. Then bring the basket in here."
-        : "Go on, get a basket. I’ll finish the report."
+      "I had a whole speech. She put a knife in my hand and held out an orange. We used to race to see who could get the peel off in one piece."
     ),
-    say("sela", "Leave the door open. They’ll want to read it."),
+    say("iven", "You lost, didn’t you?"),
   ],
 ];
 

@@ -89,7 +89,7 @@ function finaleAssistance(battle: Battle, flags: string[]): void {
   if (flags.some((flag) => ["mercy", "nera-speaks"].includes(flag))) {
     const enemy = battle.units.find((unit) => unit.template === "field-coordinator");
     if (enemy) enemy.surrendered = true;
-    battle.log.push("The coordinator refuses Renn's custody order and stands down.");
+    battle.log.push("The coordinator turns away from the fight and lowers a line to the orchard.");
   }
   if (flags.includes("local-truth")) {
     battle.pressure = 0;
@@ -98,7 +98,7 @@ function finaleAssistance(battle: Battle, flags: string[]): void {
       .forEach((unit) => {
         unit.guard = 1;
       });
-    battle.log.push("Public testimony buys the crew cover: everyone begins with Guard.");
+    battle.log.push("The districts light the ring. Everyone begins with Guard.");
   }
 }
 

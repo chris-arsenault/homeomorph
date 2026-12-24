@@ -1,3 +1,4 @@
+import reunion from "../assets/reunion.webp";
 import { Journal } from "./Journal";
 import { Formation } from "./Formation";
 import { useState } from "react";
@@ -280,23 +281,27 @@ export function Briefing({ session, onChange }: Props) {
 
 const drills = [
   "Back from the dock, the crew rehearses the escape in pairs. Each pair takes a turn getting the other through the barrier.",
-  "The households draw their shortcuts and shelter posts on Mara’s work sheet. After the crossing, choose how to use them at the archive.",
-  "Nera lays her orders over the Quiet Map. The crew can now plan around the expedition’s procedures.",
+  "The cook talks the crew through the old escape routes under the orchard. Try her shortcuts after the truce.",
+  "Nera shows the crew where the fleet’s armour opens when the guns turn. She joins you at the works.",
 ];
+
+function choicePrompt(mission: number) {
+  if (mission === 9) return "How will you spend the first morning?";
+  if (mission === 8) return "One tow. What comes with us?";
+  return "What does the crew do?";
+}
 
 export function Debrief({ session, onChange }: Props) {
   const encounter = encounters[session.mission];
   return (
     <main className="campaign-flow debrief">
-      <p className="eyebrow">Crew Seven · field report</p>
+      <p className="eyebrow">Crew Seven · After the crossing</p>
       <h1>{campaign[session.mission].title}</h1>
       <p className="briefing-text">{encounter.resolution}</p>
       <div className="report">
         <Conversation session={session} />
         <section>
-          <h2>
-            {session.mission === 9 ? "Submit your recommendation" : "What the crew does next"}
-          </h2>
+          <h2>{choicePrompt(session.mission)}</h2>
           <div className="story-choices">
             {encounter.choices.map(([flag, label, consequence]) => (
               <button type="button" key={flag} onClick={() => onChange(advance(session, flag))}>
@@ -319,12 +324,23 @@ export function Debrief({ session, onChange }: Props) {
 
 export function Ending({ session }: Readonly<{ session: Session }>) {
   const accounts = epilogueAccounts(session.flags);
-  const report = encounters[9].choices.find(([flag]) => session.flags.includes(flag));
+  const morning = encounters[9].choices.find(([flag]) => session.flags.includes(flag));
   return (
     <main className="campaign-flow ending">
       <p className="eyebrow">Aftershape · campaign complete</p>
-      <h1>A home, still changing.</h1>
-      <p className="briefing-text">{report?.[2]}</p>
+      <div className="reunion">
+        <img
+          src={reunion}
+          alt="Mara and her mother lean together laughing. Her mother holds up a single spiral of orange peel."
+        />
+        <div>
+          <h1>“By a thumb’s width.”</h1>
+          <p className="briefing-text">
+            Mara lays the two peels side by side. “She always wins by a thumb’s width.”
+          </p>
+          <p className="briefing-text">{morning?.[2]}</p>
+        </div>
+      </div>
       <div className="ending-accounts">
         {characters.map((character) => (
           <article key={character.id}>
@@ -334,9 +350,7 @@ export function Ending({ session }: Readonly<{ session: Session }>) {
           </article>
         ))}
       </div>
-      <p className="closing-line">
-        Ten sequences complete. Your choices and final report are saved on this device.
-      </p>
+      <p className="closing-line">The bell rings twice. From across the water, two more rings.</p>
       <p>
         Homeomorph · A Glass Frontier story. Code licensed under MIT. React, Vite, and the remaining
         dependency notices are listed in the repository lockfile and their packages.
@@ -351,12 +365,11 @@ export function Welcome({ onStart }: Readonly<{ onStart: (difficulty: Difficulty
   return (
     <main className="campaign-flow welcome">
       <section>
-        <p className="eyebrow">The Glass Frontier</p>
+        <p className="eyebrow">The Glass Frontier · Tactical RPG</p>
         <h1>Homeomorph</h1>
         <p className="briefing-text">
-          Every seventeen years, the streets of Nacre change places. This time a rescue fleet has
-          come to stop it. Lead Crew Seven through the Long Turn and keep a way open for those who
-          want to leave.
+          Every seventeen years, the streets of Nacre change places. Last time, a whole district
+          fell out of the sky. Tonight, its bells are ringing.
         </p>
         <DifficultyPicker value={difficulty} onChange={setDifficulty} />
         <button className="primary deploy-button" type="button" onClick={() => onStart(difficulty)}>

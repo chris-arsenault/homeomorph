@@ -1,4 +1,5 @@
 import { characters } from "./characters";
+import { rennFate } from "./scenes";
 import { epilogueAccounts } from "./testimony";
 
 export const names: Record<string, string> = {
@@ -22,20 +23,27 @@ interface Dossier {
   notes: readonly Note[];
 }
 
-function passengerList(flags: Flags) {
+function crossing(flags: Flags) {
   if (flags.includes("private-passengers"))
-    return "The list stayed sealed. Ari kept a copy of their own passage slip to show anyone who asked.";
+    return "Ari sealed the cabin shutters with strips of a good coat. In the dark, the people the fleet was hunting could sit up straight for the first time since boarding.";
   if (flags.includes("public-passengers"))
-    return "The list went up at the landing. Ari circled their mark and stood beside it to take questions.";
-  return "The crew left the book with Ari. Seven passengers asked them to read a statement.";
+    return "Ari ran the length of the deck lighting lamps. Across the water came the answering lights, whole families standing at their windows.";
+  return "Ari took the helm and called the other pilots. Each time another ferry fell in behind, Ari gave the wheel a little kiss.";
 }
 
 function rennOutcome(flags: Flags) {
-  if (flags.includes("shared-repair") && flags.includes("local-truth"))
-    return "Renn heard the water return at both ends of the line. She withdrew the order herself and asked Vale to stay while she called the families.";
-  if (flags.includes("mercy") || flags.includes("nera-speaks"))
-    return "Her own watch relieved her. Her first question was who had the ships. Ari answered from the boarding line.";
-  return "Renn held out until the crew cut power to her reserve rig. A child at the glass asked her which way was home.";
+  const outcome = rennFate(flags);
+  if (outcome === "stand-down")
+    return "Renn gave the order to stand down herself. Her hand stayed on the transmitter until the last ship answered.";
+  if (outcome === "relieved")
+    return "Her watch relieved her of command. Out of habit she stepped aside to let them reach the controls. Then she understood what she’d done.";
+  return "Crew Seven cut the reserve rig. For a few seconds Renn kept working the dead controls, trying to bring the clamps back up.";
+}
+
+function lastTow(flags: Flags) {
+  return flags.includes("open-oversight")
+    ? "The tow brought Sela’s garden in. When she saw the empty bolt holes where the workshop roof had joined it, she sat down in the soil."
+    : "Tarn’s workshop came in on the tow. Sela watched the garden go down until the white flowers were too small to see.";
 }
 
 const people: readonly Dossier[] = [
@@ -44,16 +52,16 @@ const people: readonly Dossier[] = [
     after: 0,
     role: "Turn captain · Crew Seven",
     portrait:
-      "Mara calls the roll twice. The second time she goes backwards, so the quiet people at the end get a turn while the room is still listening. She keeps the signed copy of every route order in her breast pocket.",
-    quote: "Give me the name of the last person through. Then I can close it.",
+      "Mara calls the roll twice. The second time she walks the length of the Span, putting a hand on each door as she goes. She can do the whole street in the dark. On the last landing she always takes an extra step, as if there ought to be one more stair.",
+    quote: "If I say a place is clear, I’ve been inside it.",
     notes: [
       [
         4,
-        "Her order put the west run last. On the fleet’s copy, three of those addresses were marked empty. Mara gave the cook her own copy.",
+        "Seventeen years ago an apprentice cut the bridge to the High Orchard on Mora’s word that it was empty. Today the apprentice heard her mother’s voice coming through a kitchen wall.",
       ],
       [
         8,
-        "When Mora named the deciding vote, Mara volunteered the name beneath the routing order. Her own.",
+        "Mara kept a hand on the kitchen line while the ferries crossed. Between calls, she and her mother worked out how old they both were.",
       ],
     ],
   },
@@ -62,38 +70,33 @@ const people: readonly Dossier[] = [
     after: 0,
     role: "Route-reader · Crew Seven",
     portrait:
-      "Iven draws a little fork on his charts wherever the crew can stop for dinner. He can find the way to a hundred kitchens. For six years he’s been trying to find a route to the person who taught him the first one.",
+      "Iven marks a little fork on his charts wherever the crew can stop for dinner. On his oldest chart somebody else drew forks too. For six years he’s folded it inside out to keep those marks from wearing away.",
     quote: "A shortcut’s only good if you can explain it to someone carrying soup.",
     notes: [
       [
         3,
-        "His older sibling Eni had sent a message every month. Six years of them were waiting behind a transit key.",
+        "When the prison train came free, so did seventy-three messages from Eni. Iven played the beginning of each one. He wanted to hear his older sibling say his name.",
       ],
-      [
-        5,
-        "A letter reached him at the reservoir by hand. The envelope had a single word on it. Iven.",
-      ],
+      [5, "At the Low Orchard landing he got the old chart out. Eni drew a fork on the ferry."],
     ],
   },
   {
     id: "sela",
     after: 0,
-    role: "Medic and civic liaison · Crew Seven",
+    role: "Medic · Crew Seven",
     portrait:
-      "When the Departure Circle began arranging berths, Sela took the evening shift at its desk. She put two chairs outside the door, far enough apart that a patient could speak without a relative leaning in to answer.",
-    quote: "I asked where you want to go. We’ll do the stairs afterwards.",
+      "Sela grows the Span’s seed garden on the roof. Some beds hold a single plant. Some have six colours of bean tangled round the same pole. She can tell a good year by the number of people who come up to help and fall asleep in the sun.",
+    quote: "Let the last two pears go soft. I want the pips.",
     notes: [
       [
         4,
-        "She made the captain walk the west run with her. It took longer to explain the list at each door than it had to put the lines back.",
+        "When Mara recognised the voice in the wall, Sela took over holding the switch. It left Mara both hands to cup around the mouthpiece.",
       ],
       [
-        5,
-        (flags) =>
-          flags.includes("private-passengers")
-            ? "The passenger book went under seal. Sela asked the pilots to keep a separate tally of occupied seats."
-            : "The woman who asked to travel as freight had a second name ready. Sela witnessed the mark under the name the woman chose.",
+        6,
+        "The little brass Span on the Quiet Map has a flat roof. Sela asked Tarn for a dab of green paint.",
       ],
+      [9, lastTow],
     ],
   },
   {
@@ -101,19 +104,16 @@ const people: readonly Dossier[] = [
     after: 0,
     role: "Structure technician · Crew Seven",
     portrait:
-      "Tarn dates every temporary repair with a punch. A few brackets in the works have outlasted the apprentices who fitted them. He saves the best examples for the day the Assembly asks how long a temporary repair will hold.",
+      "Tarn built his workbench into the ribs of the Span. On windy days the bridge flexes and the bottom drawer slides open. He keeps the biscuits in there. Anyone who comes in out of the weather gets offered one.",
     quote: "Look at the teeth on that wheel. Somebody filed those by hand.",
     notes: [
       [
         6,
-        "Eleven years of his repair slips make sense beside the forecast. Three anchors are wearing out together.",
+        "He ran the brass mechanism backwards to see if he could lift the High Orchard and keep the Span. The little bridge rose beautifully. The district sank out of sight.",
       ],
       [
         7,
-        (flags) =>
-          flags.includes("independent-repair")
-            ? "He passed the procedures to the district workshops. Two asked for a lesson in cutting brackets."
-            : "The two needles fell together. Tarn cleared a space for Vale at his bench.",
+        "Under the ring, he felt the clamps come off through the soles of his boots. It was the first time he’d felt Nacre move freely since the invasion.",
       ],
     ],
   },
@@ -122,12 +122,12 @@ const people: readonly Dossier[] = [
     after: 2,
     role: "Expedition commander · Safekeeping",
     portrait:
-      "At eight, Ossa Renn went through an evacuation hatch alone. Her mother stayed to count the people behind her. When a surveyor asks for time to take a second reading, Renn can still hear that hatch seal.",
-    quote: "I can give you another place to live. Tell me how to give you another hour.",
+      "Ossa Renn was eight when her mother put her through an evacuation hatch and stayed behind to count the others. For years Renn slept with a fist closed around the ticket. She can still tell you which corner had been clipped.",
+    quote: "I can find you another place to live. Tell me where to find you another hour.",
     notes: [
       [
         6,
-        "Renn’s ship reads a moving street as the first sign of collapse. Her orders authorize the fleet to hold every street still.",
+        "Renn ordered Nera to smash the Quiet Map. When no answer came, she tried again, this time using Nera’s first name.",
       ],
       [9, rennOutcome],
     ],
@@ -137,58 +137,49 @@ const people: readonly Dossier[] = [
     after: 2,
     role: "Senior stabilization engineer · Safekeeping",
     portrait:
-      "Kero Vale carries two gauges in a padded case. He fits one at either end of a line, swaps them and runs the test again. His first survey of Nacre ended at the dock. The crew wants him to try the other end.",
-    quote: "Tell me where to put the second gauge.",
+      "Kero Vale can put a clamp across a widening crack from the deck of a ship in motion. Back aboard he cleans the threads with a soft brush, picking out bits of tile in colours he’ll never see again.",
+    quote: "Get me close enough to see the grout. I can take it from there.",
     notes: [
       [
         7,
-        "The gauges agreed. Water to the orchard stopped every time the lock took current. Vale sent the sound of the test to the kitchens.",
+        "The bolts held. The ring around them was about to shatter. Vale knew the sound of a thread giving way, and this time he was glad to hear it.",
       ],
       [
         9,
-        (flags) =>
-          flags.includes("shared-repair")
-            ? "His crew prepared the anchors ahead of the final shift. The final fitting took a single pass."
-            : "The district crews made the final fittings. Vale gave them the readings from his end of the pipe.",
+        "Vale watched three anchors catch the High Orchard. Afterwards, with the noise still in his ears, he could feel the weight of the Span leaving the ring.",
       ],
     ],
   },
   {
     id: "eni",
     after: 3,
-    role: "Junior navigator · Civilian transport",
+    role: "Navigator · Civilian ferry",
     portrait:
-      "Eni Ro left Nacre through a passage the Assembly refused to recognize. Now their ship follows the rescue fleet. Eni can put a ferry alongside a moving quay, but for six years couldn’t get a letter across the last few metres to Iven.",
-    quote: "If you’re going to put me in the book, put my job beside my name.",
+      "Eni Ro left Nacre six years ago. They learned to steer by watching the reflection of a landing in the water. When two quays hang one above the other in the sky, the water tells you which one you can reach.",
+    quote: "Iven, if you get a whole lot of these at once, start with the short one.",
     notes: [
       [
         5,
-        "Eni signed as navigator. For the first time, a Nacre clerk had to write down where they’d gone.",
+        "Eni had rehearsed what to say when they saw Iven. Then he got a coat button caught in their hair and the first thing out was the same old plea to hold still.",
       ],
       [
         10,
-        (flags) =>
-          flags.includes("open-passage") || flags.includes("ari-trusted")
-            ? "The morning watch has a second Ro on the roster."
-            : "On the next visit, Eni has a standing invitation to breakfast in a newly charted kitchen.",
+        "When the garden bell rang twice for fruit to spare, Iven drew a little fork on Eni’s new chart. It’s right where the bridge used to be.",
       ],
     ],
   },
   {
     id: "ari",
     after: 4,
-    role: "Passage organizer · Departure Circle",
+    role: "Ferry organizer · Departure Circle",
     portrait:
-      "Ari Tann keeps a list of volunteers with spare beds near the reservoir. People lose their nerve on the quay. A place to sleep means they can decide again in the morning. Ari has a berth on the first crossing.",
+      "Ari Tann sleeps in a hammock at the Low Orchard landing. A loose board in the ramp creaks whenever someone comes down to the water. Ari has paid twice to have the boards on either side repaired.",
     quote: "If you change your mind halfway up the ramp, I’ll carry your bag back down.",
     notes: [
-      [5, passengerList],
+      [5, crossing],
       [
-        9,
-        (flags) =>
-          flags.includes("open-passage") || flags.includes("ari-trusted")
-            ? "The pilots took responsibility for the passage lane while Crew Seven worked on the anchors."
-            : "The crew held a lane open for Ari’s pilots until the last anchor caught.",
+        8,
+        "Three crossings in a turning sky. Ari knew which ferry was coming by the sound its engine made down the kitchen line.",
       ],
     ],
   },
@@ -197,40 +188,40 @@ const people: readonly Dossier[] = [
     after: 4,
     role: "Convenor · Nacre Assembly",
     portrait:
-      "Jalen Mora can tell you how many people fit on every platform in Receiving. He can also tell you how few it takes to jam the stairs. He chairs the emergency committee that gave Mara the order to defer the west run.",
-    quote: "I thought I could get the work done before anyone had to make that choice.",
+      "Jalen Mora ran the bridge gang last Turn. He was the last man to cross from High Orchard. He told Mara everyone was out. Seventeen years later she can still give him his exact words.",
+    quote: "She was an apprentice. I was the one she was supposed to be able to ask.",
     notes: [
       [
         6,
-        "The sealed forecast predates the visitors. The emergency committee knew which anchors would fail.",
+        "Mora built his first house on the Span. When Mara tells him what the little brass street is for, he asks how many are still out there.",
       ],
       [
         8,
         (flags) =>
           flags.includes("mora-speaks")
-            ? "Mora had the last word. He agreed to release the minutes, including his deciding vote."
-            : "Under questioning from the lower kitchen, Mora admitted he cast the deciding vote to withhold the forecast.",
+            ? "Mora went back for the stragglers. He drove the last tram home with the cab window open so he could hear anyone calling."
+            : "Mora went back down the Span to bring out the stragglers. At each door he waited for an answer before he went on.",
       ],
     ],
   },
   {
     id: "nera",
     after: 6,
-    role: "Retrieval officer · Attached to Crew Seven",
+    role: "Fleet officer · Crew Seven",
     portrait:
-      "Crew Seven met Nera Quill on the orchard ferry. She’s carried people out of homes that collapsed minutes later. One of the streets she cleared is still standing. She knows the address by heart. At the archive, her orders required her to destroy the evidence that could settle the question here.",
-    quote: "I can give you my orders. I can also tell you which parts were my idea.",
+      "Nera Quill has carried people out of homes that collapsed minutes later. One street she cleared is still standing. She knows the address by heart. When the order came to smash the Quiet Map, she put herself between the brass and the hammers.",
+    quote: "I’m still wearing the uniform. I want them to see who’s doing this.",
     notes: [
       [
-        6,
-        "She put down her weapon and kept the original. Her service codes still work on the expedition’s relays.",
+        7,
+        "Nera knew the release sequence for the clamps so well she could tap it out against her hip. She did it all the way back from the ring.",
       ],
       [
         8,
         (flags) =>
           flags.includes("nera-speaks")
-            ? "Nera read her refusal over the kitchen line so her own watch could hear it."
-            : "Nera gave her signed orders to the residents taking testimony.",
+            ? "Nera called for mutiny over the kitchen line. She used the same steady voice she’d used to bring the watch to attention."
+            : "Nera stood close to the kitchen speaker. Even under the noise of the ferries she could pick out the voices of her watch.",
       ],
     ],
   },
