@@ -127,7 +127,7 @@ function openingTitle(route: Route) {
 }
 
 function header(session: Session, screen: Screen) {
-  const comic = screen.pages.find((p) => p.layout === "Comic");
+  const comic = session.stage === "interlude" && screen.pages.find((p) => p.layout === "Comic");
   if (comic) {
     return {
       label: "Interlude " + session.mission + " · " + comic.game.location,

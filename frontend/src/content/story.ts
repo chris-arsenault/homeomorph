@@ -1,4 +1,4 @@
-import { loadCampaign, type Route, type Page } from "@yarnomancy/campaign";
+import { loadCampaign, type Route, type Page, type Screen } from "@yarnomancy/campaign";
 import file from "./homeomorph.yarn";
 import { levelIds } from "./levels";
 
@@ -17,6 +17,13 @@ export function briefing(mission: number, state: Route = []) {
       .map((p) => p.text)
       .join(" ");
   return { instructions: text("instruction"), brief: text("briefing") };
+}
+export function levelComics(mission: number, state: Route, includeInterlude = true) {
+  const stages: Screen["stage"][] = ["introduction", "briefing", "debrief"];
+  if (includeInterlude) stages.push("interlude");
+  return stages
+    .flatMap((stage) => story.stage(levelIds[mission], stage, state))
+    .flatMap((screen) => screen.pages.filter((page) => page.layout === "Comic"));
 }
 export function account(mission: number, id: string, state: Route) {
   const parts = level(mission, state).event(id);

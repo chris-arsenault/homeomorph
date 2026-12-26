@@ -1,5 +1,5 @@
 import type { Page } from "@yarnomancy/campaign";
-import { after, dossiers, journalPages, level, account } from "./story";
+import { after, dossiers, journalPages, level, levelComics, account } from "./story";
 import { describe, expect, it } from "vitest";
 import { campaign } from "./campaign";
 
@@ -16,9 +16,7 @@ function noteText(note: Page) {
     .join(" ");
 }
 function comicPage(n: number, state: string[]) {
-  const comic = level(n - 1, state)
-    .interlude.flatMap((s) => s.pages)
-    .find((p) => p.layout === "Comic")!;
+  const [comic] = levelComics(n - 1, state);
   return {
     title: comic.game.title,
     panels: comic.parts.map((p) => [p.art, p.caption || p.balloons?.[0]]),
@@ -115,7 +113,7 @@ describe("Crew Seven’s field journal", () => {
 });
 
 describe("the illustrated crossings", () => {
-  it("has one illustrated and lettered comic between each pair of assignments", () => {
+  it("has an illustrated and lettered comic in each assignment before the epilogue", () => {
     const pages = campaign
       .slice(1)
       .map((m) => comicPage(m.sequence, ["tow=garden", "tram=mora", "ferry=ari", "ring=vale"]));

@@ -49,6 +49,13 @@ describe("playable browser controls", () => {
   it("previews a move, requires confirmation, saves it and rewinds after a reload", async () => {
     await act(async () => root.render(<App />));
     await click("Start campaign");
+    const panels = [...container.querySelectorAll(".assignment .comic-page svg[role=img]")];
+    expect(panels.map((panel) => panel.getAttribute("viewBox"))).toEqual([
+      "0 0 50 50",
+      "50 0 50 50",
+      "0 50 50 50",
+      "50 50 50 50",
+    ]);
     await click("Begin Before the Turn");
     await click("Mara Ell");
     const tile = boardTile(3, 2);
@@ -132,8 +139,9 @@ describe("episodic release", () => {
       b.textContent?.startsWith("Comics")
     )!;
     await act(async () => comics.click());
-    expect(dialog.querySelectorAll(".journal-index button")).toHaveLength(2);
-    expect(dialog.textContent).not.toContain("Someone in the walls");
+    expect(dialog.querySelectorAll(".journal-index button")).toHaveLength(3);
+    expect(dialog.textContent).toContain("Someone in the walls");
+    expect(dialog.textContent).not.toContain("Halfway across");
 
     await act(async () => root.unmount());
     root = createRoot(container);
@@ -145,7 +153,7 @@ describe("episodic release", () => {
     await act(async () => root.unmount());
     root = createRoot(container);
     await act(async () => root.render(<App />));
-    expect(container.querySelector("h1")?.textContent).toBe("Someone in the walls");
+    expect(container.textContent).toContain("The old kitchen under the Sway, that night");
     await click("Continue to The Unreceived");
     expect((await loadSession())?.story).toEqual(parked.story);
     expect(button("Begin The Unreceived")).toBeTruthy();
@@ -252,7 +260,7 @@ describe("crew dossiers", () => {
 });
 
 describe("illustrated crossings", () => {
-  it("resumes on the whole page, positions balloons, and continues into the next briefing once", async () => {
+  it("resumes on the authored scene and continues into the next briefing once", async () => {
     await saveSession({
       ...newSession(),
       stage: "interlude",
@@ -261,12 +269,7 @@ describe("illustrated crossings", () => {
       story: ["wall=opened"],
     });
     await act(async () => root.render(<App />));
-    expect(container.querySelectorAll(".comic-page figure")).toHaveLength(4);
-    expect(container.querySelectorAll(".comic-page svg[aria-label] image[href]")).toHaveLength(4);
-    const balloons = container.querySelectorAll(".comic-page foreignObject");
-    expect(balloons).toHaveLength(2);
-    expect(balloons[0].getAttribute("x")).toBe("30");
-    expect(balloons[0].getAttribute("y")).toBe("304");
+    expect(container.textContent).toContain("The flagship · Earlier that morning");
     await click("Continue to Receiving Light");
     expect((await loadSession())?.stage).toBe("briefing");
     await click("Begin Receiving Light");

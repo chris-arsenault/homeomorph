@@ -7,7 +7,7 @@ import {
   after,
   dossiers,
   journalPages,
-  level,
+  levelComics,
   names,
   story,
   type DossierEntry,
@@ -61,18 +61,15 @@ function journal(session: Session | null) {
   const ordered = all.filter((p) => !foundIds.has(p.id));
   const people = dossiers(ordered, through, flags).map(splitDossier);
   const places = ordered.filter((p) => p.layout === "Lore").map(splitLore);
-  const pages = Array.from({ length: Math.min(through, releasedMissionCount - 1) }, (_, i) => {
+  const pages = Array.from({ length: Math.min(through, releasedMissionCount) }, (_, i) => {
     const page = i + 1;
-    return level(i, flags)
-      .interlude.flatMap((s) => s.pages)
-      .filter((p) => p.layout === "Comic")
-      .map((comic) => ({
-        title: comic.game.title,
-        location: comic.game.location,
-        page,
-        latest: page,
-        comic,
-      }));
+    return levelComics(i, flags, page < releasedMissionCount).map((comic) => ({
+      title: comic.game.title,
+      location: comic.game.location,
+      page,
+      latest: page,
+      comic,
+    }));
   }).flat();
   const Finds = all
     .filter((p) => foundIds.has(p.id))
