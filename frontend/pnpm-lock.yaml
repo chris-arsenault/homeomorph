@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@yarnomancy/campaign':
-        specifier: file:vendor/yarnomancy-campaign-1.0.0.tgz
-        version: file:vendor/yarnomancy-campaign-1.0.0.tgz
+        specifier: file:vendor/yarnomancy-campaign-1.2.0.tgz
+        version: file:vendor/yarnomancy-campaign-1.2.0.tgz
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -711,9 +711,10 @@ packages:
   '@vitest/utils@4.1.12':
     resolution: {integrity: sha512-Q3awXrwOfEV+qc3WmO5ONyE0yO7Q1gQ9/oyHxGLZ/pl7N3NO/ZztqQwKLuwMkV+CA1JYSIeO3gkHnRDIo4AVaA==}
 
-  '@yarnomancy/campaign@file:vendor/yarnomancy-campaign-1.0.0.tgz':
-    resolution: {integrity: sha512-BLoRICadQNBQcdNE/K8uu9MjgdCgixIcUA0/PyN4R+QmdZUBwV5L9MDUiI0Idlpfu7HYP4hujWQvbqGMBpxZQQ==, tarball: file:vendor/yarnomancy-campaign-1.0.0.tgz}
-    version: 1.0.0
+  '@yarnomancy/campaign@file:vendor/yarnomancy-campaign-1.2.0.tgz':
+    resolution: {integrity: sha512-XvQURT0Wa97KYKVm61DhqoR1pSmGV0nw6zE1szhjK/zeL8dsCfQ67GoXoeeom1zqa6LAp9TEgbKLy+wyuzUpXw==, tarball: file:vendor/yarnomancy-campaign-1.2.0.tgz}
+    version: 1.2.0
+    hasBin: true
 
   acorn-jsx@5.3.2:
     resolution: {integrity: sha512-rq9s+JNhf0IChjtDXxllJ7g41oZk5SlXtp0LHwyA5cejwn7vKmKp4pPri6YEePv2PU65sAsegbXtIinmDFDXgQ==}
@@ -2508,7 +2509,7 @@ snapshots:
       convert-source-map: 2.0.0
       tinyrainbow: 3.2.1
 
-  '@yarnomancy/campaign@file:vendor/yarnomancy-campaign-1.0.0.tgz': {}
+  '@yarnomancy/campaign@file:vendor/yarnomancy-campaign-1.2.0.tgz': {}
 
   acorn-jsx@5.3.2(acorn@8.19.2):
     dependencies:

@@ -16,7 +16,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@yarnomancy/campaign": "file:vendor/yarnomancy-campaign-1.0.0.tgz",
+    "@yarnomancy/campaign": "file:vendor/yarnomancy-campaign-1.2.0.tgz",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

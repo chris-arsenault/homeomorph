@@ -11,10 +11,11 @@ The package includes the campaign, character art, dialogue, instructions, comics
 incidental exchanges and discoveries. The game retains its boards, roster mechanics, skills,
 unit profiles, enemy intent, map artwork, sound, input and presentation.
 
-The current milestone is **Homeomorph game 1**, frozen from **Playable campaign**.
-Its Experience is **The campaign as played**. To refresh it, edit the working edition,
-review the Experience, freeze another milestone, select the Experience on that milestone's
-storyboard, then choose **Export .yarn**. Replace the file above and run `make ci`.
+Run `make manuscript` at the repository root to package the current Homeomorph manuscript
+from production. The command freezes the working edition for export and reuses that snapshot
+until the writing or shared references change. It replaces `frontend/src/content/homeomorph.yarn`.
+Sulion supplies `AHARA_API_KEY` through `with-cred`. Elsewhere, supply it in the environment.
+
 An engine change is needed for a new tactical rule. Writing, conditional dialogue,
 additional introductions, debrief screens and illustrated interludes travel with the export.
 
