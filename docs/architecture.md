@@ -60,10 +60,17 @@ Browser saves stay with their origin. Export and import a save to move between e
 
 ## Reading between assignments
 
-The interlude is a saved campaign stage. Its mission index points to the upcoming briefing,
-so the previous completed mission identifies the comic. Existing version-one saves at a
-briefing remain there. Completed pages are available for rereading. The journal derives its
-entries from completed levels, specific decisions and collected finds. Its open state and current selection are transient.
+The reader advances at the screen breaks in the Yarnomancy Experience. Each screen keeps its
+visible pages together in authored order. Screens with comics use the wider reader, and
+choices can reveal a response on the current screen or lead to the next authored screen.
+The briefing’s trailing mission material opens in tactical setup after the story screens.
+
+Each reading position keeps its authored screen ID and index. Earlier saves can recover their
+position from the placement and passage IDs when an authored break moves them to a new screen.
+Existing saves at tactical setup remain deployable. The interlude's mission index points to
+the upcoming mission, while its pages belong to the previous mission. The journal derives
+its entries from completed levels, specific decisions and collected finds. Its open state
+and current selection are transient.
 
 The player reaches the episode splash after the released level's debrief and choices. The save
 keeps its normal position at the next interlude, introduction, or briefing. To release more,

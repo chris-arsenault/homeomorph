@@ -4,7 +4,8 @@ import { story } from "./story";
 import { validateBindings } from "./bindings";
 import { newSession, advance } from "../game/campaign";
 import { parseSession } from "../storage/validate";
-import { current } from "../game/progression";
+import { start } from "../game/progression";
+import { reading } from "../game/reading";
 
 it("projects all screens and each passenger decision from the milestone", () => {
   const { screens } = story.data;
@@ -42,10 +43,10 @@ it("advances and resumes additional authored screens without a fixed count", () 
   const initial = screens[0];
   try {
     screens.splice(1, 0, { ...initial, id: "another" }, { ...initial, id: "third" });
-    const start = newSession();
-    expect(current(start).id).toBe("another");
-    const next = parseSession(JSON.stringify(advance(start)));
-    expect(current(next).id).toBe("third");
+    const first = start(newSession());
+    expect(reading(first)?.step.screen.id).toBe("another");
+    const next = parseSession(JSON.stringify(advance(first)));
+    expect(reading(next)?.step.screen.id).toBe("third");
     expect(advance(next).stage).toBe("briefing");
   } finally {
     screens.splice(1, 2);

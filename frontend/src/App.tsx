@@ -6,6 +6,7 @@ import { Sound } from "./components/Sound";
 import { TacticalGame } from "./components/TacticalGame";
 import { useCampaign } from "./components/useCampaign";
 import { newSession } from "./game/campaign";
+import { start as startReading } from "./game/progression";
 import { isEpisodePaused, releasedMissionCount } from "./game/release";
 import type { Difficulty, Session } from "./game/types";
 import { exportSession } from "./storage/saves";
@@ -26,8 +27,9 @@ function Screen({
   onChange,
 }: Readonly<{ session: Session; onChange: (session: Session) => void }>) {
   if (isEpisodePaused(session.mission)) return <EpisodeEnd />;
-  if (session.stage === "briefing") return <Briefing session={session} onChange={onChange} />;
-  if (["debrief", "interlude", "opening", "introduction"].includes(session.stage))
+  if (session.stage === "briefing" && !session.reading)
+    return <Briefing session={session} onChange={onChange} />;
+  if (["briefing", "debrief", "interlude", "opening", "introduction"].includes(session.stage))
     return <Narrative session={session} onChange={onChange} />;
   if (session.stage === "ending") return <Ending session={session} onChange={onChange} />;
   if (session.battle)
@@ -146,7 +148,7 @@ function EntryScreen({
   onChange,
 }: Readonly<{ loading: boolean; session: Session | null; onChange: (session: Session) => void }>) {
   function start(difficulty: Difficulty) {
-    onChange(newSession(difficulty, crypto.getRandomValues(new Uint32Array(1))[0]));
+    onChange(startReading(newSession(difficulty, crypto.getRandomValues(new Uint32Array(1))[0])));
   }
   if (loading)
     return (
@@ -166,7 +168,7 @@ function useScreenFocus(session: Session | null) {
       title.focus({ preventScroll: true });
     }
     window.scrollTo(0, 0);
-  }, [session?.stage, session?.mission, session?.page, session?.battle?.outcome]);
+  }, [session?.stage, session?.mission, session?.page, session?.reading, session?.battle?.outcome]);
 }
 
 function App() {
@@ -188,7 +190,7 @@ function App() {
     setPendingImport(null);
   }
   function startNew() {
-    setSession(newSession(undefined, crypto.getRandomValues(new Uint32Array(1))[0]));
+    setSession(startReading(newSession(undefined, crypto.getRandomValues(new Uint32Array(1))[0])));
     setConfirmNew(false);
   }
   function openNew() {

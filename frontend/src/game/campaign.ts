@@ -5,7 +5,6 @@ import { deploymentPoints, encounters, mapTiles } from "../content/encounters";
 import { skillChoices } from "../content/skills";
 import { account, level, names, story } from "../content/story";
 import { isWalk } from "../content/levels";
-import { start } from "./progression";
 import { transition } from "./actions";
 import { declareIntents } from "./intents";
 import type { Battle, Command, Difficulty, Session } from "./types";
@@ -41,9 +40,10 @@ export const difficulties: readonly Difficulty[] = [
 ];
 
 export function newSession(difficulty: Difficulty = difficulties[1], seed = 0): Session {
-  return start({
+  return {
     version: 2,
     page: 0,
+    reading: null,
     seed,
     chatter: {},
     found: [],
@@ -58,7 +58,7 @@ export function newSession(difficulty: Difficulty = difficulties[1], seed = 0): 
     battle: null,
     checkpoint: null,
     rewindsUsed: 0,
-  });
+  };
 }
 
 export const skillMilestones = [1, 3, 5] as readonly number[];
@@ -116,6 +116,7 @@ function finaleAssistance(battle: Battle, flags: string[]): void {
 export function deploy(session: Session): Session {
   if (
     session.stage !== "briefing" ||
+    session.reading !== null ||
     session.roster.length !== 4 ||
     new Set(session.roster).size !== 4
   )
@@ -201,5 +202,13 @@ export function rewind(session: Session): Session {
 }
 
 export function restart(session: Session): Session {
-  return { ...session, stage: "briefing", battle: null, checkpoint: null, rewindsUsed: 0 };
+  return {
+    ...session,
+    stage: "briefing",
+    page: 0,
+    reading: null,
+    battle: null,
+    checkpoint: null,
+    rewindsUsed: 0,
+  };
 }

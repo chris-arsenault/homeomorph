@@ -85,6 +85,7 @@ export interface Difficulty {
 export interface Session {
   version: 2;
   page: number;
+  reading: string | null;
   seed: number;
   chatter: Record<number, string>;
   found: string[];

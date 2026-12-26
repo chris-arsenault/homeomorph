@@ -1,7 +1,8 @@
 import { scatter } from "../game/incidental";
 import { migrate } from "./migrate";
 import { level, story } from "../content/story";
-import { screens } from "../game/progression";
+import { reading } from "../game/reading";
+import { isEpisodePaused } from "../game/release";
 import { characters } from "../content/characters";
 import { enemies } from "../content/enemies";
 import { encounters } from "../content/encounters";
@@ -122,6 +123,7 @@ const findIds = story.data.discoveries.map((p) => p.id);
 const sessionShape = shape({
   version: oneOf([2]),
   page: number(0, 10000),
+  reading: nullable(text),
   seed: number(0, 4294967295),
   chatter: (v) => record(v) && Object.values(v).every(oneOf(story.data.banter.map((p) => p.id))),
   found: array(oneOf(findIds)),
@@ -280,7 +282,15 @@ function validateSession(session: Session) {
       task.optional = encounters[session.mission].tasks[index].optional;
     });
   }
-  if (!["battle", "briefing"].includes(session.stage) && !screens(session)[session.page])
-    throw Error("This story page is unavailable.");
-  return resumeOrchard(session.stage === "battle" ? scatter(session) : session);
+  return resumeOrchard(restoreReading(session));
+}
+
+function restoreReading(session: Session) {
+  if (session.stage === "battle") return scatter({ ...session, reading: null });
+  const position = reading(session)?.step;
+  if (position && session.reading)
+    return { ...session, page: position.screenIndex, reading: position.id };
+  if (position || isEpisodePaused(session.mission)) return session;
+  if (session.stage === "briefing") return { ...session, reading: null };
+  throw Error("This story page is unavailable.");
 }

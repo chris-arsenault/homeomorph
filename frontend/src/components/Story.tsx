@@ -1,5 +1,4 @@
-import { WritingPage } from "./Narrative";
-import { story, briefing, names, account } from "../content/story";
+import { briefing, names, account } from "../content/story";
 import { deadline } from "../game/objectives";
 import { campaign } from "../content/campaign";
 
@@ -35,10 +34,6 @@ export function Assignment({ session }: Readonly<{ session: Session }>) {
   const definition = campaign[mission];
   const encounter = encounters[mission];
   const copy = briefing(mission, session.story);
-  const extra = story
-    .stage(definition.id, "briefing", session.story)
-    .flatMap((s) => s.pages)
-    .filter((p) => p.layout !== "Mission");
   const section = definition.act === "Epilogue" ? "Epilogue" : `Act ${definition.act}`;
   return (
     <section className="assignment">
@@ -47,9 +42,6 @@ export function Assignment({ session }: Readonly<{ session: Session }>) {
           {section} · {mission + 1} / 10 · {definition.location}
         </p>
         <h1>{definition.title}</h1>
-        {extra.map((page) => (
-          <WritingPage key={page.id} page={page} />
-        ))}
         <p className="briefing-text">{copy.brief}</p>
         <p className="task">{copy.instructions}</p>
         <strong className="mission-stakes">

@@ -1,20 +1,17 @@
-.assignment,
-.report {
+.assignment {
   display: grid;
   grid-template-columns: 1fr 1fr;
   align-items: center;
   gap: clamp(1rem, 3vw, 3rem);
 }
-.assignment h1,
-.debrief h1 {
+.assignment h1 {
   max-width: unset;
   font-size: clamp(2.35rem, 4.2vw, 4rem);
 }
 .assignment .eyebrow {
   color: var(--focus);
 }
-.assignment .briefing-text,
-.debrief .briefing-text {
+.assignment .briefing-text {
   color: var(--ink);
   line-height: 1.55;
   font-size: 1.08rem;
@@ -50,13 +47,6 @@
 .sector-anchor {
   background-position: 100% 100%;
 }
-.report {
-  align-items: start;
-  grid-template-columns: 1.25fr 1fr;
-  margin-top: 1.5rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--line);
-}
 .speech {
   display: flex;
   align-items: flex-start;
@@ -75,12 +65,8 @@
 .speech .portrait {
   width: clamp(4rem, 6vw, 5.5rem);
 }
-.report .story-choices button {
-  padding: 1.1rem;
-}
 @media (max-width: 760px) {
-  .assignment,
-  .report {
+  .assignment {
     grid-template-columns: minmax(0, 1fr);
   }
   .sector {
@@ -126,10 +112,4 @@
 }
 .story-page {
   max-width: 70ch;
-}
-.debrief .conversation {
-  max-width: 65ch;
-}
-.debrief .story-choices {
-  max-width: 55rem;
 }

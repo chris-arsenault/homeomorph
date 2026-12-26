@@ -57,6 +57,7 @@ function updatePlacementIds(old: Record<string, unknown>) {
   const { found, placements, chatter } = old;
   return {
     ...old,
+    reading: old.reading === undefined ? null : old.reading,
     found: Array.isArray(found)
       ? found.map((id) => (typeof id === "string" ? (discoveryIds.get(id) ?? id) : id))
       : found,
@@ -81,6 +82,7 @@ export function migrate(old: Record<string, unknown>) {
     ...rest,
     version: 2,
     page: 0,
+    reading: null,
     seed: 0,
     chatter: {},
     found: [],

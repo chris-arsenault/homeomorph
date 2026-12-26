@@ -1,27 +1,28 @@
-import type { Screen } from "@yarnomancy/campaign";
-import { level, story } from "../content/story";
+import { story } from "../content/story";
 import { isEpisodePaused } from "./release";
+import { reading, readingSteps, type ReadingStep } from "./reading";
 import type { Session } from "./types";
 
-export function screens(s: Session) {
-  if (s.stage === "opening") return story.opening(s.story).slice(1);
-  if (s.stage === "ending") return story.ending(s.story);
-  if (s.stage === "interlude") return level(s.mission - 1, s.story).interlude;
-  if (s.stage === "introduction") return level(s.mission, s.story).introduction;
-  if (s.stage === "debrief") return level(s.mission, s.story).debrief;
-  return [];
+export function choices(s: Session, step = reading(s)?.step) {
+  const groups = step?.screen.pages.map((page) =>
+    page.parts.filter((part) => part.kind === "option")
+  );
+  return (
+    groups?.find(
+      (group) => group.length && !group.some((part) => part.sets && s.story.includes(part.sets))
+    ) ?? []
+  );
 }
-export function current(s: Session) {
-  return screens(s)[s.page];
+
+function at(s: Session, step: ReadingStep) {
+  return { ...s, page: step.screenIndex, reading: step.id };
 }
-export function choices(s: Session) {
-  const options =
-    current(s)?.pages.flatMap((p) => p.parts.filter((b) => b.kind === "option")) ?? [];
-  return options.some((p) => p.sets && s.story.includes(p.sets)) ? [] : options;
-}
+
 function enter(s: Session, stage: Session["stage"]): Session {
-  const next = { ...s, stage, page: 0 };
-  if (stage === "briefing" || stage === "ending" || current(next)) return next;
+  const next = { ...s, stage, page: 0, reading: null };
+  const first = readingSteps(next)[0];
+  if (first) return at(next, first);
+  if (stage === "briefing" || stage === "ending" || isEpisodePaused(next.mission)) return next;
   return finish(next);
 }
 export function start(s: Session) {
@@ -30,6 +31,7 @@ export function start(s: Session) {
 function finish(s: Session): Session {
   if (s.stage === "interlude" || s.stage === "opening") return enter(s, "introduction");
   if (s.stage === "introduction") return enter(s, "briefing");
+  if (s.stage === "briefing") return { ...s, page: 0, reading: null };
   if (s.stage !== "debrief") return s;
   const completed = [...s.completed, s.mission];
   const next = { ...s, completed, battle: null, checkpoint: null, rewindsUsed: 0 };
@@ -37,24 +39,41 @@ function finish(s: Session): Session {
   return enter({ ...next, mission: s.mission + 1 }, "interlude");
 }
 
-function revealsPassages(before: Screen, after?: Screen) {
-  const visible = new Set(before.pages.flatMap((p) => p.parts.map((b) => b.id)));
-  return after?.pages.some((p) => p.parts.some((b) => !visible.has(b.id)));
+function revealsPassages(before: ReadingStep, after?: ReadingStep) {
+  const visible = new Set(before.screen.pages.flatMap((page) => page.parts.map((part) => part.id)));
+  return after?.screen.pages.some((page) => page.parts.some((part) => !visible.has(part.id)));
 }
 
 export function advance(s: Session, term = ""): Session {
   if (isEpisodePaused(s.mission)) return s;
-  const screen = current(s);
-  if (!screen) return s;
-  const options = choices(s);
+  const book = reading(s);
+  if (!book) return s;
+  const { step, index, steps } = book;
+  const options = choices(s, step);
   if (term ? !options.some((x) => x.sets === term) : options.length > 0) return s;
-  const next = term ? { ...s, story: story.choose(s.story, screen, term) } : s;
-  const pages = screens(next);
-  const index = pages.findIndex((x) => x.id === screen.id);
-  if (revealsPassages(screen, pages[index])) return { ...next, page: index };
-  const page = index < 0 ? s.page : index + 1;
-  if (pages[page]) return { ...next, page };
-  return finish(next);
+  if (term) return choose(s, step, index, term);
+  return nextReading(s, steps[index + 1]);
+}
+
+function nextReading(s: Session, step?: ReadingStep) {
+  return step ? at(s, step) : finish(s);
+}
+
+function choose(s: Session, step: ReadingStep, index: number, term: string) {
+  const next = { ...s, story: story.choose(s.story, step.screen, term) };
+  const steps = readingSteps(next);
+  const same = steps.findIndex((entry) => entry.id === step.id);
+  if (same < 0) return nextReading(next, steps[index]);
+  if (revealsPassages(step, steps[same]) || choices(next, steps[same]).length)
+    return at(next, steps[same]);
+  return nextReading(next, steps[same + 1]);
+}
+
+export function readPrevious(s: Session): Session {
+  if (isEpisodePaused(s.mission)) return s;
+  const book = reading(s);
+  const previous = book?.steps[book.index - 1];
+  return previous ? at(s, previous) : s;
 }
 export function continueStory(s: Session) {
   return s.stage === "interlude" ? advance(s) : s;

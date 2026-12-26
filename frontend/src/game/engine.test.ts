@@ -1,9 +1,9 @@
-import { choices } from "./progression";
+import { choices, start } from "./progression";
 import { activation } from "./trials/plan";
 import { describe, expect, it, vi } from "vitest";
 import { transition } from "./actions";
 import { pathTo, setTile } from "./board";
-import { advance, continueStory, debrief, deploy, dispatch, newSession, rewind } from "./campaign";
+import { advance, debrief, deploy, dispatch, newSession, rewind } from "./campaign";
 import { describeIntent } from "./intents";
 import { checkOutcome, displacement, shiftPoint } from "./turns";
 import type { Battle, Session } from "./types";
@@ -208,25 +208,29 @@ describe("campaign progression", () => {
   });
 });
 
+function readUntil(session: Session, ready: (s: Session) => boolean) {
+  for (let i = 0; i < 60; i += 1) {
+    if (ready(session)) return session;
+    const next = advance(session, choices(session)[0]?.sets);
+    expect(next).not.toBe(session);
+    session = parseSession(JSON.stringify(next));
+  }
+  throw Error("The authored story did not reach the expected stage.");
+}
+
 describe("authored campaign completion", () => {
   it("finishes a continuous campaign while round-tripping every activation through the save boundary", () => {
-    let session = newSession();
+    let session = start(newSession());
     for (let mission = 0; mission < 10; mission += 1) {
+      session = readUntil(session, (s) => s.stage === "briefing" && !s.reading);
       session = deploy(session);
       for (let turn = 0; turn < 48 && battleOf(session).outcome === "playing"; turn += 1) {
         session = parseSession(JSON.stringify(activation(session)));
       }
       expect(battleOf(session).outcome, `Mission ${mission}`).toBe("won");
-      session = debrief(session);
-      session = advance(session, choices(session)[0].sets);
-      session = parseSession(JSON.stringify(session));
-      if (session.stage === "debrief") session = advance(session);
-      if (mission < 9) {
-        expect(session.stage).toBe("interlude");
-        expect(deploy(session)).toBe(session);
-        session = continueStory(session);
-        expect(session.stage).toBe("briefing");
-      }
+      session = readUntil(debrief(session), (s) => s.stage !== "debrief");
+      expect(session.stage).toBe(mission < 9 ? "interlude" : "ending");
+      expect(deploy(session)).toBe(session);
     }
     expect(session.stage).toBe("ending");
     expect(session.completed).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);

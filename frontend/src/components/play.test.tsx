@@ -6,7 +6,7 @@ import { story } from "../content/story";
 import { loadSession, saveSession } from "../storage/saves";
 import { declareIntents } from "../game/intents";
 import { continueStory, debrief, deploy, newSession } from "../game/campaign";
-import { choices } from "../game/progression";
+import { choices, start } from "../game/progression";
 import * as release from "../game/release";
 
 vi.mock("../../campaign-release", () => ({ episodeEnd: "emergency-custody" }));
@@ -38,6 +38,16 @@ function button(text: string): HTMLButtonElement {
 async function click(text: string) {
   await act(async () => button(text).click());
 }
+async function readTo(text: string) {
+  for (let i = 0; i < 20; i += 1) {
+    if ([...container.querySelectorAll("button")].some((b) => b.textContent?.includes(text)))
+      return;
+    const next = container.querySelector<HTMLButtonElement>(".reader-controls .primary");
+    if (!next) break;
+    await act(async () => next.click());
+  }
+  throw Error(`Story did not reach ${text}.`);
+}
 
 function boardTile(x: number, y: number): HTMLButtonElement {
   const tile = container.querySelector<HTMLButtonElement>(`[aria-label^="${x}, ${y}:"]`);
@@ -49,13 +59,16 @@ describe("playable browser controls", () => {
   it("previews a move, requires confirmation, saves it and rewinds after a reload", async () => {
     await act(async () => root.render(<App />));
     await click("Start campaign");
-    const panels = [...container.querySelectorAll(".assignment .comic-page svg[role=img]")];
+    expect(container.querySelector(".assignment, .comic-page")).toBeNull();
+    await readTo("Prepare for the assignment");
+    const panels = [...container.querySelectorAll(".illustrated-reader .comic-page svg[role=img]")];
     expect(panels.map((panel) => panel.getAttribute("viewBox"))).toEqual([
       "0 0 50 50",
       "50 0 50 50",
       "0 50 50 50",
       "50 50 50 50",
     ]);
+    await click("Prepare for the assignment");
     await click("Begin Before the Turn");
     await click("Mara Ell");
     const tile = boardTile(3, 2);
@@ -116,10 +129,10 @@ describe("episodic release", () => {
   it("saves the final decision, pauses through reload, and resumes at the next interlude", async () => {
     const won = deploy({ ...newSession(), mission: 2, completed: [0, 1] });
     won.battle!.outcome = "won";
-    const report = debrief(won);
-    const option = choices(report)[0];
-    await saveSession(report);
+    await saveSession(debrief(won));
     await act(async () => root.render(<App />));
+    await readTo("Haul the officers in");
+    const option = choices((await loadSession())!)[0];
     await click(option.text!);
     expect(container.textContent).toContain("What did you do that for?");
     expect((await loadSession())?.story).toContain(option.sets);
@@ -154,7 +167,7 @@ describe("episodic release", () => {
     root = createRoot(container);
     await act(async () => root.render(<App />));
     expect(container.textContent).toContain("The old kitchen under the Sway, that night");
-    await click("Continue to The Unreceived");
+    await readTo("Begin The Unreceived");
     expect((await loadSession())?.story).toEqual(parked.story);
     expect(button("Begin The Unreceived")).toBeTruthy();
   });
@@ -270,8 +283,7 @@ describe("illustrated crossings", () => {
     });
     await act(async () => root.render(<App />));
     expect(container.textContent).toContain("The flagship · Earlier that morning");
-    await click("Continue to Receiving Light");
-    expect((await loadSession())?.stage).toBe("briefing");
+    await readTo("Begin Receiving Light");
     await click("Begin Receiving Light");
     expect((await loadSession())?.mission).toBe(1);
   });
@@ -298,6 +310,7 @@ describe("Yarnomancy screen progression", () => {
     await saveSession({ ...won, stage: "debrief" });
     await act(async () => root.render(<App />));
     expect(container.textContent).not.toContain("Tarn stows the wreck");
+    await readTo("Hide the wreck for its lifting gear");
     await click("Hide the wreck for its lifting gear");
     expect(container.textContent).toContain("Tarn stows the wreck");
     expect(container.textContent).not.toContain("Iven jams the throttle");
@@ -332,9 +345,9 @@ describe("Yarnomancy screen progression", () => {
       });
       await act(async () => root.render(<App />));
       expect(container.textContent).toContain("Before dawn.");
-      expect(container.querySelector(".reunion")).toBeNull();
+      expect(container.querySelector(".ending-accounts")).toBeNull();
       await click("Continue");
-      expect(container.querySelector(".reunion")).not.toBeNull();
+      expect(container.querySelector(".ending-accounts")).not.toBeNull();
       expect((await loadSession())?.page).toBe(1);
     } finally {
       story.data.screens.splice(endingIndex, 1);
@@ -356,7 +369,7 @@ it("uses the campaign title on extra opening screens and route-aware briefing ad
     ],
   };
   const briefingPage = story.data.screens
-    .find((s) => s.level === "before-the-turn" && s.stage === "briefing")!
+    .find((s) => s.id === "before-the-turn-briefing")!
     .pages.find((page) => page.layout === "Mission")!;
   const guarded = {
     id: "guarded-instruction",
@@ -367,7 +380,7 @@ it("uses the campaign title on extra opening screens and route-aware briefing ad
   story.data.screens.splice(1, 0, extra);
   briefingPage.parts.push(guarded);
   try {
-    await saveSession(newSession());
+    await saveSession(start(newSession()));
     await act(async () => root.render(<App />));
     expect(container.querySelector("h1")?.textContent).toBe("Homeomorph");
     expect(container.textContent).toContain("Prologue note.");

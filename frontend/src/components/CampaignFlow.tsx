@@ -1,7 +1,8 @@
-import type { Page } from "@yarnomancy/campaign";
-import { Narrative, WritingPage } from "./Narrative";
+import { Narrative } from "./Narrative";
+import { StoryArt } from "./StoryArt";
 import { account, story, names, dossierRole } from "../content/story";
-import { choices, current, screens } from "../game/progression";
+import { choices } from "../game/progression";
+import { reading } from "../game/reading";
 import { Journal } from "./Journal";
 import { Formation } from "./Formation";
 import { useState } from "react";
@@ -283,62 +284,31 @@ export function Briefing({ session, onChange }: Props) {
   );
 }
 
-function Reunion({ lead }: Readonly<{ lead: Page }>) {
-  const parts = lead.parts;
-  const image = parts.find((p) => p.kind === "image");
-  const heading = parts.find((p) => p.kind === "heading");
-  const paragraphs = parts.filter((p) => p.kind === "paragraph");
-  const body = paragraphs.length > 1 ? paragraphs.slice(0, -1) : paragraphs;
-  return (
-    <div className="reunion">
-      {image && <img src={story.assets[image.art!]} alt={image.alt || ""} />}
-      <div>
-        <h1>{heading?.text || campaign[9].title}</h1>
-        {body.map((p) => (
-          <p key={p.id} className="briefing-text">
-            {p.text}
-          </p>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function closingLine(lead: Page) {
-  const paragraphs = lead.parts.filter((p) => p.kind === "paragraph");
-  return paragraphs.length > 1 ? paragraphs[paragraphs.length - 1].text : null;
-}
-
 export function Ending({ session, onChange }: Props) {
-  const all = screens(session);
-  const screen = current(session);
-  if (screen && (session.page < all.length - 1 || choices(session).length > 0))
-    return <Narrative session={session} onChange={onChange} />;
-  const pages = screen?.pages ?? [];
-  const lead = pages[0];
-  const closing = lead ? closingLine(lead) : null;
+  const position = reading(session);
+  const complete =
+    position && position.index === position.steps.length - 1 && !choices(session).length;
   return (
-    <main className="campaign-flow ending">
-      <p className="eyebrow">{campaign[9].title} · campaign complete</p>
-      {lead && <Reunion lead={lead} />}
-      {pages.slice(1).map((page) => (
-        <WritingPage key={page.id} page={page} />
-      ))}
-      <div className="ending-accounts">
-        {characters.map((character) => (
-          <article key={character.id}>
-            <Portrait id={character.id} />
-            <h2>{names[character.id]}</h2>
-            <p>{account(9, character.id, session.story)?.line}</p>
-          </article>
-        ))}
-      </div>
-      {closing && <p className="closing-line">{closing}</p>}
-      <p>
-        Homeomorph · A Glass Frontier story. Code licensed under MIT. React, Vite, and the remaining
-        dependency notices are listed in the repository lockfile and their packages.
-      </p>
-    </main>
+    <Narrative session={session} onChange={onChange}>
+      {complete && (
+        <footer>
+          <h2>Crew Seven after the Turn</h2>
+          <div className="ending-accounts">
+            {characters.map((character) => (
+              <article key={character.id}>
+                <Portrait id={character.id} />
+                <h3>{names[character.id]}</h3>
+                <p>{account(9, character.id, session.story)?.line}</p>
+              </article>
+            ))}
+          </div>
+          <p>
+            Homeomorph · A Glass Frontier story. Code licensed under MIT. React, Vite, and the
+            remaining dependency notices are listed in the repository lockfile and their packages.
+          </p>
+        </footer>
+      )}
+    </Narrative>
   );
 }
 
@@ -352,9 +322,7 @@ export function Welcome({ onStart }: Readonly<{ onStart: (difficulty: Difficulty
 
   return (
     <main className="campaign-flow welcome">
-      {image && (
-        <img className="welcome-art" alt={image.alt || ""} src={story.assets[image.art!]} />
-      )}
+      {image && <StoryArt part={image} className="welcome-art" />}
       <section>
         <p className="eyebrow">{copy[0]?.text}</p>
         <h1>{title?.text}</h1>
@@ -362,9 +330,6 @@ export function Welcome({ onStart }: Readonly<{ onStart: (difficulty: Difficulty
           <p key={p.id} className="briefing-text">
             {p.text}
           </p>
-        ))}
-        {pages.slice(1).map((page, i) => (
-          <WritingPage key={i} page={page} />
         ))}
         <DifficultyPicker value={difficulty} onChange={setDifficulty} />
         <button className="primary deploy-button" type="button" onClick={() => onStart(difficulty)}>

@@ -96,24 +96,6 @@
 .campaign-roadmap ol {
   line-height: 2;
 }
-.story-choices {
-  display: grid;
-  gap: 1rem;
-  max-width: 700px;
-}
-.story-choices button {
-  text-align: left;
-  padding: 1.5rem;
-}
-.story-choices strong,
-.story-choices span {
-  display: block;
-}
-.story-choices span {
-  margin-top: 0.6rem;
-  color: var(--muted);
-  line-height: 1.6;
-}
 .ending-accounts {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -126,7 +108,6 @@
   padding: 1.5rem;
   background: var(--panel);
 }
-.closing-line,
 .unlock-notice {
   border-left: 3px solid var(--nacre);
   padding: 1rem;
@@ -236,23 +217,4 @@
   padding-top: 0.4rem;
   border-top: 1px dashed var(--line);
   color: var(--muted);
-}
-
-.reunion {
-  display: grid;
-  grid-template-columns: 1.3fr 1fr;
-  align-items: center;
-  gap: clamp(1rem, 3vw, 3rem);
-}
-.reunion img {
-  width: 100%;
-  border-radius: 6px;
-}
-.reunion h1 {
-  font-size: clamp(2rem, 3.4vw, 3.4rem);
-}
-@media (max-width: 850px) {
-  .reunion {
-    grid-template-columns: 1fr;
-  }
 }
