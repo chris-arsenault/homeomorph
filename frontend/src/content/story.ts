@@ -18,45 +18,49 @@ export function briefing(mission: number, state: Route = []) {
       .join(" ");
   return { instructions: text("instruction"), brief: text("briefing") };
 }
-export const lessons = levelIds.map((_, i) => briefing(i).instructions);
 export function account(mission: number, id: string, state: Route) {
   const parts = level(mission, state).event(id);
   const speaker = parts[0]?.speaker;
   if (speaker) return { speaker, line: parts.map((p) => p.text).join(" ") };
 }
-export const pageText = (p: Page) =>
-  p.parts.filter((x) => x.kind === "paragraph").map((x) => x.text!);
 export const after = (p: Page) => levelIds.indexOf(p.game.after) + 1;
-export function journalPages(through: number, state: Route) {
-  return story.journal(state, levelIds.slice(0, through));
+export function journalPages(through: number, state: Route, found: Route = []) {
+  return story.journal(state, levelIds.slice(0, through), found);
 }
-export function dossiers(through: number, state: Route) {
-  const people = journalPages(through, state).filter((p) => p.layout === "Dossier");
-  return people
-    .filter((p) => p.game.title)
-    .map((p) => {
-      const id = p.subject;
-      const [role, quote, portrait, duty] = pageText(p);
-      const notes = people
-        .filter((x) => x.subject === id && x.id !== p.id)
-        .map((x) => ({ after: after(x), text: pageText(x).join(" ") }));
-      const voice = through === 10 && account(9, id, state);
-      if (voice) notes.push({ after: 10, text: voice.line });
-      return { id, role, quote, portrait, duty, name: p.game.title, notes, after: after(p) };
-    });
+export interface DossierEntry {
+  id: string;
+  title: string;
+  page: Page;
+  notes: Page[];
+  after: number;
+  latest: number;
+  epilogue: string | null;
 }
-export function encyclopedia(through: number, state: Route = []) {
-  return journalPages(through, state)
-    .filter((p) => p.layout === "Lore")
-    .map((p) => {
-      const [category, overview, detail] = pageText(p);
+export function dossiers(pages: readonly Page[], through: number, state: Route): DossierEntry[] {
+  const people = pages.filter((p) => p.layout === "Dossier");
+  const profiles = people.filter((p) => p.game.title);
+  return profiles
+    .filter((page, index) => profiles.findIndex((p) => p.subject === page.subject) === index)
+    .map((page) => {
+      const id = page.subject;
+      const notes = people.filter((x) => x.subject === id && x.id !== page.id);
+      const voice = through === 10 ? account(9, id, state) : undefined;
+      const start = after(page);
+      const latest = Math.max(start, ...notes.map(after), voice ? 10 : 0);
       return {
-        title: p.game.title,
-        category,
-        overview,
-        detail,
-        map: p.game.location,
-        after: after(p),
+        id,
+        title: page.game.title,
+        page,
+        notes,
+        after: start,
+        latest,
+        epilogue: voice?.line ?? null,
       };
     });
+}
+export function dossierRole(id: string, through: number, state: Route): string {
+  const page = journalPages(through, state).find(
+    (p) => p.layout === "Dossier" && p.game.title && p.subject === id
+  );
+  return page?.parts.find((b) => b.kind === "paragraph")?.text ?? "";
 }

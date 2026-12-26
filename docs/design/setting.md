@@ -7,10 +7,10 @@ remain undiscovered, and life inside a hab need not resemble ordinary reality. H
 that freedom to explore one contact, not to explain the whole setting. The Bloom and Shear are not
 required as causes, threats, or thematic centers.
 
-## Nacre
+## Whorl
 
-Nacre is a densely inhabited hab built across layered civic shells. Every seventeen local years,
-the Long Turn changes which surfaces and passages are adjacent. A school wall can become a bridge;
+Whorl is a densely inhabited hab adrift in deep space. Its layered streets are larger on the inside
+than its metal hull suggests. Once in a generation the Long Turn changes which surfaces and passages are adjacent. A school wall can become a bridge;
 an orchard can open onto its winter reservoir; a familiar corridor can complete a district-wide
 loop. Matter does not randomly mutate. Relationships between prepared thresholds change according
 to patterns that residents have studied for generations.
@@ -21,11 +21,11 @@ people with limited mobility, and brace spaces whose next relationship is uncert
 Receiving, Civic Shell, Works and Turn Interior are the four environment families.
 Return to familiar ground after the crossings change so the player can see the difference.
 
-## The Span and the Turnward
+## The Sway and the Turnward
 
-The inhabited tram bridge outside the depot is just wide enough for two rows of houses.
-On a sunny afternoon it rains for ten minutes when Sela waters her rooftop garden.
-Below the tracks Tarn’s lathe shakes the teacups. This is where Crew Seven lives.
+The Sway is a street of tall houses hanging over the depot, with a tram line down the middle.
+When Sela waters her rooftop garden, it rains on Tarn’s lathe in the ribs underneath.
+This is where Crew Seven lives.
 
 The Turnward paints shifting thresholds violet and strings lines across them for people
 coming through in the dark. Carrying stretchers, rerouting trams and working a winch
@@ -38,9 +38,9 @@ rest of the shell with it. The last man across told an apprentice that everyone 
 Eight hundred people now live on the other side, raising crops under lamps, drawing
 water from hot springs. The garden bell once rang twice when there was fruit to spare.
 
-Low Orchard and High Orchard draw on the same water. When the taps run dry on the
-landing, the cook’s kitchen has lost its supply too. Their next chance to return is
-one pass of the ring beneath the depot. The next pass after that is seventeen years away.
+The High Orchard fruit once fell on Windfall, where ferries now tie up beneath the trees.
+The lost district’s water is failing. Its next chance to return is one pass of the ring
+beneath the depot. The next pass after that is seventeen years away.
 
 ## The Safekeeping
 

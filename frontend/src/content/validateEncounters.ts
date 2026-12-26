@@ -23,6 +23,12 @@ export function validateDeployment(encounter: Encounter, tiles: readonly string[
   if (roles.some((id) => !enemies.some((enemy) => enemy.id === id))) errors.push("unknown enemy.");
   if (encounter.enemies.length > 6 || new Set(roles).size > 5)
     errors.push("enemy budget exceeded.");
+  if (
+    encounter.enemyArrival &&
+    (!encounter.enemies.length ||
+      !encounter.tasks.some((task) => task.id === encounter.enemyArrival?.after))
+  )
+    errors.push("arrival requires enemies and an objective.");
   return errors;
 }
 

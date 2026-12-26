@@ -1,5 +1,5 @@
 import { encounters } from "../content/encounters";
-import { alive, clear, neighbors, open, same, setTile } from "./board";
+import { alive, clear, distance, neighbors, open, same, setTile } from "./board";
 import { declareIntents, resolveEnemy } from "./intents";
 import type { Battle, Difficulty, Point } from "./types";
 import { missedDeadline, roundObjectives } from "./objectives";
@@ -63,6 +63,27 @@ export function reinforcementPoint(battle: Battle): Point {
   );
 }
 
+function arrivalTile(battle: Battle, position: Point): Point {
+  if (open(battle, position)) return position;
+  return battle.tiles
+    .flatMap((row, y) => [...row].map((_, x) => ({ x, y })))
+    .filter((point) => open(battle, point))
+    .sort((a, b) => distance(a, position) - distance(b, position))[0];
+}
+
+export function revealEnemies(before: Battle, after: Battle): string | undefined {
+  const { enemyArrival, enemies } = encounters[after.mission];
+  if (!enemyArrival) return;
+  const index = after.objectives.findIndex((task) => task.id === enemyArrival.after);
+  const { progress, needed } = after.objectives[index];
+  if (progress < needed || before.objectives[index].progress >= needed) return;
+  enemies.forEach(({ id, position }, i) =>
+    after.units.push(createUnit(id, `enemy-${i}`, arrivalTile(after, position)))
+  );
+  declareIntents(after);
+  return enemyArrival.trigger;
+}
+
 function reinforce(battle: Battle, difficulty: Difficulty): void {
   const encounter = encounters[battle.mission];
   if (
@@ -102,13 +123,13 @@ function newRound(battle: Battle, difficulty: Difficulty): void {
   battle.units.forEach((unit) => {
     unit.ready = alive(unit);
   });
+  declareIntents(battle);
   battle.log.push(
-    encounter.enemies.length
+    battle.intents.length
       ? `Round ${battle.round}. All enemy intents declared.`
       : `Round ${battle.round}. Choose a ready crew member.`
   );
   checkOutcome(battle, difficulty);
-  declareIntents(battle);
 }
 
 export function endActivation(battle: Battle, difficulty: Difficulty): void {

@@ -73,7 +73,7 @@ describe("the kitchen switch", () => {
     battle = transition(battle, { type: "end" }, standard).state;
     expect(battle.objectives[2].progress).toBe(1);
     const firstCall = lastCall(battle);
-    expect(firstCall).toContain(mission === 3 ? "hear me" : "First boat");
+    expect(firstCall).toContain(mission === 3 ? "hear you" : "First boat");
     battle.units[0].position = { x: 7, y: 7 };
     function finishRound() {
       for (const unit of battle.units) {

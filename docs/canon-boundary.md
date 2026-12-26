@@ -23,11 +23,11 @@ canonical lore repository. If this summary conflicts with accepted canon, accept
 Everything specific below originates in this game and remains proposal canon until deliberately
 accepted upstream:
 
-- Nacre and the Long Turn;
+- Whorl and the Long Turn;
 - Turnward Crew Seven and all named characters;
 - the Safekeeping, its history, doctrine, technology, and expedition;
-- the Departure Circle and Nacre Assembly;
-- the Span, High Orchard, the garden bell, the Quiet Map, the clamps and the rescue;
+- the Departure Circle and Whorl’s civic institutions;
+- the Sway, the Span, High Orchard, the garden bell, the Quiet Map, the clamps and the rescue;
 - any implied travel time, contact practice, or relationship to other habitats.
 
 ## Rules for writers and agents

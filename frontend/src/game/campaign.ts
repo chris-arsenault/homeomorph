@@ -3,7 +3,7 @@ import { scatter, quietMove } from "./incidental";
 import { characters } from "../content/characters";
 import { deploymentPoints, encounters, mapTiles } from "../content/encounters";
 import { skillChoices } from "../content/skills";
-import { account, level, story } from "../content/story";
+import { account, level, names, story } from "../content/story";
 import { isWalk } from "../content/levels";
 import { start } from "./progression";
 import { transition } from "./actions";
@@ -139,9 +139,17 @@ export function deploy(session: Session): Session {
           isWalk(session.mission) ? [] : skillSelection(session, id)
         )
       ),
-      ...encounter.enemies.map(({ id, position }, index) =>
-        createUnit(id, `enemy-${index}`, position, [], session.difficulty.eliteVitality)
-      ),
+      ...(encounter.enemyArrival ? [] : encounter.enemies).map(({ id, position, cast }, index) => {
+        const unit = createUnit(
+          id,
+          `enemy-${index}`,
+          position,
+          [],
+          session.difficulty.eliteVitality
+        );
+        if (cast) unit.name = names[cast];
+        return unit;
+      }),
     ],
     objectives: encounter.tasks.map((task) => ({
       ...task,

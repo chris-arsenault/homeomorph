@@ -47,16 +47,15 @@ export function Assignment({ session }: Readonly<{ session: Session }>) {
           {section} · {mission + 1} / 10 · {definition.location}
         </p>
         <h1>{definition.title}</h1>
-        <p className="briefing-text">{copy.brief}</p>
-        {extra.map((page, i) => (
-          <WritingPage key={i} page={page} />
+        {extra.map((page) => (
+          <WritingPage key={page.id} page={page} />
         ))}
+        <p className="briefing-text">{copy.brief}</p>
         <p className="task">{copy.instructions}</p>
         <strong className="mission-stakes">
-          {last
-            ? `${encounter.enemies.length} opponents · ${last} rounds`
-            : "No combat · No deadline"}{" "}
-          · 2 AP per person
+          {encounter.enemies.length ? `${encounter.enemies.length} opponents` : "No combat"}
+          {" · "}
+          {last ? `${last} rounds` : "No deadline"} · 2 AP per person
         </strong>
       </div>
       <div aria-hidden="true" className={`sector sector-${encounter.map}`} />

@@ -64,3 +64,9 @@ The interlude is a saved campaign stage. Its mission index points to the upcomin
 so the previous completed mission identifies the comic. Existing version-one saves at a
 briefing remain there. Completed pages are available for rereading. The journal derives its
 entries from completed levels, specific decisions and collected finds. Its open state and current selection are transient.
+
+The player reaches the episode splash after the released level's debrief and choices. The save
+keeps its normal position at the next interlude, introduction, or briefing. To release more,
+move `episodeEnd` in `frontend/campaign-release.ts` to the stable key of the last playable level
+and rebuild. Use `aftershape` for the full campaign. The complete script and assets ship in each
+build, and the release boundary controls what the player can reach in the game.

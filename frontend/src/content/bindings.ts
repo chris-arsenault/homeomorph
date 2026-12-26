@@ -1,11 +1,11 @@
 import type { Data, Passage } from "@yarnomancy/campaign";
-import { levelIds } from "./levels";
+import { campaignAct, levelIds } from "./levels";
 import { encounters } from "./encounters";
 import { sites } from "./sites";
 import { characters } from "./characters";
 
 function checkBoard(parts: Passage[], index: number) {
-  const tasks = encounters[index].tasks;
+  const { tasks, enemyArrival } = encounters[index];
   for (const task of tasks) {
     const found = parts.filter((p) => p.game?.key === task.id);
     if (found.length !== 1 || found[0].kind !== (task.optional ? "optional" : "objective"))
@@ -15,6 +15,8 @@ function checkBoard(parts: Passage[], index: number) {
     if (!tasks.some((t) => t.id === p.game?.key) || p.guard)
       throw Error("Unbound or conditional objective " + p.id);
   }
+  if (enemyArrival && !parts.some((p) => p.game?.trigger === enemyArrival.trigger))
+    throw Error("Missing arrival event " + enemyArrival.trigger);
   checkEvents(parts, index);
 }
 function validStep(hook: string, needed: number) {
@@ -22,10 +24,11 @@ function validStep(hook: string, needed: number) {
   return rest === undefined && Number.isInteger(Number(n)) && Number(n) > 0 && Number(n) <= needed;
 }
 function checkEvents(parts: Passage[], index: number) {
-  const tasks = encounters[index].tasks;
+  const { tasks, enemyArrival } = encounters[index];
   for (const p of parts) {
     const hook = p.game?.trigger;
-    if (!hook || ["enter", "success", "failure", "surrender"].includes(hook)) continue;
+    if (!hook || ["enter", "success", "failure", "surrender", enemyArrival?.trigger].includes(hook))
+      continue;
     const [key, n] = hook.split(".");
     const task = tasks.find((t) => t.id === key);
     if (!task || (n && !validStep(hook, task.needed))) throw Error("Unknown event " + hook);
@@ -34,10 +37,11 @@ function checkEvents(parts: Passage[], index: number) {
 export function validateBindings(data: Data) {
   if (data.levels.map((x) => x.id).join() !== levelIds.join())
     throw Error("Campaign and encounter order differ");
+  data.levels.forEach(({ parents }) => campaignAct(parents));
   checkEndpoints(data);
   checkSites(data);
   checkBanter(data);
-  for (const p of characters) if (!data.cast[p.id]) throw Error("Missing crew member " + p.id);
+  checkCast(data);
   for (const id of ["repair=yes", "guard=yes", "passage=yes", "watch=yes"]) {
     if (!data.consumes.includes(id) || !data.outcomes.some((o) => o.sets === id))
       throw Error("Missing tactical effect " + id);
@@ -51,6 +55,13 @@ export function validateBindings(data: Data) {
       i
     );
   });
+}
+
+function checkCast(data: Data) {
+  for (const p of characters) if (!data.cast[p.id]) throw Error("Missing crew member " + p.id);
+  for (const { cast } of encounters.flatMap((encounter) => encounter.enemies)) {
+    if (cast && !data.cast[cast]) throw Error("Missing encounter character " + cast);
+  }
 }
 
 function checkSites(data: Data) {

@@ -1,6 +1,6 @@
 import { choices } from "./progression";
 import { activation } from "./trials/plan";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { transition } from "./actions";
 import { pathTo, setTile } from "./board";
 import { advance, continueStory, debrief, deploy, dispatch, newSession, rewind } from "./campaign";
@@ -9,6 +9,8 @@ import { checkOutcome, displacement, shiftPoint } from "./turns";
 import type { Battle, Session } from "./types";
 import { encounters } from "../content/encounters";
 import { parseSession } from "../storage/validate";
+
+vi.mock("../../campaign-release", () => ({ episodeEnd: "aftershape" }));
 
 function encounter(mission = 2): Session {
   return deploy({ ...newSession(), mission });
@@ -218,6 +220,7 @@ describe("authored campaign completion", () => {
       session = debrief(session);
       session = advance(session, choices(session)[0].sets);
       session = parseSession(JSON.stringify(session));
+      if (session.stage === "debrief") session = advance(session);
       if (mission < 9) {
         expect(session.stage).toBe("interlude");
         expect(deploy(session)).toBe(session);

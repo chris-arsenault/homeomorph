@@ -19,7 +19,54 @@ const legacy: Record<string, string> = {
   "report-passage": "morning=sail",
   "report-repair": "morning=build",
 };
+
+// The first Yarnomancy export used short placement IDs in version-two saves.
+const banterIds = new Map([
+  ["at-screw", "the-missing-screwdriver"],
+  ["at-pear", "lunch"],
+  ["at-short", "the-scenic-route"],
+  ["at-chalk", "chalk-dust"],
+  ["at-steps", "counting"],
+  ["at-boots", "boots"],
+  ["at-orders", "flight-school"],
+  ["at-pin", "the-collar"],
+  ["at-route", "lanterns"],
+]);
+const discoveryIds = new Map([
+  ["at-label", "a-brass-luggage-tag"],
+  ["at-recipe", "a-floury-page"],
+  ["at-rent", "a-room-to-let"],
+  ["at-post", "a-postcard-with-two-stamps"],
+  ["at-yard", "depot-chalkboard"],
+  ["at-ship", "a-childs-ferry-ticket"],
+  ["at-med", "inside-a-bandage-tin"],
+  ["at-tower", "a-folded-timetable"],
+]);
+
+function remapEntries(value: unknown, ids: ReadonlyMap<string, string>) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return value;
+  return Object.fromEntries(
+    Object.entries(value).map(([key, id]) => [
+      key,
+      typeof id === "string" ? (ids.get(id) ?? id) : id,
+    ])
+  );
+}
+
+function updatePlacementIds(old: Record<string, unknown>) {
+  const { found, placements, chatter } = old;
+  return {
+    ...old,
+    found: Array.isArray(found)
+      ? found.map((id) => (typeof id === "string" ? (discoveryIds.get(id) ?? id) : id))
+      : found,
+    placements: remapEntries(placements, discoveryIds),
+    chatter: remapEntries(chatter, banterIds),
+  };
+}
+
 export function migrate(old: Record<string, unknown>) {
+  if (old.version === 2) return updatePlacementIds(old);
   if (old.version !== 1) return old;
   const { flags, ...rest } = old;
   if (

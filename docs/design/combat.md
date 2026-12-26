@@ -52,7 +52,7 @@ No condition stacks with itself. Durations use activations, not ambiguous global
 ## Enemy intent
 
 Every enemy declares its next action, target or area, path, and predicted result before it resolves.
-Declarations occur at round start and update only when the player visibly invalidates them. An
+Declarations occur at round start or when enemies first appear during a round. An
 invalid intent falls back to Guard or a printed secondary action; enemies never select an unseen
 replacement attack.
 

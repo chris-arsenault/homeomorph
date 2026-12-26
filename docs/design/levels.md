@@ -1,44 +1,44 @@
 # Campaign and levels
 
 Each chapter uses one map. The crew’s choices change who helps and what survives.
-Nine four-panel comics lead from one assignment to the next. The story walks use
+Nine comics lead from one assignment to the next. The story walks use
 the same movement and interaction controls with no timer, enemies, shifts or side tasks.
 
 ## Act I — Receiving
 
 ### 0. Before the Turn
 
-A tram comes through Mara’s bedroom wall. Brace the west and north rails and guide
-the first families off the Span. Introduce movement, interaction, cover and the round
-two shift in safety. At the two braces, Tarn and Sela point out their workshop and
-garden. A bell rings inside the wall.
+A second tram crashes into the depot under the Sway. Brace the west and north rails and
+get the passengers to shelter. Completing the west brace reveals two Safekeeping officers
+looking for a rope under the street. Their intents are shown before they act. The round
+two shift opens the upper route. A bell rings inside the wall.
 
 ### 1. Receiving Light
 
 A thousand ships eclipse the sun. Rescue downed pilots, brace the dock and lift the
-market gate in any order. Read the retrieval officers’ plans, practise Guard and
-strike, and see what incapacitation means. Salvage Vale’s winch if there’s time.
+market gate in any order. Read the retrieval officer’s plan and watch the brace carrier’s
+cover. Salvage Vale’s winch if there’s time.
 Tow the wreck back to him or use it to break the blockade.
 
 ### 2. Runaway
 
 Return to Receiving. Fish a key out of the sump and break the wheel clamps before a
-prison tram is hauled aboard. Introduce paired work, the auxiliary and the brace
-carrier. Free the ferry pilots on the upper route if possible. The first message
+prison tram is hauled aboard. Introduce paired work and Davi, the auxiliary. Free the
+ferry pilots on the upper route if possible. The first message
 from Iven’s sibling comes in over the tram radio. Pull the boarding party aboard
 or light a beacon for the next district.
-
-## Act II — The other side of the sky
 
 ### 3. The Unreceived
 
 Connect two aerials and hold the lower kitchen switch at two round ends in any order.
 A drone threatens restraint. The stranded fleet medic can help the crew listen in.
-Mara recognises the cook. Throw a rope to the stranded patrol or light the roof beacons.
+Mara recognises her mother’s voice. Throw a rope to the stranded patrol or light the channel.
+
+## Act II — The other side of the sky
 
 ### 4. One Crossing
 
-Walk Low Orchard. Meet Ari, Sela, Eni and Iven in any order. A truce lasts for one
+Walk Windfall. Meet Ari, Sela, Eni and Iven in any order. A truce lasts for one
 crossing. Light every lantern, run dark or give Ari the helm. The last tram brings
 back the people who benefited. The water stops flowing.
 
@@ -91,7 +91,7 @@ of the named round.
 
 | Map         | Decisions on the ground                                                                                                                                                                                                                                                                                                                                      |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Depot       | The west brace puts Mara in cover. Cross the center before round 2 or send the northern crew through the newly opened passage. The epilogue starts with both passages open.                                                                                                                                                                                  |
+| Depot       | The west brace reveals two officers whose plans are shown immediately. Cross the center before round 2 or send the northern crew through the newly opened passage. The epilogue starts with both passages open.                                                                                                                                              |
 | Receiving   | In Receiving Light an officer declares a route through the upper crossing toward Iven. He can vacate the line, or another worker can block the approach. The crossing closes in round 2. On the return, a brace carrier backs the lower approach while an officer and an auxiliary watch the keys and detained passengers. The crossing lasts until round 3. |
 | Civic shell | The western spur reaches the first aerial before the round 3 shift. The lower lane skirts the drone and reaches the medic. On the return, the coordinator and an officer start together on the crew side. The kitchen switch counts one round at a time. A drone covers the lower route. Bring relief for a wounded caller.                                  |
 | Orchard     | Both crossings stay open. Hear Ari at the gathering point, Sela by the ovens, Eni aboard the transport and Iven on the jetty. The crew can split up or walk together.                                                                                                                                                                                        |

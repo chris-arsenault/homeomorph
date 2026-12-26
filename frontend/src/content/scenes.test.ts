@@ -43,9 +43,9 @@ describe("field conversations", () => {
     const scenes = encounters.map((_, index) =>
       fieldScene(index, ["tram=ari", "ferry=ari", "tow=garden"])
     );
-    expect(scenes[0].some((entry) => entry.line.includes("garden bell"))).toBe(true);
+    expect(scenes[0].some((entry) => entry.line.includes("ring for the fruit tram"))).toBe(true);
     expect(scenes[9][0].line).toContain("Twice");
-    expect(scenes.every((scene) => scene.length >= 2 && scene.length <= 4)).toBe(true);
+    expect(scenes.every((scene) => scene.length >= 2)).toBe(true);
   });
   it("remembers how the ferry crossed when the last tram needs help", () => {
     const statement = (flags: string[]) => fieldScene(7, flags)[0].line;

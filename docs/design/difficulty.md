@@ -9,7 +9,7 @@
 | Exacting | Next      | One       | Round 4 | +1             | −1 round      | Round 5        |
 
 All declared enemy plans can be inspected on every setting. The primary adjustment starts
-in Runaway. The first fight always gives seven rounds. The last playable round
+in Runaway. Receiving Light always gives seven rounds. The last playable round
 also caps the optional limit. The depot visits and orchard walk have no time limit.
 
 Custom play exposes five controls. The time setting adjusts primary and optional deadlines
@@ -23,7 +23,8 @@ The player should understand why a mission failed and identify a different plan 
 outside the game. Primary objectives allow at least one recoverable mistake; completing every
 optional objective in one run may require strong play.
 
-The prologue, orchard and epilogue cannot be lost. The first two fights introduce officers, then protection and paired work.
+The prologue has no deadline and introduces retrieval officers at the west brace.
+Receiving Light gives the crew more practice against officers. Runaway adds protection and paired work.
 A restart returns to deployment and keeps earlier decisions. Later missions target twenty to thirty-five minutes and never exceed
 twelve rounds.
 

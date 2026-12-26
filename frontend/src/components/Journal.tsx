@@ -1,9 +1,19 @@
+import type { Page } from "@yarnomancy/campaign";
 import { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { campaign } from "../content/campaign";
 import { WritingPage } from "./Narrative";
-import { story, dossiers, encyclopedia, level, names } from "../content/story";
+import {
+  after,
+  dossiers,
+  journalPages,
+  level,
+  names,
+  story,
+  type DossierEntry,
+} from "../content/story";
 import type { Session } from "../game/types";
+import { releasedMissionCount } from "../game/release";
 import { Comic } from "./Comic";
 import { Portrait } from "./Portrait";
 import "./Journal.css";
@@ -12,16 +22,46 @@ type Book = ReturnType<typeof journal>;
 type Section = keyof Book;
 type Reader = Readonly<{ book: Book; section: Section; index: number }>;
 
+function takePart(parts: Page["parts"], match: (part: Page["parts"][number]) => boolean) {
+  return parts[0] && match(parts[0]) ? parts.shift() : undefined;
+}
+
+function splitDossier(entry: DossierEntry) {
+  const parts = [...entry.page.parts];
+  const image = takePart(parts, (p) => p.kind === "image");
+  const role = takePart(parts, (p) => p.kind === "paragraph")?.text;
+  const quote = takePart(parts, (p) => p.kind === "paragraph" && /^[“"]/.test(p.text ?? ""))?.text;
+  return {
+    ...entry,
+    art: image?.art,
+    alt: image?.alt ?? "",
+    role,
+    quote,
+    body: { ...entry.page, parts },
+  };
+}
+
+function splitLore(page: Page) {
+  const hasCategory = page.parts[0]?.kind === "paragraph" && page.parts.length > 1;
+  return {
+    title: page.game.title,
+    location: page.game.location,
+    category: hasCategory ? page.parts[0].text : undefined,
+    body: hasCategory ? { ...page, parts: page.parts.slice(1) } : page,
+    latest: after(page),
+  };
+}
+
 function journal(session: Session | null) {
   const through = session?.completed.length ?? 0;
   const flags = session?.story ?? [];
-  const people = dossiers(through, flags).map((person) => ({
-    ...person,
-    title: person.name,
-    latest: Math.max(person.after, ...person.notes.map((note) => note.after)),
-  }));
-  const places = encyclopedia(through, flags).map((entry) => ({ ...entry, latest: entry.after }));
-  const pages = Array.from({ length: Math.min(through, campaign.length - 1) }, (_, i) => {
+  const found = session?.found ?? [];
+  const foundIds = new Set(found);
+  const all = journalPages(through, flags, found);
+  const ordered = all.filter((p) => !foundIds.has(p.id));
+  const people = dossiers(ordered, through, flags).map(splitDossier);
+  const places = ordered.filter((p) => p.layout === "Lore").map(splitLore);
+  const pages = Array.from({ length: Math.min(through, releasedMissionCount - 1) }, (_, i) => {
     const page = i + 1;
     return level(i, flags)
       .interlude.flatMap((s) => s.pages)
@@ -34,9 +74,8 @@ function journal(session: Session | null) {
         comic,
       }));
   }).flat();
-  const Finds = story
-    .journal(flags, [], session?.found)
-    .filter((p) => session?.found.includes(p.id))
+  const Finds = all
+    .filter((p) => foundIds.has(p.id))
     .map((page) => ({ page, title: page.game.title, latest: -1 }));
   return { Finds, Dossiers: people, Encyclopedia: places, Comics: pages };
 }
@@ -45,25 +84,29 @@ function Profile({ person }: Readonly<{ person: Book["Dossiers"][number] }>) {
   return (
     <>
       <div className="journal-profile">
-        <Portrait id={person.id} />
+        {person.art ? (
+          <img className="portrait" src={story.assets[person.art]} alt={person.alt} />
+        ) : (
+          <Portrait id={person.id} />
+        )}
         <div>
-          <p className="eyebrow">{person.role}</p>
-          <h3>{person.name}</h3>
-          <blockquote>{person.quote}</blockquote>
+          {person.role && <p className="eyebrow">{person.role}</p>}
+          <h3>{person.title}</h3>
+          {person.quote && <blockquote>{person.quote}</blockquote>}
         </div>
       </div>
-      <p>{person.portrait}</p>
-      {person.duty && (
-        <p className="journal-duty">
-          <strong>In the field</strong> {person.duty}
-        </p>
-      )}
+      <WritingPage page={person.body} />
       {person.notes.map((note) => (
-        <section key={note.after} className="journal-note">
-          <h4>After {campaign[note.after - 1].title}</h4>
-          <p>{note.after === 10 ? `“${note.text}”` : note.text}</p>
+        <section key={note.id} className="journal-note">
+          <WritingPage page={note} />
         </section>
       ))}
+      {person.epilogue && (
+        <section className="journal-note">
+          <h4>After {campaign[9].title}</h4>
+          <p>“{person.epilogue}”</p>
+        </section>
+      )}
     </>
   );
 }
@@ -94,11 +137,12 @@ function Entry({ book, section, index }: Reader) {
   const entry = book.Encyclopedia[index];
   return (
     <>
-      <div className={`journal-view sector sector-${entry.map}`} aria-hidden="true" />
-      <p className="eyebrow">{entry.category}</p>
+      {entry.location && (
+        <div className={`journal-view sector sector-${entry.location}`} aria-hidden="true" />
+      )}
+      {entry.category && <p className="eyebrow">{entry.category}</p>}
       <h3>{entry.title}</h3>
-      <p>{entry.overview}</p>
-      <p>{entry.detail}</p>
+      <WritingPage page={entry.body} />
     </>
   );
 }

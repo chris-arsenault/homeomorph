@@ -74,6 +74,22 @@ describe("local save boundary", () => {
 });
 
 describe("intermission saves", () => {
+  it("retains finds, their sites, and heard banter across the manuscript import", () => {
+    const old = {
+      ...newSession(),
+      found: ["at-yard", "at-label"],
+      placements: { "before-the-turn.notice": "at-yard", "before-the-turn.field": "at-label" },
+      chatter: { 0: "at-steps" },
+    };
+    const loaded = parseSession(JSON.stringify(old));
+    expect(loaded.found).toEqual(["depot-chalkboard", "a-brass-luggage-tag"]);
+    expect(loaded.placements).toEqual({
+      "before-the-turn.notice": "depot-chalkboard",
+      "before-the-turn.field": "a-brass-luggage-tag",
+    });
+    expect(loaded.chatter).toEqual({ 0: "counting" });
+    expect(parseSession(JSON.stringify(loaded))).toEqual(loaded);
+  });
   it("accepts old briefings as they were and rejects a comic before the prologue", () => {
     const saved = { ...newSession(), mission: 1, completed: [0], story: ["wall=opened"] };
     expect(parseSession(JSON.stringify(saved))).toEqual(saved);
@@ -91,7 +107,9 @@ it("refreshes old task labels and rewinds the radio with the work", () => {
   const braced = dispatch(moved, { type: "act", action: "interact", target });
   const saved = JSON.stringify(braced).replaceAll("Brace the west rail", "Inspect the threshold");
   const loaded = parseSession(saved);
-  expect(lastCall(loaded.battle!)).toContain("workshop");
+  expect(loaded.battle!.log.some((line) => line.includes("grease these bolts"))).toBe(true);
+  expect(lastCall(loaded.battle!)).toContain("two officers");
+  expect(loaded.battle!.intents).toHaveLength(2);
   expect(loaded.battle!.objectives[0]).toMatchObject({
     name: "Brace the west rail",
     progress: 1,
@@ -102,4 +120,6 @@ it("refreshes old task labels and rewinds the radio with the work", () => {
     progress: 0,
   });
   expect(lastCall(before.battle!)).toBeUndefined();
+  expect(before.battle!.units.filter((u) => u.side === "enemy")).toHaveLength(0);
+  expect(before.battle!.intents).toHaveLength(0);
 });

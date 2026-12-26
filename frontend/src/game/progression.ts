@@ -1,4 +1,6 @@
+import type { Screen } from "@yarnomancy/campaign";
 import { level, story } from "../content/story";
+import { isEpisodePaused } from "./release";
 import type { Session } from "./types";
 
 export function screens(s: Session) {
@@ -13,7 +15,9 @@ export function current(s: Session) {
   return screens(s)[s.page];
 }
 export function choices(s: Session) {
-  return current(s)?.pages.flatMap((p) => p.parts.filter((b) => b.kind === "option")) ?? [];
+  const options =
+    current(s)?.pages.flatMap((p) => p.parts.filter((b) => b.kind === "option")) ?? [];
+  return options.some((p) => p.sets && s.story.includes(p.sets)) ? [] : options;
 }
 function enter(s: Session, stage: Session["stage"]): Session {
   const next = { ...s, stage, page: 0 };
@@ -32,7 +36,14 @@ function finish(s: Session): Session {
   if (s.mission === 9) return enter(next, "ending");
   return enter({ ...next, mission: s.mission + 1 }, "interlude");
 }
+
+function revealsPassages(before: Screen, after?: Screen) {
+  const visible = new Set(before.pages.flatMap((p) => p.parts.map((b) => b.id)));
+  return after?.pages.some((p) => p.parts.some((b) => !visible.has(b.id)));
+}
+
 export function advance(s: Session, term = ""): Session {
+  if (isEpisodePaused(s.mission)) return s;
   const screen = current(s);
   if (!screen) return s;
   const options = choices(s);
@@ -40,6 +51,7 @@ export function advance(s: Session, term = ""): Session {
   const next = term ? { ...s, story: story.choose(s.story, screen, term) } : s;
   const pages = screens(next);
   const index = pages.findIndex((x) => x.id === screen.id);
+  if (revealsPassages(screen, pages[index])) return { ...next, page: index };
   const page = index < 0 ? s.page : index + 1;
   if (pages[page]) return { ...next, page };
   return finish(next);

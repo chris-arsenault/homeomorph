@@ -1,5 +1,7 @@
-import { WritingPage } from "./Narrative";
-import { account, story, names, dossiers } from "../content/story";
+import type { Page } from "@yarnomancy/campaign";
+import { Narrative, WritingPage } from "./Narrative";
+import { account, story, names, dossierRole } from "../content/story";
+import { choices, current, screens } from "../game/progression";
 import { Journal } from "./Journal";
 import { Formation } from "./Formation";
 import { useState } from "react";
@@ -12,6 +14,7 @@ import { selectable } from "../game/abilities";
 import { Assignment } from "./Story";
 import { Portrait } from "./Portrait";
 import { availableRoster, deploy, difficulties, unlockedTiers } from "../game/campaign";
+import { releasedMissionCount } from "../game/release";
 import type { Difficulty, Session } from "../game/types";
 import "./CampaignFlow.css";
 import "./Welcome.css";
@@ -173,7 +176,6 @@ function SkillSelection({ session, onChange, id }: Props & { id: string }) {
 
 function Deployment({ session, onChange }: Props) {
   const available = availableRoster(session);
-  const cast = dossiers(session.completed.length, session.story);
   function toggle(id: string) {
     const roster = session.roster.includes(id)
       ? session.roster.filter((entry) => entry !== id)
@@ -201,7 +203,9 @@ function Deployment({ session, onChange }: Props) {
             >
               <Journal person={character.id} session={session} />
               <h3>{names[character.id]}</h3>
-              <p className="eyebrow">{cast.find((p) => p.id === character.id)?.role}</p>
+              <p className="eyebrow">
+                {dossierRole(character.id, session.completed.length, session.story)}
+              </p>
               <p>{character.combatIdentity}</p>
               {(available.length > 4 || session.roster.length < 4) && (
                 <button
@@ -260,9 +264,12 @@ export function Briefing({ session, onChange }: Props) {
         </>
       )}
       <details className="campaign-roadmap">
-        <summary>Campaign progress · {session.completed.length}/10 sequences complete</summary>
+        <summary>
+          Campaign progress · {session.completed.length}/{releasedMissionCount} available sequences
+          complete
+        </summary>
         <ol>
-          {campaign.map((mission) => (
+          {campaign.slice(0, releasedMissionCount).map((mission) => (
             <li key={mission.id}>
               {session.completed.includes(mission.sequence) ? "✓" : "○"}{" "}
               {mission.sequence <= session.mission
@@ -276,27 +283,46 @@ export function Briefing({ session, onChange }: Props) {
   );
 }
 
-export function Ending({ session }: Readonly<{ session: Session }>) {
-  const pages = story.ending(session.story).flatMap((s) => s.pages);
-  const parts = pages[0]?.parts ?? [];
+function Reunion({ lead }: Readonly<{ lead: Page }>) {
+  const parts = lead.parts;
   const image = parts.find((p) => p.kind === "image");
+  const heading = parts.find((p) => p.kind === "heading");
   const paragraphs = parts.filter((p) => p.kind === "paragraph");
+  const body = paragraphs.length > 1 ? paragraphs.slice(0, -1) : paragraphs;
+  return (
+    <div className="reunion">
+      {image && <img src={story.assets[image.art!]} alt={image.alt || ""} />}
+      <div>
+        <h1>{heading?.text || campaign[9].title}</h1>
+        {body.map((p) => (
+          <p key={p.id} className="briefing-text">
+            {p.text}
+          </p>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function closingLine(lead: Page) {
+  const paragraphs = lead.parts.filter((p) => p.kind === "paragraph");
+  return paragraphs.length > 1 ? paragraphs[paragraphs.length - 1].text : null;
+}
+
+export function Ending({ session, onChange }: Props) {
+  const all = screens(session);
+  const screen = current(session);
+  if (screen && (session.page < all.length - 1 || choices(session).length > 0))
+    return <Narrative session={session} onChange={onChange} />;
+  const pages = screen?.pages ?? [];
+  const lead = pages[0];
+  const closing = lead ? closingLine(lead) : null;
   return (
     <main className="campaign-flow ending">
       <p className="eyebrow">{campaign[9].title} · campaign complete</p>
-      <div className="reunion">
-        {image && <img src={story.assets[image.art!]} alt={image.alt} />}
-        <div>
-          <h1>{parts.find((p) => p.kind === "heading")?.text}</h1>
-          {paragraphs.slice(0, -1).map((p) => (
-            <p key={p.id} className="briefing-text">
-              {p.text}
-            </p>
-          ))}
-        </div>
-      </div>
-      {pages.slice(1).map((page, i) => (
-        <WritingPage key={i} page={page} />
+      {lead && <Reunion lead={lead} />}
+      {pages.slice(1).map((page) => (
+        <WritingPage key={page.id} page={page} />
       ))}
       <div className="ending-accounts">
         {characters.map((character) => (
@@ -307,7 +333,7 @@ export function Ending({ session }: Readonly<{ session: Session }>) {
           </article>
         ))}
       </div>
-      <p className="closing-line">{paragraphs[paragraphs.length - 1]?.text}</p>
+      {closing && <p className="closing-line">{closing}</p>}
       <p>
         Homeomorph · A Glass Frontier story. Code licensed under MIT. React, Vite, and the remaining
         dependency notices are listed in the repository lockfile and their packages.

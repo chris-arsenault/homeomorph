@@ -59,7 +59,7 @@ const storefront: Plugin = {
         tag: "meta",
         attrs: {
           property: "og:image:alt",
-          content: "Mara watches a rescue boat enter Nacre beneath a suspended tram.",
+          content: "Mara watches a rescue boat enter Whorl beneath a suspended tram.",
         },
       },
     ];

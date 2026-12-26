@@ -6,19 +6,30 @@ import { Sound } from "./components/Sound";
 import { TacticalGame } from "./components/TacticalGame";
 import { useCampaign } from "./components/useCampaign";
 import { newSession } from "./game/campaign";
+import { isEpisodePaused, releasedMissionCount } from "./game/release";
 import type { Difficulty, Session } from "./game/types";
 import { exportSession } from "./storage/saves";
 import { parseSession } from "./storage/validate";
 import "./App.css";
 
+function EpisodeEnd() {
+  return (
+    <main className="episode-end">
+      <h1>To be continued</h1>
+      <p>Pick up from this save when the next episode is available.</p>
+    </main>
+  );
+}
+
 function Screen({
   session,
   onChange,
 }: Readonly<{ session: Session; onChange: (session: Session) => void }>) {
+  if (isEpisodePaused(session.mission)) return <EpisodeEnd />;
   if (session.stage === "briefing") return <Briefing session={session} onChange={onChange} />;
   if (["debrief", "interlude", "opening", "introduction"].includes(session.stage))
     return <Narrative session={session} onChange={onChange} />;
-  if (session.stage === "ending") return <Ending session={session} />;
+  if (session.stage === "ending") return <Ending session={session} onChange={onChange} />;
   if (session.battle)
     return (
       <TacticalGame
@@ -44,15 +55,21 @@ interface ToolProps {
 }
 
 function CampaignTools({ session, loading, onImport, onNew, storageMessage }: ToolProps) {
+  const paused = session && isEpisodePaused(session.mission);
+  const journalAvailable =
+    !paused ||
+    (session.mission === releasedMissionCount &&
+      session.stage === "interlude" &&
+      session.page === 0);
   return (
     <header className="app-bar">
       <span className="wordmark">HOMEOMORPH</span>
       <span className="save-status" role="status">
         {storageMessage}
       </span>
-      <Sound session={session} />
+      <Sound session={paused ? null : session} />
       <nav aria-label="Campaign tools">
-        <Journal session={session} person={null} />
+        {journalAvailable && <Journal session={session} person={null} />}
         {session && (
           <button type="button" onClick={() => exportSession(session)}>
             Export save
@@ -149,7 +166,7 @@ function useScreenFocus(session: Session | null) {
       title.focus({ preventScroll: true });
     }
     window.scrollTo(0, 0);
-  }, [session?.stage, session?.mission, session?.battle?.outcome]);
+  }, [session?.stage, session?.mission, session?.page, session?.battle?.outcome]);
 }
 
 function App() {

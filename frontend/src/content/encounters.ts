@@ -4,7 +4,8 @@ import boards from "./boards.json";
 export interface Encounter {
   map: keyof typeof boards.maps;
   tasks: TaskDefinition[];
-  enemies: { id: string; position: Point }[];
+  enemies: { id: string; position: Point; cast: string | null }[];
+  enemyArrival: { after: string; trigger: string } | null;
   shiftRound: number;
   deadline: number;
   hold: { task: string; label: string } | null;
@@ -15,8 +16,8 @@ function task(id: string, x: number, y: number, needed = 1, optional = false): T
   return { id, position: { x, y }, needed, optional };
 }
 
-function post(id: string, x: number, y: number) {
-  return { id, position: { x, y } };
+function post(id: string, x: number, y: number, cast: string | null = null) {
+  return { id, position: { x, y }, cast };
 }
 
 export const encounters: readonly Encounter[] = [
@@ -24,7 +25,8 @@ export const encounters: readonly Encounter[] = [
     hold: null,
     map: "depot",
     tasks: [task("west", 3, 2), task("north", 8, 2), task("residents", 9, 6)],
-    enemies: [],
+    enemies: [post("retrieval-officer", 6, 2), post("retrieval-officer", 8, 3)],
+    enemyArrival: { after: "west", trigger: "officers" },
     shiftRound: 2,
     deadline: 0,
     reinforcement: null,
@@ -38,7 +40,8 @@ export const encounters: readonly Encounter[] = [
       task("exit", 9, 6),
       task("equipment", 7, 7, 1, true),
     ],
-    enemies: [post("retrieval-officer", 6, 3), post("retrieval-officer", 8, 5)],
+    enemies: [post("retrieval-officer", 6, 3), post("brace-carrier", 8, 5)],
+    enemyArrival: null,
     shiftRound: 2,
     deadline: 7,
     reinforcement: null,
@@ -51,8 +54,9 @@ export const encounters: readonly Encounter[] = [
       post("retrieval-officer", 6, 6),
       post("brace-carrier", 7, 6),
       post("retrieval-officer", 6, 2),
-      post("departure-auxiliary", 9, 1),
+      post("departure-auxiliary", 9, 1, "davi-senn"),
     ],
+    enemyArrival: null,
     shiftRound: 3,
     deadline: 7,
     reinforcement: "retrieval-officer",
@@ -71,6 +75,7 @@ export const encounters: readonly Encounter[] = [
       post("brace-carrier", 7, 3),
       post("retrieval-officer", 8, 7),
     ],
+    enemyArrival: null,
     shiftRound: 3,
     deadline: 6,
     hold: { task: "house-c", label: "Kitchen line" },
@@ -86,6 +91,7 @@ export const encounters: readonly Encounter[] = [
       task("guide", 8, 1),
     ],
     enemies: [],
+    enemyArrival: null,
     shiftRound: 0,
     deadline: 0,
     reinforcement: null,
@@ -106,6 +112,7 @@ export const encounters: readonly Encounter[] = [
       post("surveyor", 10, 6),
       post("restraint-drone", 8, 4),
     ],
+    enemyArrival: null,
     shiftRound: 3,
     deadline: 7,
     reinforcement: "retrieval-officer",
@@ -127,6 +134,7 @@ export const encounters: readonly Encounter[] = [
       post("retrieval-officer", 8, 2),
       post("restraint-drone", 6, 7),
     ],
+    enemyArrival: null,
     shiftRound: 4,
     deadline: 7,
     reinforcement: "lock-engineer",
@@ -148,6 +156,7 @@ export const encounters: readonly Encounter[] = [
       post("retrieval-officer", 8, 3),
       post("restraint-drone", 7, 6),
     ],
+    enemyArrival: null,
     shiftRound: 3,
     deadline: 7,
     reinforcement: "retrieval-officer",
@@ -170,6 +179,7 @@ export const encounters: readonly Encounter[] = [
       post("lock-engineer", 9, 4),
       post("lock-engineer", 7, 7),
     ],
+    enemyArrival: null,
     shiftRound: 3,
     deadline: 8,
     reinforcement: "retrieval-officer",
@@ -185,6 +195,7 @@ export const encounters: readonly Encounter[] = [
       task("nera", 4, 7),
     ],
     enemies: [],
+    enemyArrival: null,
     shiftRound: 0,
     deadline: 0,
     reinforcement: null,

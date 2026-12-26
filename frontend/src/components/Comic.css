@@ -43,14 +43,54 @@
 .comic-frame {
   position: relative;
   overflow: hidden;
+  flex: 1;
   aspect-ratio: 1.5;
-  border-bottom: 2px solid #14272a;
   background: #152931;
 }
 .comic-frame svg {
   width: 100%;
   height: 100%;
   display: block;
+}
+.panel-number {
+  position: absolute;
+  left: 0.45rem;
+  top: 0.45rem;
+  color: #fff8e7;
+  font:
+    bold 0.78rem/1.25rem system-ui,
+    sans-serif;
+  text-align: center;
+  background: #175452e6;
+  width: 1.25rem;
+  border: 1px solid #fff8e766;
+}
+.comic-balloons {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.comic-balloon {
+  display: inline-block;
+  max-width: 100%;
+  padding: 6px 11px;
+  border: 2px solid #14272a;
+  border-radius: 10px;
+  background: #fff9ecf5;
+  color: #12282b;
+  font:
+    18px/1.22 Georgia,
+    serif;
+  box-shadow: 0 3px 8px #0005;
+}
+.comic-balloon b {
+  font:
+    800 13px/1 system-ui,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #93401b;
+  margin-right: 6px;
 }
 .comic-page figure {
   grid-column: span 3;
@@ -74,36 +114,38 @@
   .comic-page .span-6 {
     grid-column: span 6;
   }
+  .comic-page .height-1 {
+    grid-row: span 1;
+  }
+  .comic-page .height-2 {
+    grid-row: span 2;
+  }
+  .comic-page .height-3 {
+    grid-row: span 3;
+  }
+  .comic-page .height-4 {
+    grid-row: span 4;
+  }
+  .comic-page .height-1 .comic-frame {
+    aspect-ratio: 2.4;
+  }
+  .comic-page .height-2 .comic-frame {
+    aspect-ratio: 1.5;
+  }
+  .comic-page .height-3 .comic-frame {
+    aspect-ratio: 1;
+  }
+  .comic-page .height-4 .comic-frame {
+    aspect-ratio: 0.75;
+  }
 }
 .comic-page figcaption {
-  padding: 0.43rem 0.65rem 0.43rem 2.25rem;
+  padding: 0.43rem 0.65rem;
+  border-top: 2px solid #14272a;
   font:
     1rem/1.23 Georgia,
     serif;
-  position: relative;
   text-wrap: pretty;
-  margin: auto 0;
-}
-.comic-page figcaption span {
-  position: absolute;
-  left: 0.45rem;
-  top: 0.43rem;
-  color: #fff8e7;
-  font:
-    bold 0.78rem/1.25rem system-ui,
-    sans-serif;
-  text-align: center;
-  background: #175452;
-  width: 1.25rem;
-}
-.comic-page figcaption b {
-  font:
-    800 0.73rem/1 system-ui,
-    sans-serif;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #93401b;
-  margin-right: 0.2rem;
 }
 @media (max-width: 700px) {
   .interlude {

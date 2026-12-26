@@ -4,7 +4,7 @@
 
 ## Decision
 
-The source manuscript lives in Yarnomancy. Homeomorph checks in its frozen export at
+The Yarnomancy manuscript is the source of truth for the campaign. Homeomorph checks in its frozen export at
 `frontend/src/content/homeomorph.yarn` and the corresponding library tarball in
 `frontend/vendor`. A clean build can run independently of the studio or a sibling checkout.
 The package includes the campaign, character art, dialogue, instructions, comics, journal,
@@ -24,7 +24,9 @@ additional introductions, debrief screens and illustrated interludes travel with
 The opening starts with the title page. The ending contains the reunion and final accounts.
 Level keys follow the encounter list. Each gameplay objective key identifies a task.
 Its trigger key fires at completion and a numeric suffix selects a progress step.
-Walk interactions use the visited task as the trigger. The engine also emits enter,
+Walk interactions use the visited task as the trigger. Mid-mission arrivals have their own
+trigger. In Before the Turn, completing the west brace reveals the depot officers and emits
+`officers`. The engine also emits enter,
 success, failure and surrender. The route records enemy=spared when an opponent
 surrenders. The final defense consumes repair=yes, passage=yes, watch=yes and guard=yes.
 Writers define how those outcomes follow from choices. Vite checks the bindings and assets.

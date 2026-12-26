@@ -1,6 +1,6 @@
 import { encounters } from "../content/encounters";
 import { enemies } from "../content/enemies";
-import { lessons } from "../content/story";
+import { briefing, level } from "../content/story";
 import { alive } from "../game/board";
 import { forecastIntents } from "../game/intents";
 import { activeLock, deadline, isHold, qualifiedCrew, prerequisite } from "../game/objectives";
@@ -13,9 +13,15 @@ interface Props {
 }
 
 function depot(battle: Battle) {
+  if (battle.units.some((u) => u.side === "enemy" && alive(u))) {
+    const trigger = encounters[0].enemyArrival!.trigger;
+    return level(0, battle.route)
+      .event(trigger)
+      .find((p) => p.kind === "instruction")?.text;
+  }
   if (battle.round > 1)
     return "The upper passage is open at 5,1. Move onto or beside a number, then Interact. Finish all three to leave.";
-  if (battle.units.every((u) => u.ready)) return lessons[0];
+  if (battle.units.every((u) => u.ready)) return briefing(0, battle.route).instructions;
   return "Choose another ready worker. When everyone has acted the violet crossing will shift. Check the forecast before you cross.";
 }
 
@@ -34,11 +40,11 @@ function advice(battle: Battle, next: ReturnType<typeof forecastIntents>[number]
     return "A tether cuts movement to one tile. An adjacent ally can Assist, or anyone can damage the drone to free its target.";
   if (next && battle.mission === 1 && battle.round === 1)
     return "After each worker, one enemy acts. Move the target away or step into the dashed path. Check the preview for Guard before confirming.";
-  if (battle.mission === 2 && battle.round === 1) return lessons[2];
+  if (battle.mission === 2 && battle.round === 1) return briefing(2, battle.route).instructions;
   if (next) return counter(battle, next);
   if (battle.mission === 1)
     return "You can leave the officers behind. Move onto or beside each numbered marker and Interact before time runs out.";
-  return lessons[battle.mission];
+  return briefing(battle.mission, battle.route).instructions;
 }
 
 export function FieldGuide({ battle }: Readonly<Pick<Props, "battle">>) {

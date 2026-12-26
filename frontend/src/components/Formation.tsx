@@ -43,9 +43,11 @@ export function Formation({ session, onChange }: Props) {
           </label>
         ))}
       </div>
-      <p role="status">
-        First enemy · {first.name} · {first.description}
-      </p>
+      {first && (
+        <p role="status">
+          First enemy · {first.name} · {first.description}
+        </p>
+      )}
       <small>Choose a name to swap places. You decide who acts first on the board.</small>
     </fieldset>
   );

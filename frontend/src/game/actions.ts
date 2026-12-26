@@ -15,7 +15,7 @@ import {
   visible,
   updateTethers,
 } from "./board";
-import { checkOutcome, endActivation } from "./turns";
+import { checkOutcome, endActivation, revealEnemies } from "./turns";
 import type { Action, Battle, Command, Difficulty, Point, Transition, Unit } from "./types";
 
 interface Context {
@@ -132,7 +132,9 @@ export function transition(source: Battle, command: Command, difficulty: Difficu
       message = state.log.slice(source.log.length).join(" ");
     } else message = act(state, command.action, command.target, difficulty);
     updateTethers(state);
-    const calls = announcements(source, state);
+    const arrival = revealEnemies(source, state);
+    const calls = announcements(source, state, arrival);
+    if (arrival) message += " Opponents enter and declare their plans.";
     state.log.splice(state.log.length - 1, 0, ...calls);
     state.log = state.log.slice(-60);
     return { state, legal: true, message };
@@ -163,8 +165,9 @@ export function objectiveSummary(battle: Battle): string {
   return "Complete the required objectives. Fighting is optional; incapacitation is reversible.";
 }
 
-function announcements(source: Battle, state: Battle) {
+function announcements(source: Battle, state: Battle, arrival?: string) {
   const calls = [radioCall(source, state)];
+  if (arrival) calls.push(eventCall(state, arrival));
   if (
     state.units.some((u, i) => u.side === "enemy" && u.surrendered && !source.units[i]?.surrendered)
   )

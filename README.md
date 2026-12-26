@@ -1,8 +1,8 @@
 # Homeomorph
 
 Seventeen years ago Mara cut a bridge and watched a whole district fall out of the sky.
-Tonight its garden bell rings. A thousand rescue ships have come to pin every street
-in Nacre in place. Get a maintenance crew through the blockade before the city turns.
+Today its garden bell rings. A rescue fleet has come to pin the streets of Whorl in place.
+Get a maintenance crew through the blockade as the city turns.
 
 Homeomorph is a deterministic tactical RPG set in the Glass Frontier.
 Play nine missions and an epilogue across six hand-built maps. Deploy four of the five
@@ -15,7 +15,7 @@ miniatures and a [ten-piece Voltaflora score](docs/music/README.md). The
 [encounter worksheet](docs/design/difficulty.md) records automated routes. Human playtests
 are still needed to measure campaign length and difficulty.
 
-The [Yarnomancy campaign](docs/adr/0005-yarn-campaign.md) supplies the story. Listen to the crew
+The [Yarnomancy campaign](docs/adr/0005-yarn-campaign.md) is the source of truth for the story. Listen to the crew
 channel during play and inspect ✧ markers from **Field finds** at no action cost. Reopen collected
 pages under **Journal → Finds**.
 
@@ -26,8 +26,9 @@ copied on its own. To create it from a fresh checkout, install the dependencies 
 and run `pnpm build` from `frontend`. No server is required to play.
 
 Choose **Start campaign** and **Begin Before the Turn**. Select Mara Ell, then the gold
-**1** on the map. Confirm **Move**, then **Interact** to brace the west rail. End her activation
-and send the others toward **2** and **3**. Story difficulty gives unlimited rewinds.
+**1** on the map. Confirm **Move**, then **Interact** to brace the west rail. Check the
+officers’ declared plans before ending the activation. Then send the others toward **2** and
+**3**. Story difficulty gives unlimited rewinds.
 
 Saves from the earlier orchard escort resume at the truce with the crew together at the entrance. Completed stops and help earned carry over. Select a completed stop to read its account.
 
@@ -38,10 +39,10 @@ also show a volume slider. Sound settings stay on the device.
 
 Open **Journal** from the title screen or at any point in play. The **Dossiers** follow ten people
 through the Turn. Select a crew portrait during deployment to open that person’s file. The
-**Encyclopedia** has seventeen illustrated entries on Nacre, its people and the events that
-change their lives. Both sections fill in as the crew learns more.
+**Encyclopedia** covers Whorl, its people and the events that change their lives. Both
+sections fill in as the crew learns more.
 
-Each decision before the epilogue leads to a [four-panel comic](docs/comic-prompts.md). The game
+Each crossing between assignments includes a comic. The game
 saves on that page. Choose **Continue** to open the next assignment, or use **Journal → Comics**
 to reread earlier pages. The book uses the same text size as the game and can be closed with Escape.
 
@@ -89,7 +90,7 @@ selected move. Dashed lines show the next enemy route and dotted red lines show 
 same inspect-and-confirm flow. The header offers larger text, save export, and save import.
 
 Objectives win missions. Incapacitated enemies can be bypassed, and isolated injured people can
-surrender. The prologue and epilogue have no enemies or deadline. Rewinds restore the start of the
+surrender. The prologue is untimed, and the epilogue is an untimed walk. Rewinds restore the start of the
 last activation, including enemy consequences. Restarting a mission preserves earlier choices.
 
 Progress saves after each change, using IndexedDB and a localStorage fallback. Export a JSON backup

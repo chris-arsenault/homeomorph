@@ -14,7 +14,7 @@ and how the map will change. The player decides where the crew is needed most.
 ## Canonical design documents
 
 - [Pillars](pillars.md): the tests every feature must pass
-- [Setting and factions](setting.md): Nacre, the Long Turn, and the opposing societies
+- [Setting and factions](setting.md): Whorl, the Long Turn, and the opposing societies
 - [Story](story.md): dramatic spine, revelations, choices, and ending
 - [Cast](cast.md): protagonists, NPCs, and personal arcs
 - [Enemies](enemies.md): hostile force and tactical roles
@@ -32,5 +32,5 @@ player controls a fixed roster of five and deploys four. The maps are authored, 
 deterministic, and the story rejoins after local choices. A first complete run should take six to
 eight hours.
 
-The names Nacre, the Safekeeping, and all named characters are Homeomorph proposals. They are not
-automatically broader Glass Frontier canon. See [the canon boundary](../canon-boundary.md).
+Yarnomancy is Homeomorph’s campaign source. The names Whorl, the Safekeeping, and all named
+characters are Homeomorph proposals for the broader setting. See [the canon boundary](../canon-boundary.md).
