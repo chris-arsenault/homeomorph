@@ -1,32 +1,11 @@
-import { briefing, names, account } from "../content/story";
+import { briefing } from "../content/story";
 import { deadline } from "../game/objectives";
 import { campaign } from "../content/campaign";
 
 import { encounters } from "../content/encounters";
 
-import { same } from "../game/board";
-import type { Battle, Point, Session } from "../game/types";
-import { Portrait } from "./Portrait";
+import type { Session } from "../game/types";
 import "./Story.css";
-
-export function WalkVoice({
-  session,
-  battle,
-  target,
-}: Readonly<{ session: Session; battle: Battle; target: Point }>) {
-  const task = battle.objectives.find((o) => o.progress === o.needed && same(target, o.position));
-  const voice = task && account(session.mission, task.id, session.story);
-  if (!voice) return null;
-  return (
-    <div className="speech walk-voice" role="status">
-      <Portrait id={voice.speaker} />
-      <div>
-        <strong>{names[voice.speaker]}</strong>
-        <p>{voice.line}</p>
-      </div>
-    </div>
-  );
-}
 
 export function Assignment({ session }: Readonly<{ session: Session }>) {
   const { mission, difficulty } = session;

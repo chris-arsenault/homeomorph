@@ -1,9 +1,9 @@
-import { draw, matches } from "@yarnomancy/campaign";
+import { draw } from "@yarnomancy/campaign";
 import { levelIds, isWalk } from "../content/levels";
 import { sites } from "../content/sites";
-import { story } from "../content/story";
+import { boardBanterLines, chooseBoardBanter, story } from "../content/story";
 import { alive, key } from "./board";
-import type { Command, Session } from "./types";
+import type { Battle, Session } from "./types";
 
 function context(s: Session) {
   return {
@@ -44,36 +44,40 @@ export function markers(s: Session) {
   });
 }
 export function inspect(s: Session, id: string): Session {
-  if (!markers(s).some((m) => m.page.id === id)) return s;
-  return { ...s, found: [...s.found, id] };
+  if (!s.battle || !markers(s).some((m) => m.page.id === id)) return s;
+  return {
+    ...s,
+    battle: { ...s.battle, storyEvents: s.battle.storyEvents + 1 },
+    found: [...s.found, id],
+  };
 }
 
-export function quietMove(s: Session, command: Command): Session {
-  const b = s.battle;
+export function finishQuietActivation(before: Battle, after: Session): Session {
+  const battle = after.battle;
+  const moved = before.units.some((unit) => unit.id === before.activeId && unit.moved);
   if (
-    !b ||
-    b.outcome !== "playing" ||
-    isWalk(s.mission) ||
-    command.type !== "act" ||
-    command.action !== "move" ||
-    s.chatter[s.mission]
+    !battle ||
+    battle.outcome !== "playing" ||
+    !moved ||
+    isWalk(after.mission) ||
+    after.chatter[after.mission] ||
+    after.checkpoint?.storyEvents !== battle.storyEvents
   )
-    return s;
-  const participants = b.units.filter((u) => u.side === "crew" && alive(u)).map((u) => u.template);
-  const exchange = story.banter({
-    ...context(s),
+    return after;
+  const participants = battle.units
+    .filter((u) => u.side === "crew" && alive(u))
+    .map((u) => u.template);
+  const exchange = chooseBoardBanter({
+    ...context(after),
     participants,
-    played: Object.values(s.chatter),
-    seed: s.seed,
+    played: Object.values(after.chatter),
+    seed: after.seed,
   });
-  return exchange ? { ...s, chatter: { ...s.chatter, [s.mission]: exchange.id } } : s;
+  return exchange
+    ? { ...after, chatter: { ...after.chatter, [after.mission]: exchange.id } }
+    : after;
 }
-export function exchange(s: Session) {
-  const id = s.chatter[s.mission];
-  const talk = story.data.banter.find((p) => p.id === id);
-  if (!talk || !s.battle) return;
-  const crew = s.battle.units.filter((u) => u.side === "crew").map((u) => u.template);
-  if (talk.parts.some((p) => p.speaker && !crew.includes(p.speaker))) return;
-  const state = story.resolve(s.story);
-  return { ...talk, parts: talk.parts.filter((p) => matches(p.guard, state)) };
+export function exchange(s: Session, id: string) {
+  const talk = story.data.banter.find((page) => page.id === id);
+  return talk ? boardBanterLines(talk, story.resolve(s.story)) : [];
 }

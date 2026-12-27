@@ -1,4 +1,4 @@
-import { loadCampaign, type Route, type Page, type Screen } from "@yarnomancy/campaign";
+import { loadCampaign, matches, type Route, type Page, type Screen } from "@yarnomancy/campaign";
 import file from "./homeomorph.yarn";
 import { levelIds } from "./levels";
 
@@ -7,6 +7,31 @@ export const names: Record<string, string> = Object.fromEntries(
   Object.entries(story.data.cast).map(([id, p]) => [id, p.name])
 );
 export const level = (mission: number, state: Route = []) => story.level(levelIds[mission], state);
+
+export interface BanterLine {
+  speaker: string;
+  text: string;
+}
+
+export function boardBanterLines(page: Page, state: Route): BanterLine[] {
+  const visible = page.parts.filter((part) => matches(part.guard, state));
+  if (visible.length < 1 || visible.length > 2) return [];
+  const lines = visible.flatMap((part) =>
+    part.kind === "line" && part.speaker && part.text
+      ? [{ speaker: part.speaker, text: part.text }]
+      : []
+  );
+  return lines.length === visible.length &&
+    new Set(lines.map((line) => line.speaker)).size === lines.length
+    ? lines
+    : [];
+}
+
+export function chooseBoardBanter(context: Parameters<typeof story.banter>[0]) {
+  const state = story.resolve(context.state);
+  const banter = file.data.banter.filter((page) => boardBanterLines(page, state).length > 0);
+  return loadCampaign({ ...file, data: { ...file.data, banter } }).banter(context);
+}
 export function briefing(mission: number, state: Route = []) {
   const parts = story
     .stage(levelIds[mission], "briefing", state)

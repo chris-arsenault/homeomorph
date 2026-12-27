@@ -1,92 +1,148 @@
-import { useMemo } from "react";
-import { endOutlook, freeOrder } from "../game/outlook";
-import { FieldGuide } from "./FieldGuide";
-import { workHint } from "../game/objectives";
-import { Portrait } from "./Portrait";
-import { core, getAbility, isPassive } from "../game/abilities";
-import { WalkVoice } from "./Story";
+import { useLayoutEffect, useMemo, useRef } from "react";
 import { isWalk } from "../content/levels";
+import { story } from "../content/story";
+import { core, getAbility } from "../game/abilities";
+import { actionCost } from "../game/actions";
+import { alive, movement, same, unitAt } from "../game/board";
 import { forecastIntents } from "../game/intents";
-import { actionCost, transition } from "../game/actions";
-import { alive, movement, same, tileAt } from "../game/board";
-import type { Action, Battle, Command, Point, Session, Unit } from "../game/types";
+import { workHint } from "../game/objectives";
+import { endOutlook, freeOrder } from "../game/outlook";
+import type { Battle, Command, Difficulty, Point, Session, Unit } from "../game/types";
+import { UnitArt } from "./art/UnitArt";
+import { abilitySlots, availableOrders, unitState } from "./boardOrders";
+import { Portrait } from "./Portrait";
+import type { useBoardOrders } from "./useBoardOrders";
 
-const baseActions: readonly [Action, string, string][] = [
-  ["move", "Move", "Choose a highlighted tile. You can stop on a numbered objective or beside it."],
-  ["strike", "Strike", "Attack a standing enemy in range and line of sight."],
-  ["interact", "Interact", "Choose a numbered objective on your tile or next to you."],
-  ["guard", "Guard", "Reduce the next damaging strike by 1. Guard does not stack."],
-  ["assist", "Assist", "Heal an adjacent ally and clear restraint."],
-];
-interface Props {
-  session: Session;
-  battle: Battle;
-  action: Action;
-  target: Point;
-  onAction: (action: Action) => void;
-  onCommand: (command: Command) => void;
-}
+type Orders = ReturnType<typeof useBoardOrders>;
 
-const terrain: Record<string, string> = {
-  "#": "Wall",
-  ".": "Floor",
-  c: "Cover · incoming damage −1",
-  "+": "Turn threshold",
-};
-function Inspection({ battle, target }: Readonly<{ battle: Battle; target: Point }>) {
-  const units = battle.units.filter((unit) => same(unit.position, target));
-  const objective = battle.objectives.find((entry) => same(entry.position, target));
+function UnitInspection({ unit, battle }: Readonly<{ unit: Unit; battle: Battle }>) {
+  const cast = Object.keys(story.data.cast).find((id) => story.data.cast[id].name === unit.name);
+  const portrait = story.character(unit.template)?.portrait ? unit.template : cast;
   return (
-    <div className="inspection">
-      <h3>
-        Tile {target.x}, {target.y} · {terrain[tileAt(battle, target)]}
-      </h3>
-      {units.map((unit) => (
-        <div key={unit.id}>
-          <strong>{unit.name}</strong>
-          <p>
-            {unit.vitality}/{unit.maximumVitality} vitality · Armor {unit.armor} · Power{" "}
-            {unit.power} · Range {unit.range} · Move {movement(unit)}
-          </p>
-          <p>
-            {unit.surrendered ? "Surrendered" : unit.conditions.join(", ") || "No conditions"}
-            {unit.guard ? " · Guard" : ""}
-          </p>
-        </div>
-      ))}
-      {objective && (
-        <p>
-          {objective.name}: {objective.progress}/{objective.needed}
-        </p>
+    <div className="unit-inspection">
+      {portrait && story.character(portrait)?.portrait ? (
+        <Portrait id={portrait} />
+      ) : (
+        <span className="inspection-sprite" aria-hidden="true">
+          <UnitArt template={unit.template} />
+        </span>
       )}
+      <div>
+        <strong>{unit.name}</strong>
+        <p>
+          {unit.vitality}/{unit.maximumVitality} HP · {unitState(unit, battle.activeId)}
+        </p>
+        <p>
+          Armor {unit.armor} · Power {unit.power} · Range {unit.range} · Move {movement(unit)}
+        </p>
+        {(unit.conditions.length > 0 || unit.guard > 0) && (
+          <p>{[...unit.conditions, ...(unit.guard ? ["Guard"] : [])].join(" · ")}</p>
+        )}
+      </div>
     </div>
   );
 }
 
-const abilityActions: Action[] = ["core1", "core2", "skill1", "skill2", "skill3"];
-
-function readiness(unit: Unit) {
-  if (!alive(unit)) return "Down";
-  return unit.ready ? "Ready" : "Acted";
+function inspectedUnit(battle: Battle, target: Point) {
+  return unitAt(battle, target) ?? battle.units.find((unit) => same(unit.position, target));
 }
 
-function EndPreview({ battle, session }: Pick<Props, "battle" | "session">) {
-  const { changes, outcome } = useMemo(
-    () => endOutlook(battle, session.difficulty),
-    [battle, session.difficulty]
-  );
-  if (!changes.length) return null;
+export function TileActions({
+  battle,
+  difficulty,
+  target,
+  actor,
+  onCommand,
+  onClose,
+}: Readonly<{
+  battle: Battle;
+  difficulty: Difficulty;
+  target: Point;
+  actor: Unit | null;
+  onCommand: (command: Command) => void;
+  onClose: () => void;
+}>) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useLayoutEffect(() => dialog.current?.showModal(), []);
+  const choices = actor ? availableOrders({ battle, difficulty, actor }, target) : [];
+  const unit = inspectedUnit(battle, target);
+  const task = battle.objectives.find((objective) => same(objective.position, target));
+  function close() {
+    dialog.current?.close();
+    onClose();
+  }
   return (
-    <div className={`end-preview ${outcome}`} role="status">
-      <strong>If you end now</strong>
-      {changes.map((change) => (
-        <div key={change}>{change}</div>
+    <dialog
+      className="tile-actions"
+      ref={dialog}
+      aria-labelledby="tile-actions-heading"
+      onCancel={(event) => {
+        event.preventDefault();
+        close();
+      }}
+    >
+      <header>
+        <h2 id="tile-actions-heading">{task?.name ?? `Tile ${target.x}, ${target.y}`}</h2>
+        <button type="button" onClick={close}>
+          Close
+        </button>
+      </header>
+      {unit && <UnitInspection unit={unit} battle={battle} />}
+      {choices.map(({ command, label, cost, description, preview }) => (
+        <button
+          key={command.action}
+          type="button"
+          className="context-order"
+          title={description}
+          onClick={() => {
+            close();
+            onCommand(command);
+          }}
+        >
+          <strong>{label}</strong>
+          <span>{cost} AP</span>
+          <small>{preview.message}</small>
+        </button>
       ))}
+      {choices.length === 0 && <p>No available actions here.</p>}
+    </dialog>
+  );
+}
+
+function EndActivation({
+  battle,
+  difficulty,
+  onCommand,
+}: Readonly<{
+  battle: Battle;
+  difficulty: Difficulty;
+  onCommand: (command: Command) => void;
+}>) {
+  const { changes, outcome } = useMemo(() => endOutlook(battle, difficulty), [battle, difficulty]);
+  return (
+    <div className="end-order">
+      {changes.length > 0 && (
+        <div className={`end-preview ${outcome}`}>
+          <strong>If you end now</strong>
+          {changes.map((change) => (
+            <div key={change}>{change}</div>
+          ))}
+        </div>
+      )}
+      <button className="primary" type="button" onClick={() => onCommand({ type: "end" })}>
+        End activation{battle.ap > 0 && ` (−${battle.ap} AP)`}
+      </button>
     </div>
   );
 }
 
-function CrewPicker({ battle, onCommand }: Pick<Props, "battle" | "onCommand">) {
+function CrewPicker({
+  battle,
+  onCommand,
+}: Readonly<{
+  battle: Battle;
+  onCommand: (command: Command) => void;
+}>) {
   return (
     <div className="crew-list">
       {battle.units
@@ -95,20 +151,12 @@ function CrewPicker({ battle, onCommand }: Pick<Props, "battle" | "onCommand">) 
           <button
             type="button"
             key={unit.id}
-            disabled={
-              Boolean(battle.activeId) ||
-              !unit.ready ||
-              !alive(unit) ||
-              battle.outcome !== "playing"
-            }
+            disabled={!unit.ready || !alive(unit)}
             onClick={() => onCommand({ type: "select", unitId: unit.id })}
           >
             <Portrait id={unit.template} />
             <strong>{unit.name}</strong>
-            <span>
-              {!isWalk(battle.mission) && `${unit.vitality}/${unit.maximumVitality} HP · `}
-              {readiness(unit)}
-            </span>
+            <span>{unitState(unit, battle.activeId)}</span>
           </button>
         ))}
     </div>
@@ -117,152 +165,105 @@ function CrewPicker({ battle, onCommand }: Pick<Props, "battle" | "onCommand">) 
 
 function Reaction({ before, after }: Readonly<{ before: Battle; after: Battle }>) {
   if (after.outcome === "won") return <strong>Completes the mission</strong>;
-  const actor = after.units.find((unit) => unit.id === after.activeId)!;
-  const help = workHint(after, actor);
+  const actor = after.units.find((unit) => unit.id === after.activeId);
   const current = forecastIntents(before)[0];
   const next = forecastIntents(after)[0];
   if (
-    !current ||
-    (current.intent.unitId === next?.intent.unitId && current.description === next.description)
+    current &&
+    (current.intent.unitId !== next?.intent.unitId || current.description !== next.description)
   )
-    return help ? <p>{help}</p> : null;
-  return (
-    <p className="hostile">
-      {next ? `Next · ${next.name} — ${next.description}` : "No enemy left to act."}
-    </p>
-  );
+    return (
+      <p className="hostile">
+        {next ? `Next · ${next.name} — ${next.description}` : "No enemy left to act."}
+      </p>
+    );
+  return actor ? <p>{workHint(after, actor)}</p> : null;
 }
 
-function ActiveActions({
-  session,
-  battle,
-  action,
-  target,
-  onAction,
-  onCommand,
-  actor,
-}: Props & { actor: Unit }) {
-  const command: Command = { type: "act", action, target };
-  const preview = transition(battle, command, session.difficulty);
-  const walk = isWalk(battle.mission);
-  const options = [
-    ...baseActions.filter(([id]) => !walk || id === "move" || id === "interact"),
-    ...abilityActions.flatMap((id): [Action, string, string][] => {
-      const item = getAbility(actor, id);
-      if (walk && item?.id !== "traverse") return [];
-      return item && !isPassive(item) ? [[id, item.name, item.description]] : [];
-    }),
-  ];
-  const selected = options.find(([id]) => id === action) ?? baseActions[0];
-  const free = useMemo(() => freeOrder(battle, session.difficulty), [battle, session.difficulty]);
-  const spent = battle.ap === 0 && !free;
+function OrderPreview({ battle, orders }: Readonly<{ battle: Battle; orders: Orders }>) {
+  const { preview, order, actor } = orders;
+  if (!preview || !order || !actor || (battle.ap === 0 && !preview.legal)) return null;
   return (
-    <>
-      <div className="action-options" role="group" aria-label="Choose action">
-        {options.map(([id, name, description]) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={id === action}
-            title={description}
-            disabled={battle.ap === 0 ? id !== free : actionCost(actor, id) > battle.ap}
-            onClick={() => onAction(id)}
-          >
-            {name} <small>{actionCost(actor, id)} AP</small>
-          </button>
-        ))}
-      </div>
-      <div className="order">
-        <div className={preview.legal ? "preview legal" : "preview"} aria-live="polite">
-          <p>
-            {spent
-              ? "Both points spent. End this activation to continue."
-              : previewHint(preview, action, actor, target)}
-          </p>
-          {preview.legal && <Reaction before={battle} after={preview.state} />}
-        </div>
-        <EndPreview battle={battle} session={session} />
-        <div className="commit">
-          {!spent && (
-            <button
-              className="primary"
-              type="button"
-              disabled={!preview.legal}
-              onClick={() => onCommand(command)}
-            >
-              Confirm {selected[1]}
-            </button>
-          )}
-          <button
-            type="button"
-            className={spent ? "primary" : ""}
-            onClick={() => onCommand({ type: "end" })}
-          >
-            End activation{battle.ap > 0 && ` (−${battle.ap} AP)`}
-          </button>
-        </div>
-      </div>
-      {!spent && <p className="action-description">{selected[2]}</p>}
-    </>
+    <div className={preview.legal ? "preview legal" : "preview"}>
+      {preview.legal && <strong>{actionCost(actor, order.action)} AP</strong>}
+      <p>{preview.message}</p>
+      {preview.legal && <Reaction before={battle} after={preview.state} />}
+    </div>
   );
-}
-
-function previewHint(
-  preview: { legal: boolean; message: string },
-  action: Action,
-  actor: Unit,
-  target: Point
-) {
-  if (
-    !preview.legal &&
-    action === "move" &&
-    actor.position.x === target.x &&
-    actor.position.y === target.y
-  )
-    return `${actor.name} can move up to ${movement(actor)} tiles for 1 AP.`;
-  return preview.message;
 }
 
 function SkillReference({ actor }: Readonly<{ actor: Unit }>) {
-  const passives = abilityActions
-    .map((id) => getAbility(actor, id))
-    .filter((item) => item && isPassive(item));
+  const skills = abilitySlots.slice(2).flatMap((id) => getAbility(actor, id) ?? []);
   return (
     <details>
-      <summary>Core kit and passive skills</summary>
-      {[...core[actor.template], ...passives].map((item) => (
-        <p key={item!.name}>
-          <strong>{item!.name}:</strong> {item!.description}
+      <summary>Skills</summary>
+      {[...core[actor.template], ...skills].map((item) => (
+        <p key={item.name}>
+          <strong>{item.name}:</strong> {item.description}
         </p>
       ))}
     </details>
   );
 }
 
-export function ActionPanel(props: Props) {
-  const { battle, target, onCommand } = props;
-  const actor = battle.units.find((unit) => unit.id === battle.activeId);
+function ActivationControls({
+  battle,
+  difficulty,
+  actor,
+  orders,
+}: Readonly<{ battle: Battle; difficulty: Difficulty; actor: Unit; orders: Orders }>) {
+  const free = useMemo(() => freeOrder(battle, difficulty), [battle, difficulty]);
+  return (
+    <>
+      <OrderPreview battle={battle} orders={orders} />
+      <EndActivation battle={battle} difficulty={difficulty} onCommand={orders.command} />
+      <button
+        className="tile-actions-mode"
+        type="button"
+        aria-pressed={orders.selectingTile}
+        onClick={orders.chooseTile}
+      >
+        {orders.selectingTile ? "Choose a tile" : "Tile actions"}
+        {free && !orders.selectingTile && " · free order available"}
+      </button>
+      {!isWalk(battle.mission) && <SkillReference actor={actor} />}
+    </>
+  );
+}
+
+export function ActionPanel({
+  session,
+  battle,
+  orders,
+}: Readonly<{
+  session: Session;
+  battle: Battle;
+  orders: Orders;
+}>) {
+  const { actor, target } = orders;
+  const unit = inspectedUnit(battle, target) ?? actor;
+  const task = battle.objectives.find((objective) => same(objective.position, target));
+  const walk = isWalk(battle.mission);
   return (
     <section className="panel action-panel" aria-labelledby="action-heading">
-      <WalkVoice session={props.session} battle={battle} target={target} />
-      {actor && !isWalk(battle.mission) && <Portrait id={actor.template} />}
-      <p className="eyebrow">Crew Seven</p>
       <h2 id="action-heading">
-        {actor ? actor.name + " · " + battle.ap + " AP" : "Choose a crew member"}
+        {actor ? `${actor.name} · ${battle.ap} AP` : "Choose a crew member"}
       </h2>
-      {actor ? (
-        <ActiveActions {...props} actor={actor} />
-      ) : (
-        <>
-          <CrewPicker battle={battle} onCommand={onCommand} />
-          <FieldGuide battle={battle} />
-        </>
+      {unit && <UnitInspection unit={unit} battle={battle} />}
+      {task && !walk && (
+        <p className="tile-objective">
+          {task.name} · {task.progress}/{task.needed}
+        </p>
       )}
-      {!isWalk(battle.mission) && (
-        <>
-          <Inspection battle={battle} target={target} />
-          {actor && <SkillReference actor={actor} />}
-        </>
+      {actor ? (
+        <ActivationControls
+          battle={battle}
+          difficulty={session.difficulty}
+          actor={actor}
+          orders={orders}
+        />
+      ) : (
+        <CrewPicker battle={battle} onCommand={orders.command} />
       )}
     </section>
   );

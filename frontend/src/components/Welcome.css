@@ -57,41 +57,20 @@ body:has(.welcome) .save-status:empty {
     inset 0 0 0 3px #092226,
     inset 0 0 0 5px;
 }
-.welcome .difficulty-picker {
-  font-size: 0.92rem;
-  padding: 0.7rem 0 0;
-  min-inline-size: 0;
-  border: none;
-  margin: 2.2rem 0 0.9rem;
+.welcome-actions {
+  display: grid;
+  gap: 0.55rem;
+  margin-bottom: 1.4rem;
 }
-.welcome .difficulty-picker legend {
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
-  padding: 0;
-  font-size: 0.74rem;
-  font-weight: 700;
-  color: var(--nacre);
-}
-.welcome .difficulty-picker p {
-  margin: 0.8rem 0 0;
-  color: #e1e8dd;
-  line-height: 1.5;
-}
-.welcome .difficulty-picker summary {
-  font-size: 0.85rem;
-  color: #e6ece4;
-}
-.welcome .difficulty-picker button {
+.welcome .new-campaign {
+  width: 100%;
+  min-height: 54px;
+  padding-inline: 1.35rem;
+  text-align: left;
   background: #0c2427e5;
   border-color: #869f95;
 }
-.welcome .difficulty-picker button[aria-pressed="true"] {
-  background: #204943;
-  border: 2px solid var(--nacre);
-  color: var(--nacre);
-  font-weight: 700;
-}
-.welcome .difficulty-picker button:hover {
+.welcome .new-campaign:hover {
   background: #305655;
 }
 .welcome .deploy-button {
@@ -133,13 +112,6 @@ body:has(.welcome) .save-status:empty {
   }
   .welcome .eyebrow {
     font-size: 0.65rem;
-  }
-  .welcome .difficulty-picker {
-    margin-top: 1.4rem;
-  }
-  .welcome .difficulty-options button {
-    font-size: 0.9rem;
-    padding: 0.45rem;
   }
   body:has(.welcome) .app-bar {
     padding: 0.35rem 0.5rem;

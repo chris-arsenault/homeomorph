@@ -8,6 +8,7 @@ import { enemies } from "../content/enemies";
 import { encounters } from "../content/encounters";
 import { skillChoices } from "../content/skills";
 import { deploy, restart } from "../game/campaign";
+import { isRadio, restoreRadio } from "../game/radio";
 import type { Session } from "../game/types";
 
 type Check = (value: unknown) => boolean;
@@ -96,7 +97,8 @@ const battle = shape({
   reinforcementsArrived: bool,
   pressure: number(0, 20),
   outcome: oneOf(["playing", "won", "lost"]),
-  log: array(text, 60),
+  storyEvents: (value) => value === undefined || number(0, Number.MAX_SAFE_INTEGER)(value),
+  log: array((value) => text(value) || shape({ radio: array(text) })(value), 60),
 });
 const difficulty = shape({
   name: oneOf(["Story", "Standard", "Exacting", "Custom"]),
@@ -275,6 +277,9 @@ function validateSession(session: Session) {
   // restore the current objective names in both the active and rewind states.
   for (const snapshot of snapshots) {
     snapshot.route = session.story;
+    restoreRadio(snapshot);
+    if (snapshot.storyEvents === undefined)
+      snapshot.storyEvents = snapshot.log.filter(isRadio).length;
     snapshot.objectives.forEach((task, index) => {
       const source = level(session.mission, session.story).objective(task.id);
       task.name = source.text!;

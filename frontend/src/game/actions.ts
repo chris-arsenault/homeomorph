@@ -1,4 +1,4 @@
-import { eventCall, radioCall } from "./radio";
+import { eventCall, logText, radioCall } from "./radio";
 import { level } from "../content/story";
 import { isHold, optionalDeadline, prerequisite, work } from "./objectives";
 import { getAbility, applyAbility, restoreAlly } from "./abilities";
@@ -129,13 +129,19 @@ export function transition(source: Battle, command: Command, difficulty: Difficu
     if (command.type === "select") message = select(state, command.unitId);
     else if (command.type === "end") {
       endActivation(state, difficulty);
-      message = state.log.slice(source.log.length).join(" ");
+      message = state.log
+        .slice(source.log.length)
+        .map((line) => logText(state, line))
+        .join(" ");
     } else message = act(state, command.action, command.target, difficulty);
     updateTethers(state);
     const arrival = revealEnemies(source, state);
     const calls = announcements(source, state, arrival);
     if (arrival) message += " Opponents enter and declare their plans.";
-    state.log.splice(state.log.length - 1, 0, ...calls);
+    if (calls.length) {
+      state.log.splice(state.log.length - 1, 0, { radio: calls });
+      state.storyEvents++;
+    }
     state.log = state.log.slice(-60);
     return { state, legal: true, message };
   } catch (error) {
@@ -174,5 +180,5 @@ function announcements(source: Battle, state: Battle, arrival?: string) {
     calls.push(eventCall(state, "surrender"));
   if (state.outcome !== source.outcome)
     calls.push(eventCall(state, state.outcome === "won" ? "success" : "failure"));
-  return calls.filter((line): line is string => !!line);
+  return calls.flatMap((call) => call?.radio ?? []);
 }

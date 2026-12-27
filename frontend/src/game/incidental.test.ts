@@ -13,28 +13,44 @@ function firstMove(seed: number) {
   const command = { type: "act", action: "move", target: { x: 2, y: 2 } } as const;
   const next = dispatch(selected, command);
   expect(next.battle).toEqual(transition(selected.battle!, command, start.difficulty).state);
+  expect(next.chatter).toEqual({});
   return next;
 }
-it("keeps the draw through reload, rewind and retry, independent of combat", () => {
-  const moved = firstMove(7);
-  expect(exchange(moved)).toBeDefined();
-  const [fixed, random] = markers(moved);
+it("keeps the quiet activation draw through reload, rewind and retry", () => {
+  const quiet = dispatch(firstMove(7), { type: "end" });
+  const lines = exchange(quiet, quiet.chatter[0]);
+  expect(lines.length).toBeGreaterThan(0);
+  expect(lines.length).toBeLessThanOrEqual(2);
+  expect(new Set(lines.map((line) => line.speaker)).size).toBe(lines.length);
+  const [fixed, random] = markers(quiet);
   expect(fixed.page.game.site).toBe("notice");
-  const found = inspect(moved, random.page.id);
-  expect(found.battle).toBe(moved.battle);
+  const found = inspect(quiet, random.page.id);
+  expect(found.battle?.storyEvents).toBe(quiet.battle!.storyEvents + 1);
   expect(inspect(found, random.page.id)).toBe(found);
   const restored = parseSession(JSON.stringify(found));
   expect(restored).toEqual(found);
   const retry = deploy(restart(rewind(restored)));
-  expect(retry.chatter).toEqual(moved.chatter);
-  expect(retry.placements).toEqual(moved.placements);
+  expect(retry.chatter).toEqual(quiet.chatter);
+  expect(retry.placements).toEqual(quiet.placements);
   expect(markers(retry)).toEqual([fixed]);
   expect(story.journal([], [], retry.found)).toContainEqual(random.page);
 });
 it("varies both draws across campaigns", () => {
-  const runs = Array.from({ length: 12 }, (_, i) => firstMove(i));
+  const runs = Array.from({ length: 12 }, (_, i) => dispatch(firstMove(i), { type: "end" }));
   expect(new Set(runs.map((s) => s.chatter[0])).size).toBeGreaterThan(1);
   expect(new Set(runs.map((s) => markers(s)[1].page.id)).size).toBeGreaterThan(1);
+});
+it("stays quiet after a radio event in the same activation even through reload", () => {
+  const work = dispatch(firstMove(7), { type: "act", action: "interact", target: { x: 3, y: 2 } });
+  expect(work.battle!.storyEvents).toBeGreaterThan(work.checkpoint!.storyEvents);
+  const resumed = parseSession(JSON.stringify(work));
+  expect(dispatch(resumed, { type: "end" }).chatter).toEqual({});
+});
+
+it("stays quiet if the activation produced a discovery", () => {
+  const moved = firstMove(7);
+  const found = inspect(moved, markers(moved)[0].page.id);
+  expect(dispatch(found, { type: "end" }).chatter).toEqual({});
 });
 it("only offers eligible crew, conditions, levels and milestones", () => {
   const base = { level: levelIds[0], completed: [], state: [], found: [] };

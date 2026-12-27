@@ -17,8 +17,7 @@
 .mission-header h1,
 .panel h2,
 .panel p,
-.mission-header p,
-.inspection h3 {
+.mission-header p {
   margin: 0;
 }
 .mission-header h1 {
@@ -34,7 +33,7 @@
 }
 .tactical-layout {
   display: grid;
-  grid-template-columns: minmax(230px, 1fr) minmax(530px, 2.48fr) minmax(280px, 1.2fr);
+  grid-template-columns: minmax(210px, 0.9fr) minmax(528px, 3fr) minmax(220px, 1fr);
   grid-template-areas: "mission board commands";
   gap: 0.85rem;
   align-items: start;
@@ -56,21 +55,6 @@
 .board-key span:nth-child(2) {
   color: var(--focus);
 }
-.status-message {
-  margin: 0;
-  line-height: 1.45;
-  text-align: center;
-  color: var(--nacre);
-}
-.record {
-  color: var(--muted);
-  font-size: 0.82rem;
-}
-.action-log {
-  line-height: 1.65;
-  max-height: 18rem;
-  overflow: auto;
-}
 .action-panel,
 .outcome {
   grid-area: commands;
@@ -87,77 +71,81 @@
   font-size: 1.08rem;
   margin-bottom: 0.65rem;
 }
-.panel p,
-.inspection {
+.panel p {
   color: var(--muted);
   line-height: 1.5;
 }
-.panel strong,
-.inspection h3 {
+.panel strong {
   color: var(--ink);
 }
 .panel p + p,
 .panel button + p {
   margin-top: 0.65rem;
 }
-.action-panel .eyebrow {
-  color: var(--nacre);
-  margin-bottom: 0.2rem;
-}
-.crew-list,
-.action-options,
-.commit {
+.crew-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.35rem;
-}
-.crew-list,
-.action-options,
-.order {
   margin-bottom: 0.85rem;
 }
-.crew-list button,
-.action-options button {
+.crew-list button {
   padding: 0.5rem;
   text-align: left;
 }
-.crew-list span,
-.action-options small {
-  font-size: 0.72rem;
-  color: var(--muted);
-}
 .crew-list span {
   display: block;
+  color: var(--muted);
+  font-size: 0.72rem;
+  text-transform: capitalize;
+}
+.unit-inspection {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  align-items: start;
+  gap: 0.55rem;
+  padding-block: 0.65rem;
+  border-block: 1px solid var(--line);
+  font-size: 0.8rem;
+}
+.unit-inspection .portrait,
+.inspection-sprite {
+  width: 3rem;
+  min-height: 3rem;
+}
+.inspection-sprite {
+  display: grid;
+  place-items: center;
+  background: var(--deep);
+  border-radius: 5px;
+}
+.inspection-sprite svg {
+  width: 100%;
+}
+.unit-inspection p {
+  margin: 0;
+  color: var(--muted);
+}
+.unit-inspection p + p {
   margin-top: 0.2rem;
 }
-.action-options button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.25rem;
-  font-weight: 600;
+.panel .tile-objective {
+  margin-top: 0.45rem;
+  color: var(--focus);
 }
-.action-options button[aria-pressed="true"] {
-  color: var(--nacre);
-  border-left-width: 4px;
+.end-order .primary,
+.tile-actions-mode {
+  width: 100%;
 }
-.action-options small {
-  white-space: nowrap;
-  font-weight: 400;
-}
-.commit button {
-  padding: 0.4rem;
-  font-size: 0.82rem;
-}
-.commit button:only-child {
-  grid-column: 1/-1;
+.tile-actions-mode {
+  margin-top: 0.45rem;
 }
 .preview {
   padding: 0.65rem;
   margin-bottom: 0.5rem;
   border-left: 3px solid var(--line);
   background: var(--deep);
-  min-height: 4rem;
+  margin-top: 0.65rem;
+  font-size: 0.82rem;
 }
 .preview.legal {
   border-color: var(--nacre);
@@ -170,24 +158,8 @@
 .panel .pressure {
   color: var(--rescue);
 }
-.action-description,
-.inspection,
 .action-panel details {
   font-size: 0.82rem;
-}
-.inspection {
-  margin-top: 1rem;
-  border-top: 1px solid var(--line);
-  padding-top: 0.7rem;
-}
-.inspection h3 {
-  font-size: 0.84rem;
-}
-.inspection p + p {
-  margin-top: 0;
-}
-.inspection blockquote {
-  margin: 0.75rem 0;
 }
 .mission-sidebar {
   grid-area: mission;
@@ -277,7 +249,7 @@
 @media (max-width: 1110px) {
   .tactical-layout {
     grid-template-areas: "board commands" "mission mission";
-    grid-template-columns: minmax(530px, 2fr) minmax(270px, 1fr);
+    grid-template-columns: minmax(528px, 2fr) minmax(220px, 1fr);
   }
   .mission-sidebar {
     grid-template-columns: repeat(3, 1fr);
@@ -286,7 +258,7 @@
 }
 @media (max-width: 870px) {
   .tactical-layout {
-    grid-template-areas: "board" "commands" "mission";
+    grid-template-areas: "board" "commands" "notes" "mission";
     grid-template-columns: minmax(0, 1fr);
   }
   .tactical-game {
@@ -298,11 +270,8 @@
   .board-scroll {
     grid-area: board;
   }
-  .board-key,
-  .status-message,
-  .record {
-    grid-column: 1;
-    order: 5;
+  .board-notes {
+    grid-area: notes;
   }
   .mission-sidebar {
     grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
@@ -320,21 +289,7 @@
     padding: 0.45rem;
   }
   .action-panel {
-    display: flex;
-    flex-direction: column;
     padding: 0.75rem;
-  }
-  .order {
-    order: -1;
-  }
-  .action-panel .eyebrow {
-    display: none;
-  }
-  .preview {
-    min-height: 0;
-  }
-  .commit button {
-    font-size: 0.9rem;
   }
 }
 @media (max-width: 515px) {
@@ -357,7 +312,7 @@
     font-size: 0.8rem;
   }
   .tactical-layout {
-    grid-template-areas: "hint" "board" "commands" "mission";
+    grid-template-areas: "hint" "board" "commands" "notes" "mission";
     gap: 0.45rem;
   }
 }
@@ -375,13 +330,6 @@
     margin-right: 0.3rem;
   }
 }
-.action-panel > .portrait {
-  width: 2.7rem;
-  float: right;
-}
-.action-options {
-  clear: both;
-}
 .end-preview {
   font-size: 0.83rem;
   color: var(--rescue);
@@ -396,15 +344,6 @@
 .field-finds button {
   margin: 0.25rem;
 }
-.crew-talk {
-  padding: 0.55rem 0.9rem;
-  background: var(--panel);
-}
-.crew-talk summary {
-  cursor: pointer;
-  color: var(--nacre);
-}
-.crew-talk .speech {
-  font-size: 0.9rem;
-  margin-block: 0.3rem;
+.read-briefing {
+  margin-top: 0.6rem;
 }

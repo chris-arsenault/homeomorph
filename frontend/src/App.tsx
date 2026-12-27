@@ -1,17 +1,19 @@
 import { Journal } from "./components/Journal";
 import { Narrative } from "./components/Narrative";
-import { useLayoutEffect, useState } from "react";
-import { Briefing, Ending, Welcome } from "./components/CampaignFlow";
+import { useLayoutEffect, useRef, useState } from "react";
+import { Briefing, DifficultyPicker, Ending, Welcome } from "./components/CampaignFlow";
 import { Sound } from "./components/Sound";
 import { TacticalGame } from "./components/TacticalGame";
 import { useCampaign } from "./components/useCampaign";
-import { newSession } from "./game/campaign";
+import { difficulties, newSession } from "./game/campaign";
 import { start as startReading } from "./game/progression";
 import { isEpisodePaused, releasedMissionCount } from "./game/release";
 import type { Difficulty, Session } from "./game/types";
 import { exportSession } from "./storage/saves";
 import { parseSession } from "./storage/validate";
 import "./App.css";
+
+type PendingCampaign = { kind: "new" | "restart" } | { kind: "import"; saved: Session };
 
 function EpisodeEnd() {
   return (
@@ -50,13 +52,21 @@ function Screen({
 
 interface ToolProps {
   session: Session | null;
+  savedSession: Session | null;
   loading: boolean;
   onImport: (file: File | undefined) => Promise<void>;
   onNew: () => void;
   storageMessage: string;
 }
 
-function CampaignTools({ session, loading, onImport, onNew, storageMessage }: ToolProps) {
+function CampaignTools({
+  session,
+  savedSession,
+  loading,
+  onImport,
+  onNew,
+  storageMessage,
+}: ToolProps) {
   const paused = session && isEpisodePaused(session.mission);
   const journalAvailable =
     !paused ||
@@ -72,8 +82,8 @@ function CampaignTools({ session, loading, onImport, onNew, storageMessage }: To
       <Sound session={paused ? null : session} />
       <nav aria-label="Campaign tools">
         {journalAvailable && <Journal session={session} person={null} />}
-        {session && (
-          <button type="button" onClick={() => exportSession(session)}>
+        {savedSession && (
+          <button type="button" onClick={() => exportSession(savedSession)}>
             Export save
           </button>
         )}
@@ -114,50 +124,70 @@ function CampaignTools({ session, loading, onImport, onNew, storageMessage }: To
 }
 
 function Confirmation({
-  title,
-  description,
-  confirmLabel,
-  cancelLabel,
+  campaign,
+  hasSave,
   onConfirm,
   onCancel,
 }: Readonly<{
-  title: string;
-  description: string;
-  confirmLabel: string;
-  cancelLabel: string;
-  onConfirm: () => void;
+  campaign: PendingCampaign;
+  hasSave: boolean;
+  onConfirm: (difficulty: Difficulty) => void;
   onCancel: () => void;
 }>) {
-  return (
-    <section className="confirmation app-confirm" role="alertdialog" aria-label={title}>
-      <h2>{title}</h2>
-      <p>{description}</p>
-      <button type="button" onClick={onConfirm}>
-        {confirmLabel}
-      </button>
-      <button type="button" onClick={onCancel}>
-        {cancelLabel}
-      </button>
-    </section>
-  );
-}
-
-function EntryScreen({
-  loading,
-  session,
-  onChange,
-}: Readonly<{ loading: boolean; session: Session | null; onChange: (session: Session) => void }>) {
-  function start(difficulty: Difficulty) {
-    onChange(startReading(newSession(difficulty, crypto.getRandomValues(new Uint32Array(1))[0])));
+  const dialog = useRef<HTMLDialogElement>(null);
+  const cancel = useRef<HTMLButtonElement>(null);
+  const [difficulty, setDifficulty] = useState(difficulties[1]);
+  useLayoutEffect(() => {
+    dialog.current?.showModal();
+    cancel.current?.focus();
+  }, []);
+  const copy =
+    campaign.kind === "import"
+      ? {
+          title: "Import this campaign?",
+          description: `Sequence ${campaign.saved.mission + 1} · ${campaign.saved.completed.length} complete. This replaces current local progress.`,
+          confirm: "Use imported save",
+          cancel: "Cancel import",
+        }
+      : {
+          title: hasSave ? "Replace this campaign?" : "New campaign",
+          description: hasSave
+            ? "Export a save first if you want to keep it. The new campaign replaces local progress."
+            : null,
+          confirm: "Start new campaign",
+          cancel: hasSave ? "Keep current campaign" : "Cancel",
+        };
+  function dismiss() {
+    dialog.current?.close();
+    onCancel();
   }
-  if (loading)
-    return (
-      <main className="loading" role="status">
-        Reading local progress…
-      </main>
-    );
-  if (session) return <Screen session={session} onChange={onChange} />;
-  return <Welcome onStart={start} />;
+  function confirm() {
+    dialog.current?.close();
+    onConfirm(difficulty);
+  }
+  return (
+    <dialog
+      className="confirmation app-confirm"
+      ref={dialog}
+      role={copy.description ? "alertdialog" : "dialog"}
+      aria-labelledby="confirmation-title"
+      aria-describedby={copy.description ? "confirmation-description" : undefined}
+      onCancel={(event) => {
+        event.preventDefault();
+        dismiss();
+      }}
+    >
+      <h2 id="confirmation-title">{copy.title}</h2>
+      {copy.description && <p id="confirmation-description">{copy.description}</p>}
+      {campaign.kind === "new" && <DifficultyPicker value={difficulty} onChange={setDifficulty} />}
+      <button type="button" ref={cancel} onClick={dismiss}>
+        {copy.cancel}
+      </button>
+      <button type="button" onClick={confirm}>
+        {copy.confirm}
+      </button>
+    </dialog>
+  );
 }
 
 function useScreenFocus(session: Session | null) {
@@ -173,71 +203,69 @@ function useScreenFocus(session: Session | null) {
 
 function App() {
   const { session, setSession, loading, storageMessage, setStorageMessage } = useCampaign();
-  const [confirmNew, setConfirmNew] = useState(false);
-  const [pendingImport, setPendingImport] = useState<Session | null>(null);
-  useScreenFocus(session);
+  const [playing, setPlaying] = useState(false);
+  const [pendingCampaign, setPendingCampaign] = useState<PendingCampaign | null>(null);
+  const activeSession = playing ? session : null;
+  useScreenFocus(activeSession);
+  function enterCampaign(next: Session) {
+    setSession(next);
+    setPlaying(true);
+    setPendingCampaign(null);
+  }
   async function importFile(file: File | undefined) {
     if (!file) return;
     try {
       if (file.size > 2_000_000) throw new Error("This file is too large to be a Homeomorph save.");
-      setPendingImport(parseSession(await file.text()));
+      setPendingCampaign({ kind: "import", saved: parseSession(await file.text()) });
     } catch (error) {
       setStorageMessage(error instanceof Error ? error.message : "Could not import the save.");
     }
   }
-  function confirmImport() {
-    if (pendingImport) setSession(pendingImport);
-    setPendingImport(null);
+  function startNew(difficulty: Difficulty) {
+    const [seed] = crypto.getRandomValues(new Uint32Array(1));
+    enterCampaign(startReading(newSession(difficulty, seed)));
   }
-  function startNew() {
-    setSession(startReading(newSession(undefined, crypto.getRandomValues(new Uint32Array(1))[0])));
-    setConfirmNew(false);
+  function requestNew() {
+    setPendingCampaign({ kind: "new" });
   }
-  function openNew() {
-    setConfirmNew(true);
+  function restart() {
+    setPendingCampaign({ kind: "restart" });
   }
-  function cancelNew() {
-    setConfirmNew(false);
+  function resume() {
+    setPlaying(true);
   }
-  function cancelImport() {
-    setPendingImport(null);
+  function confirmCampaign(difficulty: Difficulty) {
+    if (!pendingCampaign) return;
+    if (pendingCampaign.kind === "import") enterCampaign(pendingCampaign.saved);
+    else startNew(difficulty);
+  }
+  function cancelConfirmation() {
+    setPendingCampaign(null);
   }
   return (
     <>
       <CampaignTools
-        session={session}
+        session={activeSession}
+        savedSession={session}
         loading={loading}
         onImport={importFile}
-        onNew={openNew}
+        onNew={restart}
         storageMessage={storageMessage}
       />
-      {confirmNew && (
+      {pendingCampaign && (
         <Confirmation
-          title="Replace this campaign?"
-          description="Export a save first if you want to keep it. The new campaign replaces local progress."
-          confirmLabel="Start new campaign"
-          cancelLabel="Keep current campaign"
-          onConfirm={startNew}
-          onCancel={cancelNew}
+          key={pendingCampaign.kind}
+          campaign={pendingCampaign}
+          hasSave={session !== null}
+          onConfirm={confirmCampaign}
+          onCancel={cancelConfirmation}
         />
       )}
-      {pendingImport && (
-        <Confirmation
-          title="Import this campaign?"
-          description={
-            "Sequence " +
-            (pendingImport.mission + 1) +
-            " · " +
-            pendingImport.completed.length +
-            " complete. This replaces current local progress."
-          }
-          confirmLabel="Use imported save"
-          cancelLabel="Cancel import"
-          onConfirm={confirmImport}
-          onCancel={cancelImport}
-        />
+      {activeSession ? (
+        <Screen session={activeSession} onChange={setSession} />
+      ) : (
+        <Welcome loading={loading} onContinue={session ? resume : null} onStart={requestNew} />
       )}
-      <EntryScreen loading={loading} session={session} onChange={setSession} />
     </>
   );
 }

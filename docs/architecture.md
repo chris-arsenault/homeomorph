@@ -65,6 +65,17 @@ visible pages together in authored order. Screens with comics use the wider read
 choices can reveal a response on the current screen or lead to the next authored screen.
 The briefing’s trailing mission material opens in tactical setup after the story screens.
 
+The tactical record stores authored radio cues by gameplay passage ID. Cues triggered by the
+same command display together in order, with the narration, speakers, and instructions supplied
+by the manuscript. The save reader restores legacy radio text to passage IDs when it exactly
+matches an authored cue. Mission story, completed visits, briefings and opened field finds
+share a reading panel below the board.
+
+Ambient exchanges are selected at the end of a movement activation only if it produced no
+story cues or discoveries. The battle and its rewind checkpoint count story events so that
+the quiet interval survives a save and reload. The campaign remembers heard exchanges. Their
+on-board speech bubbles are transient and show at most two speakers, one line per speaker.
+
 Each reading position keeps its authored screen ID and index. Earlier saves can recover their
 position from the placement and passage IDs when an authored break moves them to a new screen.
 Existing saves at tactical setup remain deployable. The interlude's mission index points to

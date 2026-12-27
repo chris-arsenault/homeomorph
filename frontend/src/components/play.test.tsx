@@ -2,7 +2,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
-import { story } from "../content/story";
+import { levelComics, story } from "../content/story";
 import { loadSession, saveSession } from "../storage/saves";
 import { declareIntents } from "../game/intents";
 import { continueStory, debrief, deploy, newSession } from "../game/campaign";
@@ -17,8 +17,7 @@ let root: Root;
 beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   localStorage.clear();
-  container = document.createElement("div");
-  document.body.append(container);
+  container = document.body.appendChild(document.createElement("div"));
   root = createRoot(container);
 });
 afterEach(async () => {
@@ -38,6 +37,10 @@ function button(text: string): HTMLButtonElement {
 async function click(text: string) {
   await act(async () => button(text).click());
 }
+async function resumeCampaign() {
+  await act(async () => root.render(<App />));
+  await click("Continue campaign");
+}
 async function readTo(text: string) {
   for (let i = 0; i < 20; i += 1) {
     if ([...container.querySelectorAll("button")].some((b) => b.textContent?.includes(text)))
@@ -55,31 +58,39 @@ function boardTile(x: number, y: number): HTMLButtonElement {
   return tile;
 }
 
+async function hoverTile(tile: HTMLButtonElement) {
+  await act(async () =>
+    tile.dispatchEvent(new PointerEvent("pointerover", { bubbles: true, pointerType: "mouse" }))
+  );
+}
+
 describe("playable browser controls", () => {
-  it("previews a move, requires confirmation, saves it and rewinds after a reload", async () => {
+  it("previews a move on hover, moves in one click and rewinds after a reload", async () => {
     await act(async () => root.render(<App />));
-    await click("Start campaign");
+    await click("New campaign");
+    await click("Start new campaign");
     expect(container.querySelector(".assignment, .comic-page")).toBeNull();
     await readTo("Prepare for the assignment");
-    const panels = [...container.querySelectorAll(".illustrated-reader .comic-page svg[role=img]")];
-    expect(panels.map((panel) => panel.getAttribute("viewBox"))).toEqual([
-      "0 0 50 50",
-      "50 0 50 50",
-      "0 50 50 50",
-      "50 50 50 50",
-    ]);
+    const panels = [
+      ...container.querySelectorAll(".illustrated-reader .comic-page svg[role=img] image"),
+    ];
+    expect(panels.map((panel) => panel.getAttribute("href"))).toEqual(
+      levelComics(0, [])[0].parts.map((part) => story.assets[part.art!])
+    );
     await click("Prepare for the assignment");
     await click("Begin Before the Turn");
     await click("Mara Ell");
     const tile = boardTile(3, 2);
-    await act(async () => tile.click());
+    await hoverTile(tile);
     expect((await loadSession())?.battle?.units[0].position).toEqual({ x: 1, y: 2 });
     expect(container.querySelector(".preview")?.textContent).toContain("moves to 3,2");
-    await click("Confirm Move");
+    await act(async () => tile.click());
     expect((await loadSession())?.battle?.units[0].position).toEqual({ x: 3, y: 2 });
     await act(async () => root.unmount());
     root = createRoot(container);
     await act(async () => root.render(<App />));
+    expect(container.querySelector(".welcome h1")).toHaveProperty("textContent", "Homeomorph");
+    await click("Continue campaign");
     expect(container.querySelector("#action-heading")?.textContent).toContain("1 AP");
     await click("Rewind activation");
     const save = await loadSession();
@@ -90,10 +101,9 @@ describe("playable browser controls", () => {
 
 it("collects a map find for the journal without an activation", async () => {
   await saveSession(deploy(newSession()));
-  await act(async () => root.render(<App />));
-  expect(container.querySelectorAll(".find-mark")).toHaveLength(2);
+  await resumeCampaign();
   await click("Inspect at");
-  expect(container.textContent).toContain("Depot chalkboard");
+  expect(container.querySelector(".mission-story")?.textContent).toContain("Depot chalkboard");
   expect((await loadSession())?.found).toHaveLength(1);
   await click("Journal");
   const tab = [...document.querySelectorAll("dialog button")].find((b) =>
@@ -108,14 +118,12 @@ describe("orchard truce", () => {
   it("offers a walk without combat preparation and lets the player revisit a voice", async () => {
     vi.spyOn(release, "isEpisodePaused").mockReturnValue(false);
     await saveSession({ ...newSession(), mission: 4, completed: [0, 1, 2, 3] });
-    await act(async () => root.render(<App />));
+    await resumeCampaign();
     expect(container.querySelector(".deployment-grid")).toBeNull();
     await click("Begin One Crossing");
     await click("Mara Ell");
-    expect(container.querySelector(".action-options")?.textContent).not.toContain("Strike");
     await act(async () => boardTile(3, 2).click());
-    await click("Confirm Move");
-    await click("Confirm Interact");
+    await act(async () => boardTile(4, 2).click());
     expect(container.querySelector(".walk-voice")?.textContent).toContain("Ari Tann");
     await click("End activation");
     await click("Visit Eni");
@@ -130,7 +138,7 @@ describe("episodic release", () => {
     const won = deploy({ ...newSession(), mission: 2, completed: [0, 1] });
     won.battle!.outcome = "won";
     await saveSession(debrief(won));
-    await act(async () => root.render(<App />));
+    await resumeCampaign();
     await readTo("Haul the officers in");
     const option = choices((await loadSession())!)[0];
     await click(option.text!);
@@ -158,14 +166,14 @@ describe("episodic release", () => {
 
     await act(async () => root.unmount());
     root = createRoot(container);
-    await act(async () => root.render(<App />));
+    await resumeCampaign();
     expect(container.querySelector("h1")?.textContent).toBe("To be continued");
     expect(await loadSession()).toEqual(parked);
 
     vi.spyOn(release, "isEpisodePaused").mockReturnValue(false);
     await act(async () => root.unmount());
     root = createRoot(container);
-    await act(async () => root.render(<App />));
+    await resumeCampaign();
     expect(container.textContent).toContain("The old kitchen under the Sway, that night");
     await readTo("Begin The Unreceived");
     expect((await loadSession())?.story).toEqual(parked.story);
@@ -175,7 +183,7 @@ describe("episodic release", () => {
   it("keeps a save from a later act intact while that act is unavailable", async () => {
     const later = deploy({ ...newSession(), mission: 4, completed: [0, 1, 2, 3] });
     await saveSession(later);
-    await act(async () => root.render(<App />));
+    await resumeCampaign();
     expect(container.querySelector("h1")?.textContent).toBe("To be continued");
     expect(container.querySelector(".deployment-grid, .board, .journal-button")).toBeNull();
     expect(await loadSession()).toEqual(later);
@@ -185,24 +193,22 @@ describe("episodic release", () => {
 describe("board actions", () => {
   it("selects on the board and offers an adjacent interaction without spending the second AP", async () => {
     await saveSession(deploy(newSession()));
-    await act(async () => root.render(<App />));
+    await resumeCampaign();
     await act(async () => boardTile(1, 2).click());
     expect((await loadSession())?.battle?.activeId).toBe("mara");
     await act(async () => boardTile(2, 2).click());
-    expect(container.querySelector(".move-route")).not.toBeNull();
-    await click("Confirm Move");
     const preview = (await loadSession())!.battle!;
     expect(preview.ap).toBe(1);
     expect(preview.objectives[0].progress).toBe(0);
     expect(preview.units.filter((u) => u.side === "enemy")).toHaveLength(0);
-    expect(boardTile(3, 2).getAttribute("aria-pressed")).toBe("true");
+    await hoverTile(boardTile(3, 2));
     expect(container.textContent).toContain("Opponents enter and declare their plans.");
-    await click("Confirm Interact");
+    await act(async () => boardTile(3, 2).click());
     const committed = (await loadSession())!.battle!;
     expect(committed.objectives[0].progress).toBe(1);
     expect(committed.units.filter((u) => u.side === "enemy")).toHaveLength(2);
     expect(committed.intents).toHaveLength(2);
-    expect(container.querySelector(".radio-call")?.textContent).toContain(
+    expect(container.querySelector(".mission-story")?.textContent).toContain(
       "You can win with both officers still standing."
     );
     await click("End activation");
@@ -218,23 +224,25 @@ describe("board actions", () => {
     officer.position = { x: 3, y: 2 };
     declareIntents(session.battle!);
     await saveSession(session);
-    await act(async () => root.render(<App />));
+    await resumeCampaign();
     expect(container.querySelector(".attack-route")).not.toBeNull();
     await act(async () => boardTile(1, 2).click());
-    await act(async () => boardTile(3, 2).click());
-    expect(button("Confirm Strike").disabled).toBe(false);
+    await hoverTile(boardTile(3, 2));
+    expect(container.querySelector(".unit-inspection")).toHaveProperty(
+      "textContent",
+      expect.stringContaining(officer.name)
+    );
     expect((await loadSession())?.battle?.units[4].vitality).toBe(officer.vitality);
-    await click("Confirm Strike");
+    await act(async () => boardTile(3, 2).click());
     expect((await loadSession())?.battle?.units[4].vitality).toBeLessThan(officer.vitality);
   });
 
   it("moves board focus with arrows without spending AP", async () => {
     await saveSession(newSession());
-    await act(async () => root.render(<App />));
+    await resumeCampaign();
     await click("Begin Before the Turn");
     await click("Mara Ell");
-    const tile = container.querySelector<HTMLButtonElement>('[aria-label^="1, 2:"]');
-    if (!tile) throw new Error("Missing tile");
+    const tile = boardTile(1, 2);
     await act(async () => {
       tile.focus();
       tile.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
@@ -242,22 +250,12 @@ describe("board actions", () => {
     expect(document.activeElement?.getAttribute("aria-label")).toMatch(/^2, 2:/);
     expect((await loadSession())?.battle?.ap).toBe(2);
   });
-
-  it("keeps progress when a new campaign is canceled", async () => {
-    await saveSession(newSession());
-    await act(async () => root.render(<App />));
-    await click("Begin Before the Turn");
-    await click("New campaign");
-    expect(container.querySelector('[role="alertdialog"]')).not.toBeNull();
-    await click("Keep current campaign");
-    expect((await loadSession())?.stage).toBe("battle");
-  });
 });
 
 describe("crew dossiers", () => {
   it("opens a specific worker’s notes from deployment without announcing a later defection", async () => {
     await saveSession(newSession());
-    await act(async () => root.render(<App />));
+    await resumeCampaign();
     expect(container.textContent).not.toContain("Nera Quill");
     const portrait = container.querySelector<HTMLButtonElement>(
       'button[aria-label="Dossier for Tarn Vey"]'
@@ -281,7 +279,7 @@ describe("illustrated crossings", () => {
       completed: [0],
       story: ["wall=opened"],
     });
-    await act(async () => root.render(<App />));
+    await resumeCampaign();
     expect(container.textContent).toContain("The flagship · Earlier that morning");
     await readTo("Begin Receiving Light");
     await click("Begin Receiving Light");
@@ -289,7 +287,7 @@ describe("illustrated crossings", () => {
   });
   it("keeps a selected crew member active while reading a journal entry", async () => {
     await saveSession(deploy(newSession()));
-    await act(async () => root.render(<App />));
+    await resumeCampaign();
     await click("Mara Ell");
     const before = await loadSession();
     await click("Journal");
@@ -308,7 +306,7 @@ describe("Yarnomancy screen progression", () => {
     const won = deploy({ ...newSession(), mission: 1, completed: [0] });
     won.battle!.outcome = "won";
     await saveSession({ ...won, stage: "debrief" });
-    await act(async () => root.render(<App />));
+    await resumeCampaign();
     expect(container.textContent).not.toContain("Tarn stows the wreck");
     await readTo("Hide the wreck for its lifting gear");
     await click("Hide the wreck for its lifting gear");
@@ -343,7 +341,7 @@ describe("Yarnomancy screen progression", () => {
         completed: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
         story: ["morning=stay"],
       });
-      await act(async () => root.render(<App />));
+      await resumeCampaign();
       expect(container.textContent).toContain("Before dawn.");
       expect(container.querySelector(".ending-accounts")).toBeNull();
       await click("Continue");
@@ -381,7 +379,7 @@ it("uses the campaign title on extra opening screens and route-aware briefing ad
   briefingPage.parts.push(guarded);
   try {
     await saveSession(start(newSession()));
-    await act(async () => root.render(<App />));
+    await resumeCampaign();
     expect(container.querySelector("h1")?.textContent).toBe("Homeomorph");
     expect(container.textContent).toContain("Prologue note.");
     await click("Continue");
@@ -389,8 +387,9 @@ it("uses the campaign title on extra opening screens and route-aware briefing ad
     root = createRoot(container);
     const battleSession = deploy({ ...newSession(), stage: "briefing", story: ["wall=opened"] });
     await saveSession(battleSession);
-    await act(async () => root.render(<App />));
-    expect(container.querySelector(".field-guide")?.textContent).toContain(
+    await resumeCampaign();
+    await click("Read briefing");
+    expect(container.querySelector(".mission-story")?.textContent).toContain(
       "Route-specific instruction."
     );
   } finally {

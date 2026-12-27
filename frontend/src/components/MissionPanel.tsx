@@ -1,23 +1,31 @@
 import { optionalDeadline } from "../game/objectives";
 import { ObjectiveNote, OngoingObjective } from "./FieldGuide";
 import { isWalk } from "../content/levels";
-import { briefing } from "../content/story";
 import { key, unitAt } from "../game/board";
 import { encounters } from "../content/encounters";
 import type { forecastIntents } from "../game/intents";
 import { displacement, shiftPoint } from "../game/turns";
-import { Finds } from "./Incidental";
-import type { Session, Battle, Difficulty, Point } from "../game/types";
+import type { markers } from "../game/incidental";
+import type { Battle, Difficulty, Point } from "../game/types";
 
 interface Props {
-  session: Session;
-  onChange: (s: Session) => void;
+  finds: ReturnType<typeof markers>;
+  onFind: (find: ReturnType<typeof markers>[number]) => void;
+  onReadBriefing: () => void;
   battle: Battle;
   difficulty: Difficulty;
   queue: ReturnType<typeof forecastIntents>;
   onLocate: (point: Point) => void;
 }
-export function MissionPanel({ session, onChange, battle, difficulty, queue, onLocate }: Props) {
+export function MissionPanel({
+  finds,
+  onFind,
+  onReadBriefing,
+  battle,
+  difficulty,
+  queue,
+  onLocate,
+}: Props) {
   const encounter = encounters[battle.mission];
   const cutoff = optionalDeadline(battle, difficulty);
   return (
@@ -48,37 +56,55 @@ export function MissionPanel({ session, onChange, battle, difficulty, queue, onL
           ))}
         </ul>
         <OngoingObjective battle={battle} difficulty={difficulty} />
+        <button className="read-briefing" type="button" onClick={onReadBriefing}>
+          Read briefing
+        </button>
       </section>
-      <Finds session={session} onChange={onChange} />
+      {finds.length > 0 && (
+        <section className="panel field-finds">
+          <h2>Field finds</h2>
+          {finds.map((find) => (
+            <button type="button" key={find.page.id} onClick={() => onFind(find)}>
+              ✧ Inspect at {find.coordinate}
+            </button>
+          ))}
+        </section>
+      )}
       {encounter.shiftRound > 0 && <Forecast battle={battle} difficulty={difficulty} />}
       {queue.length > 0 && (
         <IntentQueue battle={battle} difficulty={difficulty} queue={queue} onLocate={onLocate} />
       )}
-      <details className="panel briefing-notes">
-        <summary>Briefing &amp; controls</summary>
-        <p>{briefing(battle.mission, battle.route).brief}</p>
-        <p>{briefing(battle.mission, battle.route).instructions}</p>
-        {isWalk(battle.mission) ? (
-          <p>Select a completed visit to listen again.</p>
-        ) : (
-          <>
-            <p>
-              Interact from the marker or next to it. A standing partner within one tile of the
-              marker gives 2 progress instead of 1, even after acting. Optional work must finish
-              before the last required task.
-            </p>
-            <p>
-              Braced or trapped crew keep an occupied threshold open. Occupied reinforcement entries
-              delay arrival.
-            </p>
-          </>
-        )}
-        <p>
-          Arrows inspect tiles. Enter selects. Tab to the action panel to confirm or end an
-          activation. Rewind restores the start of the last activation.
-        </p>
-      </details>
+      <ControlGuide mission={battle.mission} />
     </aside>
+  );
+}
+
+function ControlGuide({ mission }: Readonly<{ mission: number }>) {
+  return (
+    <details className="panel briefing-notes">
+      <summary>Controls</summary>
+      {isWalk(mission) ? (
+        <p>Select a completed visit to listen again.</p>
+      ) : (
+        <>
+          <p>
+            Interact from the marker or next to it. A standing partner within one tile of the marker
+            gives 2 progress instead of 1, even after acting. Optional work must finish before the
+            last required task.
+          </p>
+          <p>
+            Braced or trapped crew keep an occupied threshold open. Occupied reinforcement entries
+            delay arrival.
+          </p>
+        </>
+      )}
+      <p>
+        Click a ready crew member to activate them. Click a tile to move, a nearby marker to
+        interact, or an opponent to strike. Right-click, press Shift+F10, or use Tile actions to
+        choose another order. Arrow keys inspect and Enter acts. Rewind restores the start of the
+        last activation.
+      </p>
+    </details>
   );
 }
 
@@ -112,7 +138,12 @@ function Forecast({ battle, difficulty }: Readonly<{ battle: Battle; difficulty:
   );
 }
 
-function IntentQueue({ battle, difficulty, queue, onLocate }: Omit<Props, "session" | "onChange">) {
+function IntentQueue({
+  battle,
+  difficulty,
+  queue,
+  onLocate,
+}: Pick<Props, "battle" | "difficulty" | "queue" | "onLocate">) {
   return (
     <section className="panel intent-panel">
       <h2>Enemy order</h2>

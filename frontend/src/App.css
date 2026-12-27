@@ -75,14 +75,15 @@
   flex: 1 1 10rem;
 }
 .app-confirm {
-  margin: 1rem;
+  width: min(28rem, calc(100% - 2rem));
+  margin: auto;
+  color: var(--ink);
 }
-.loading {
+.app-confirm::backdrop {
+  background: #06181abb;
+}
+.app-confirm .difficulty-options button {
   margin: 0;
-  padding: 40vh 5vw 0;
-  text-align: center;
-  color: var(--nacre);
-  font-size: 1.25rem;
 }
 .episode-end {
   display: grid;

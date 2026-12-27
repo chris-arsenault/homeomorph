@@ -71,6 +71,25 @@ function PageMeta({ page }: Readonly<{ page: Page }>) {
 
 type OptionControl = (part: Passage) => ReactNode;
 
+function renderParts(
+  parts: readonly Passage[],
+  dialogue: readonly Passage[],
+  option: OptionControl | null
+) {
+  const sides = dialogueSides(dialogue);
+  return parts.map((part) =>
+    part.kind === "option" ? (
+      option?.(part)
+    ) : (
+      <Writing key={part.id} part={part} side={sides.get(part.id) ?? "left"} />
+    )
+  );
+}
+
+export function WritingParts({ parts }: Readonly<{ parts: readonly Passage[] }>) {
+  return <>{renderParts(parts, parts, null)}</>;
+}
+
 function PageContent({
   page,
   option,
@@ -83,19 +102,14 @@ function PageContent({
   dialogue: readonly Passage[];
 }>) {
   if (page.layout === "Comic") return <Comic comic={page} />;
-  const sides = dialogueSides(dialogue);
   return (
     <section className={page.layout === "Dialogue" ? "conversation" : "story-page"}>
       <PageMeta page={page} />
-      {page.parts
-        .filter((part) => part.id !== heading?.id)
-        .map((part) =>
-          part.kind === "option" ? (
-            option?.(part)
-          ) : (
-            <Writing key={part.id} part={part} side={sides.get(part.id) ?? "left"} />
-          )
-        )}
+      {renderParts(
+        page.parts.filter((part) => part.id !== heading?.id),
+        dialogue,
+        option
+      )}
     </section>
   );
 }

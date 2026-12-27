@@ -33,8 +33,9 @@ Writers define how those outcomes follow from choices. Vite checks the bindings 
 
 ## Incidental content and saves
 
-Each new campaign draws a seed once. The first confirmed move of a combat mission can play
-an exchange among standing deployed crew. The crew channel is separate from objective calls.
+Each new campaign draws a seed once. A combat activation with movement can trigger an exchange
+among standing deployed crew when it ends without a story event. The board shows one line each
+from up to two speakers, and objective calls appear in the mission story panel.
 Each map has a field site. The depot also has a fixed notice. Local writing takes priority,
 then unlocked conditional material, then general discoveries. Inspecting a marked find
 costs no actions. The journal retains it. Missing one never prevents progression.

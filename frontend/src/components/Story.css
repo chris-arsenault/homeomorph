@@ -78,34 +78,45 @@
     gap: 0.85rem;
   }
 }
-.panel .walk-voice {
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--line);
-  gap: 0.8rem;
-}
-.panel .walk-voice .portrait {
-  width: 3.5rem;
-}
-.panel .walk-voice strong {
-  color: var(--focus);
-}
-.panel .walk-voice p {
-  margin-top: 0.35rem;
-  color: var(--ink);
-  font:
-    1.04rem/1.45 Georgia,
-    serif;
-}
-
-.radio-call {
+.mission-story {
   margin: 0.55rem 0;
-  padding: 0.5rem 0.8rem;
-  color: var(--ink);
-  background: linear-gradient(90deg, #342a20, transparent);
+  padding: 0.75rem 0.9rem;
+  background: var(--panel);
   border-left: 3px solid var(--focus);
-  font:
-    1rem/1.3 Georgia,
-    serif;
+}
+.mission-story header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 0.5rem;
+}
+.mission-story h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+.mission-story .speech {
+  font-size: 0.9rem;
+  margin-block: 0.35rem;
+}
+.mission-story .speech-portrait {
+  width: 2.8rem;
+  flex: none;
+}
+.mission-story .speech-portrait .portrait {
+  width: 100%;
+}
+.mission-story .speech-copy em {
+  margin-inline-start: 0.45em;
+  color: var(--muted);
+}
+.mission-story .speech[data-side="right"] {
+  flex-direction: row-reverse;
+}
+.mission-story .writing-instruction {
+  padding: 0.5rem 0.7rem;
+  color: var(--muted);
+  background: var(--deep);
 }
 .story-art {
   max-width: 100%;

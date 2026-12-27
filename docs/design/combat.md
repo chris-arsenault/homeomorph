@@ -28,7 +28,7 @@ whole activation.
 ## Deterministic resolution
 
 An attack is legal when range and line of sight permit it. There is no hit roll and no critical-hit
-roll. The preview shows exact vitality loss and conditions before confirmation.
+roll. Hovering or focusing a target shows exact vitality loss and conditions before acting.
 
 `damage = max(0, power - armor - cover - guard)`
 
@@ -122,5 +122,12 @@ fire, or permanent death. Each would add tuning surfaces without strengthening t
 - Rewind restores the whole activation-start snapshot, including ensuing enemy actions. Its budget
   remains outside that snapshot.
 
-All costs, ranges, status changes, and skill adaptations are shown in the playable action panel.
+Click or press Enter on a ready worker to activate them. During an activation, the board chooses
+the legal default for the tile. An opponent is a strike target, a nearby unfinished marker is an
+interaction target, and open ground is a movement target. A click commits the order previewed
+on hover or keyboard focus. Right-click, Shift+F10, or the Tile actions control opens the orders
+for a tile with their costs and effects. Tile actions also gives touch players a way to review
+an order before acting. Inspect a unit by hovering or focusing its tile.
+
+Action previews, contextual orders, and skill descriptions show costs, effects, and ranges.
 The current maps are compact encounters for testing these rules; final campaign pacing is unmeasured.

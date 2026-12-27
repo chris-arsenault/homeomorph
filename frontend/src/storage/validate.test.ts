@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { deploy, dispatch, newSession, rewind } from "../game/campaign";
-import { lastCall } from "../game/radio";
+import { eventCall, latestRadio, logText, radioParts } from "../game/radio";
 import { createUnit } from "../game/units";
 import { parseSession } from "./validate";
 
@@ -103,12 +103,19 @@ it("refreshes old task labels and rewinds the radio with the work", () => {
   const start = dispatch(deploy(newSession()), { type: "select", unitId: "mara" });
   const target = { x: 3, y: 2 };
   const moved = dispatch(start, { type: "act", action: "move", target });
-  expect(lastCall(moved.battle!)).toBeUndefined();
+  expect(latestRadio(moved.battle!)).toBeUndefined();
   const braced = dispatch(moved, { type: "act", action: "interact", target });
   const saved = JSON.stringify(braced).replaceAll("Brace the west rail", "Inspect the threshold");
   const loaded = parseSession(saved);
-  expect(loaded.battle!.log.some((line) => line.includes("grease these bolts"))).toBe(true);
-  expect(lastCall(loaded.battle!)).toContain("two officers");
+  const call = latestRadio(loaded.battle!)!;
+  expect(logText(loaded.battle!, call)).toContain("grease these bolts");
+  expect(logText(loaded.battle!, call)).toContain("two officers");
+  expect(
+    typeof call !== "string" &&
+      radioParts(loaded.battle!, call)
+        .slice(0, 3)
+        .map((part) => part.speaker)
+  ).toEqual(["tarn", "iven", "tarn"]);
   expect(loaded.battle!.intents).toHaveLength(2);
   expect(loaded.battle!.objectives[0]).toMatchObject({
     name: "Brace the west rail",
@@ -119,7 +126,16 @@ it("refreshes old task labels and rewinds the radio with the work", () => {
     name: "Brace the west rail",
     progress: 0,
   });
-  expect(lastCall(before.battle!)).toBeUndefined();
+  expect(latestRadio(before.battle!)).toBeUndefined();
   expect(before.battle!.units.filter((u) => u.side === "enemy")).toHaveLength(0);
   expect(before.battle!.intents).toHaveLength(0);
+});
+
+it("recovers the speaker turns from a matching legacy radio log", () => {
+  const session = deploy(newSession());
+  const battle = session.battle!;
+  const west = eventCall(battle, "west")!;
+  battle.log.push(`Radio · ${logText(battle, west)}`);
+  const loaded = parseSession(JSON.stringify(session));
+  expect(latestRadio(loaded.battle!)).toEqual(west);
 });

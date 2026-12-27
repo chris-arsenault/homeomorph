@@ -3,7 +3,7 @@ import { transition } from "./actions";
 import { deploy, difficulties, dispatch, newSession } from "./campaign";
 import { declareIntents } from "./intents";
 import { activeLock, deadline, optionalDeadline } from "./objectives";
-import { lastCall } from "./radio";
+import { latestRadio, logText } from "./radio";
 import { endOutlook } from "./outlook";
 import { createUnit } from "./units";
 
@@ -72,7 +72,7 @@ describe("the kitchen switch", () => {
     battle.units[1].ready = false;
     battle = transition(battle, { type: "end" }, standard).state;
     expect(battle.objectives[2].progress).toBe(1);
-    const firstCall = lastCall(battle);
+    const firstCall = logText(battle, latestRadio(battle)!);
     expect(firstCall).toContain(mission === 3 ? "hear you" : "First boat");
     battle.units[0].position = { x: 7, y: 7 };
     function finishRound() {
@@ -83,15 +83,15 @@ describe("the kitchen switch", () => {
     }
     finishRound();
     expect(battle.objectives[2].progress).toBe(1);
-    expect(lastCall(battle)).toBe(firstCall);
+    expect(logText(battle, latestRadio(battle)!)).toBe(firstCall);
     battle.units[1].position = { x: 8, y: 7 };
     finishRound();
     expect(battle.objectives[2].progress).toBe(2);
     expect(battle.outcome).toBe("playing");
-    expect(lastCall(battle)).toContain(mission === 3 ? "Pip" : "Second boat");
+    expect(logText(battle, latestRadio(battle)!)).toContain(mission === 3 ? "Pip" : "Second boat");
     if (mission === 7) {
       finishRound();
-      expect(lastCall(battle)).toContain("Three boats");
+      expect(logText(battle, latestRadio(battle)!)).toContain("Three boats");
     }
   });
   it("counts a defended round once after enemy actions, even with two speakers", () => {

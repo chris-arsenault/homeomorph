@@ -5,7 +5,6 @@ import { choices } from "../game/progression";
 import { reading } from "../game/reading";
 import { Journal } from "./Journal";
 import { Formation } from "./Formation";
-import { useState } from "react";
 import { campaign } from "../content/campaign";
 import { characters } from "../content/characters";
 
@@ -312,13 +311,20 @@ export function Ending({ session, onChange }: Props) {
   );
 }
 
-export function Welcome({ onStart }: Readonly<{ onStart: (difficulty: Difficulty) => void }>) {
+export function Welcome({
+  loading,
+  onContinue,
+  onStart,
+}: Readonly<{
+  loading: boolean;
+  onContinue: (() => void) | null;
+  onStart: () => void;
+}>) {
   const pages = story.opening([])[0].pages;
   const parts = pages[0].parts;
   const image = parts.find((p) => p.kind === "image");
   const copy = parts.filter((p) => p.kind === "interface");
   const title = parts.find((p) => p.kind === "heading");
-  const [difficulty, setDifficulty] = useState<Difficulty>(difficulties[1]);
 
   return (
     <main className="campaign-flow welcome">
@@ -326,15 +332,27 @@ export function Welcome({ onStart }: Readonly<{ onStart: (difficulty: Difficulty
       <section>
         <p className="eyebrow">{copy[0]?.text}</p>
         <h1>{title?.text}</h1>
+        <div className="welcome-actions">
+          {onContinue && (
+            <button className="primary deploy-button" type="button" onClick={onContinue}>
+              Continue campaign
+            </button>
+          )}
+          <button
+            className={onContinue ? "new-campaign" : "primary deploy-button"}
+            type="button"
+            disabled={loading}
+            onClick={onStart}
+          >
+            New campaign
+          </button>
+        </div>
+        {loading && <p role="status">Reading local progress…</p>}
         {copy.slice(1).map((p) => (
           <p key={p.id} className="briefing-text">
             {p.text}
           </p>
         ))}
-        <DifficultyPicker value={difficulty} onChange={setDifficulty} />
-        <button className="primary deploy-button" type="button" onClick={() => onStart(difficulty)}>
-          Start campaign
-        </button>
       </section>
     </main>
   );

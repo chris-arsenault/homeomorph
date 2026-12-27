@@ -56,6 +56,12 @@ export interface Objective {
   flag: string | null;
 }
 
+export interface RadioEntry {
+  radio: string[];
+}
+
+export type LogEntry = string | RadioEntry;
+
 export interface Battle {
   route: string[];
   mission: number;
@@ -70,7 +76,8 @@ export interface Battle {
   reinforcementsArrived: boolean;
   pressure: number;
   outcome: "playing" | "won" | "lost";
-  log: string[];
+  storyEvents: number;
+  log: LogEntry[];
 }
 
 export interface Difficulty {

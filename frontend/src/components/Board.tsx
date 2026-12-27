@@ -1,22 +1,33 @@
 import { useLayoutEffect, useRef } from "react";
 import type { KeyboardEvent } from "react";
+import type { BanterLine } from "../content/story";
 import { alive, key, same, tileAt, unitAt, WIDTH, HEIGHT, pathTo } from "../game/board";
 import { intentBlock } from "../game/intents";
-import type { Action, Battle, Intent, Point, Unit } from "../game/types";
+import type { Battle, Intent, Point, Unit } from "../game/types";
 import { useBoardFeedback } from "./art/useBoardFeedback";
 import { paint } from "./art/environment";
 import { UnitArt } from "./art/UnitArt";
+import { unitState } from "./boardOrders";
+import type { useBoardOrders } from "./useBoardOrders";
 import "./Board.css";
 
 interface Props {
   finds: string[];
+  banter: BanterLine | null;
   battle: Battle;
-  target: Point;
-  action: Action;
   intent: Intent | null;
-  reachable: Set<string>;
-  onTarget: (point: Point) => void;
-  onPick: (point: Point) => void;
+  orders: Pick<
+    ReturnType<typeof useBoardOrders>,
+    | "focus"
+    | "target"
+    | "order"
+    | "menuTile"
+    | "reachable"
+    | "setFocus"
+    | "setHover"
+    | "pick"
+    | "openMenu"
+  >;
 }
 const cells = Array.from({ length: WIDTH * HEIGHT }, (_, index) => ({
   x: index % WIDTH,
@@ -29,13 +40,6 @@ const terrain: Record<string, string> = {
   c: "cover, damage reduced by 1",
   "+": "Turn threshold",
 };
-
-function unitState(unit: Unit, activeId: Battle["activeId"]) {
-  if (unit.surrendered) return "surrendered";
-  if (!alive(unit)) return unit.kind === "human" ? "incapacitated" : "disabled";
-  if (unit.id === activeId) return "active";
-  return unit.ready ? "ready" : "acted";
-}
 
 function describeUnit(unit: Unit, activeId: Battle["activeId"]) {
   return [
@@ -105,10 +109,11 @@ function route(points: Point[]) {
   return points.map((p) => `${p.x + 0.5},${p.y + 0.5}`).join(" ");
 }
 
-function movementRoute({ battle, target, action, reachable }: Props) {
+function movementRoute({ battle, orders }: Props) {
+  const { target, order, reachable } = orders;
   const actor = battle.units.find((u) => u.id === battle.activeId);
   const move =
-    actor && action === "move" && reachable.has(key(target))
+    actor && order?.action === "move" && reachable.has(key(target))
       ? pathTo(battle, actor, target, WIDTH * HEIGHT)
       : null;
   return actor && move ? (
@@ -134,7 +139,8 @@ function Routes(props: Props) {
   );
 }
 
-function cellClasses({ target, reachable, intent, battle }: Props, point: Point) {
+function cellClasses({ orders, intent, battle }: Props, point: Point) {
+  const { target, reachable } = orders;
   const unit = unitAt(battle, point);
   return [
     "board-cell",
@@ -147,11 +153,77 @@ function cellClasses({ target, reachable, intent, battle }: Props, point: Point)
     .join(" ");
 }
 
+function tileButton(target: EventTarget | null) {
+  return target instanceof Element ? target.closest<HTMLButtonElement>(".board-cell") : null;
+}
+
+function bubbleEdge(x: number) {
+  if (x < 3) return "left";
+  return x > 8 ? "right" : "middle";
+}
+
+function BoardCells({
+  board,
+  banter,
+  onNavigate,
+}: Readonly<{
+  board: Props;
+  banter: (BanterLine & { position: Point }) | null;
+  onNavigate: (event: KeyboardEvent<HTMLButtonElement>) => void;
+}>) {
+  const { battle, finds } = board;
+  const { focus, setFocus, pick, menuTile } = board.orders;
+  return (
+    <>
+      {cells.map((point, index) => (
+        <button
+          key={key(point)}
+          type="button"
+          id={`tile-${key(point)}`}
+          data-index={index}
+          tabIndex={same(point, focus) ? 0 : -1}
+          className={cellClasses(board, point)}
+          aria-label={tileLabel(battle, point) + (finds.includes(key(point)) ? " Field find" : "")}
+          onKeyDown={onNavigate}
+          data-context={menuTile && same(point, menuTile) ? "" : undefined}
+          aria-pressed={same(point, focus)}
+          onClick={() => pick(point)}
+          onFocus={() => setFocus(point)}
+        >
+          {cellContent(battle, point)}
+          {banter && same(banter.position, point) && (
+            <span
+              className="banter-bubble"
+              data-edge={bubbleEdge(point.x)}
+              data-below={point.y < 2}
+              aria-hidden="true"
+            >
+              {banter.text}
+            </span>
+          )}
+          {finds.includes(key(point)) && <span className="find-mark">✧</span>}
+        </button>
+      ))}
+    </>
+  );
+}
+
 export function Board(props: Props) {
-  const { battle, target, onTarget, onPick } = props;
+  const { battle } = props;
+  const { setHover, openMenu } = props.orders;
+  const speaker = battle.units.find(
+    (unit) => unit.template === props.banter?.speaker && alive(unit)
+  );
+  const bubble = props.banter && speaker ? { ...props.banter, position: speaker.position } : null;
   const grid = useRef<HTMLDivElement>(null);
   useBoardFeedback(grid, battle);
   function navigate(event: KeyboardEvent<HTMLButtonElement>) {
+    const current = cells[Number(event.currentTarget.dataset.index)];
+    if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) {
+      event.preventDefault();
+      openMenu(current);
+      return;
+    }
     const arrows: Record<string, Point> = {
       ArrowLeft: { x: -1, y: 0 },
       ArrowRight: { x: 1, y: 0 },
@@ -161,7 +233,7 @@ export function Board(props: Props) {
     const offset = arrows[event.key];
     if (!offset) return;
     event.preventDefault();
-    const current = cells[Number(event.currentTarget.dataset.index)];
+    setHover(null);
     const x = current.x + offset.x;
     const y = current.y + offset.y;
     if (x >= 0 && x < WIDTH) grid.current?.querySelectorAll("button")[y * WIDTH + x]?.focus();
@@ -175,30 +247,25 @@ export function Board(props: Props) {
           className="board-grid"
           ref={grid}
           role="group"
-          aria-label="Tactical board. Arrow keys inspect tiles. Enter selects a crew member or target. Tab to confirm."
+          aria-label="Tactical board. Arrow keys inspect. Enter acts. Shift F10 opens tile actions."
+          onPointerLeave={() => setHover(null)}
+          onPointerOver={(event) => {
+            const tile = tileButton(event.target);
+            if (tile && event.pointerType !== "touch") setHover(cells[Number(tile.dataset.index)]);
+          }}
+          onContextMenu={(event) => {
+            const tile = tileButton(event.target);
+            if (!tile) return;
+            event.preventDefault();
+            tile.focus({ preventScroll: true });
+            openMenu(cells[Number(tile.dataset.index)]);
+          }}
         >
-          {cells.map((point, index) => (
-            <button
-              key={key(point)}
-              type="button"
-              id={`tile-${key(point)}`}
-              data-index={index}
-              tabIndex={same(point, target) ? 0 : -1}
-              className={cellClasses(props, point)}
-              aria-label={
-                tileLabel(battle, point) + (props.finds.includes(key(point)) ? " Field find" : "")
-              }
-              title={tileLabel(battle, point)}
-              onKeyDown={navigate}
-              aria-pressed={same(point, target)}
-              onClick={() => onPick(point)}
-              onFocus={() => onTarget(point)}
-            >
-              {cellContent(battle, point)}
-              {props.finds.includes(key(point)) && <span className="find-mark">✧</span>}
-            </button>
-          ))}
+          <BoardCells board={props} banter={bubble} onNavigate={navigate} />
         </div>
+        <span className="board-announcer" role="status">
+          {speaker && props.banter ? `${speaker.name}: ${props.banter.text}` : ""}
+        </span>
       </div>
     </div>
   );

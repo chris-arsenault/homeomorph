@@ -1,5 +1,5 @@
 import { eventCall } from "./radio";
-import { scatter, quietMove } from "./incidental";
+import { finishQuietActivation, scatter } from "./incidental";
 import { characters } from "../content/characters";
 import { deploymentPoints, encounters, mapTiles } from "../content/encounters";
 import { skillChoices } from "../content/skills";
@@ -164,29 +164,38 @@ export function deploy(session: Session): Session {
     reinforcementsArrived: false,
     pressure: 0,
     outcome: "playing",
+    storyEvents: 0,
     log: ["Round 1. Choose a ready crew member."],
   };
   finaleAssistance(battle, story.resolve(session.story));
   declareIntents(battle);
   const arrival = eventCall(battle, "enter");
-  if (arrival) battle.log.unshift(arrival);
+  if (arrival) {
+    battle.log.unshift(arrival);
+    battle.storyEvents++;
+  }
   return scatter({ ...session, stage: "battle", battle, checkpoint: null, rewindsUsed: 0 });
+}
+
+function recordVisit(session: Session, battle: Battle, command: Command) {
+  if (isWalk(session.mission) && command.type === "act" && command.action === "interact") {
+    const task = battle.objectives.find(
+      (entry) => entry.position.x === command.target.x && entry.position.y === command.target.y
+    );
+    const voice = task && account(session.mission, task.id, session.story);
+    if (voice) battle.log[battle.log.length - 1] = voice.line;
+  }
 }
 
 export function dispatch(session: Session, command: Command): Session {
   if (session.stage !== "battle" || !session.battle) return session;
   const result = transition(session.battle, command, session.difficulty);
   if (!result.legal) return session;
-  if (isWalk(session.mission) && command.type === "act" && command.action === "interact") {
-    const task = result.state.objectives.find(
-      (entry) => entry.position.x === command.target.x && entry.position.y === command.target.y
-    );
-    const voice = task && account(session.mission, task.id, session.story);
-    if (voice) result.state.log[result.state.log.length - 1] = voice.line;
-  }
+  recordVisit(session, result.state, command);
   const checkpoint =
     command.type === "select" ? structuredClone(session.battle) : session.checkpoint;
-  return quietMove({ ...session, battle: result.state, checkpoint }, command);
+  const next = { ...session, battle: result.state, checkpoint };
+  return command.type === "end" ? finishQuietActivation(session.battle, next) : next;
 }
 
 export function rewind(session: Session): Session {
