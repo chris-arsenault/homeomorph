@@ -8,16 +8,19 @@ export interface Site {
 // Only mark ordinary floor away from spawns, shifting thresholds and tasks.
 export function sites(mission: number): Site[] {
   const map = mapTiles(mission);
-  const { tasks, enemies } = encounters[mission];
-  const occupied = [...tasks, ...enemies];
+  const { tasks, enemies, passage } = encounters[mission];
+  const plates = encounters[mission].streets?.streets.flatMap((street) =>
+    street.kind === "plate" ? street.plates : []
+  );
+  const occupied = [...tasks, ...enemies, ...(plates ?? []).map((position) => ({ position }))];
   const floor = map.flatMap((row, y) =>
     [...row].flatMap((tile, x) =>
       tile === "." &&
       x >= 3 &&
-      x <= 8 &&
-      x !== 5 &&
+      x <= row.length - 4 &&
+      x !== passage.x &&
       y > 1 &&
-      y < 7 &&
+      y < map.length - 2 &&
       !occupied.some(({ position: p }) => p.x === x && p.y === y)
         ? [{ x, y }]
         : []

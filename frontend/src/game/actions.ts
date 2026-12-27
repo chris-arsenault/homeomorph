@@ -1,6 +1,11 @@
 import { eventCall, logText, radioCall } from "./radio";
 import { level } from "../content/story";
-import { isHold, optionalDeadline, prerequisite, work } from "./objectives";
+import { isWalk } from "../content/levels";
+import { attack } from "./attack";
+import { complete, contesting, destroyed, isHold, prerequisite, work } from "./objectives";
+import { rewardCrew } from "./rewards";
+import { syncStreets, visit } from "./streets";
+import { callWaves, settle, waveTrigger } from "./waves";
 import { getAbility, applyAbility, restoreAlly } from "./abilities";
 import {
   alive,
@@ -10,13 +15,21 @@ import {
   movement,
   pathTo,
   same,
-  strike,
   unitAt,
   visible,
   updateTethers,
 } from "./board";
-import { checkOutcome, endActivation, revealEnemies } from "./turns";
-import type { Action, Battle, Command, Difficulty, Point, Transition, Unit } from "./types";
+import { checkOutcome, endActivation } from "./turns";
+import type {
+  Action,
+  Battle,
+  Command,
+  Difficulty,
+  Objective,
+  Point,
+  Transition,
+  Unit,
+} from "./types";
 
 interface Context {
   battle: Battle;
@@ -26,25 +39,35 @@ interface Context {
 }
 type Handler = (context: Context) => string;
 
-function interactionTarget({ battle, actor, target, difficulty }: Context) {
+function interactionTarget({ battle, actor, target }: Context) {
   const objective = battle.objectives.find((entry) => same(entry.position, target));
   const range = actor.skills.includes("tarn-bypass") ? 2 : 1;
   if (!objective || distance(actor.position, target) > range)
     throw new Error(`Choose an objective within ${range} tile(s).`);
-  if (objective.progress >= objective.needed) throw new Error("This objective is complete.");
-  if (objective.optional && battle.round > optionalDeadline(battle, difficulty))
-    throw new Error("This optional opportunity has closed.");
-  if (isHold(battle, objective))
-    throw new Error("Hold this tile or a neighboring tile at round end. No interaction needed.");
+  if (complete(objective)) throw new Error("This objective is complete.");
+  if (objective.failed) throw new Error("This opportunity has gone.");
   const first = prerequisite(battle, objective);
   if (first) throw new Error(`Complete ${first.name} first.`);
+  requireHandsOn(objective);
+  const [blocker] = contesting(battle, objective);
+  if (blocker) throw new Error(`${blocker.name} blocks this marker. Move or defeat them first.`);
   return objective;
+}
+
+function requireHandsOn(objective: Objective) {
+  if (isHold(objective))
+    throw new Error("Hold this tile or a neighboring tile at round end. No interaction needed.");
+  if (objective.kind === "defeat") throw new Error("Defeat the marked opponents.");
+  if (objective.kind === "protect") throw new Error("Keep opponents away from this.");
+  if (objective.kind === "escort" && objective.progress > 0)
+    throw new Error("It is already moving. Clear the line ahead.");
 }
 
 function interact(context: Context): string {
   const { battle, actor } = context;
   const objective = interactionTarget(context);
   actor.used.push("turn-interact");
+  if (objective.kind === "visit") return visit(battle, objective, actor);
   return work(battle, objective, actor);
 }
 
@@ -62,8 +85,7 @@ const handlers: Partial<Record<Action, Handler>> = {
     if (!defender || defender.side === actor.side) throw new Error("Choose a standing enemy.");
     if (distance(actor.position, target) > actor.range || !visible(battle, actor.position, target))
       throw new Error("Target is out of range or behind a wall.");
-    actor.used.push("turn-strike");
-    return strike(battle, actor, defender);
+    return attack(battle, actor, defender);
   },
   guard: ({ actor }) => {
     actor.guard = 1;
@@ -135,9 +157,11 @@ export function transition(source: Battle, command: Command, difficulty: Difficu
         .join(" ");
     } else message = act(state, command.action, command.target, difficulty);
     updateTethers(state);
-    const arrival = revealEnemies(source, state);
-    const calls = announcements(source, state, arrival);
-    if (arrival) message += " Opponents enter and declare their plans.";
+    const before = source.incoming.length;
+    advanceFight(source, state, difficulty);
+    const calls = announcements(source, state);
+    if (state.incoming.length > before && state.outcome === "playing")
+      message += ` Opponents on the way: round ${state.incoming[state.incoming.length - 1].round}.`;
     if (calls.length) {
       state.log.splice(state.log.length - 1, 0, { radio: calls });
       state.storyEvents++;
@@ -153,14 +177,24 @@ export function transition(source: Battle, command: Command, difficulty: Difficu
   }
 }
 
+function advanceFight(source: Battle, state: Battle, difficulty: Difficulty) {
+  if (isWalk(state.mission)) syncStreets(state);
+  else {
+    rewardCrew(source, state);
+    callWaves(source, state, difficulty);
+    settle(state, difficulty);
+  }
+  checkOutcome(state, difficulty);
+}
+
 export function objectiveSummary(battle: Battle): string {
   if (battle.outcome === "lost") {
-    if (battle.pressure >= 8) return "The stabilization lock reached full pressure.";
     if (!battle.units.some((unit) => unit.side === "crew" && alive(unit)))
       return "All four crew members were incapacitated.";
-    if (battle.objectives.some((o) => isHold(battle, o) && o.progress < o.needed))
-      return "Too few rounds left to hold the line. Keep a worker on or beside marker 3 at round end.";
-    return "The deadline passed with unfinished objectives.";
+    const lost = destroyed(battle);
+    if (lost) return `${lost.name}: destroyed. Keep opponents from standing beside it.`;
+    if (isWalk(battle.mission)) return "The ferry sailed before everyone was aboard.";
+    return "Pressure reached its limit. Stop the engineers to stop the clock.";
   }
   if (battle.outcome === "won")
     return (
@@ -168,14 +202,22 @@ export function objectiveSummary(battle: Battle): string {
         .debrief[0]?.pages.flatMap((p) => p.parts)
         .find((p) => p.kind === "aftermath")?.text ?? "Mission complete."
     );
-  return "Complete the required objectives. Fighting is optional; incapacitation is reversible.";
+  return "Win the ground each objective stands on. Finishing one brings the next wave.";
 }
 
-function announcements(source: Battle, state: Battle, arrival?: string) {
+function announcements(source: Battle, state: Battle) {
   const calls = [radioCall(source, state)];
-  if (arrival) calls.push(eventCall(state, arrival));
+  for (const key of state.called.slice(source.called.length)) {
+    const trigger = waveTrigger(state.mission, key);
+    if (trigger) calls.push(eventCall(state, trigger));
+  }
   if (
-    state.units.some((u, i) => u.side === "enemy" && u.surrendered && !source.units[i]?.surrendered)
+    state.units.some(
+      (u) =>
+        u.side === "enemy" &&
+        u.surrendered &&
+        !source.units.some((old) => old.id === u.id && old.surrendered)
+    )
   )
     calls.push(eventCall(state, "surrender"));
   if (state.outcome !== source.outcome)

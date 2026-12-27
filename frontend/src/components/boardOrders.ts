@@ -50,7 +50,7 @@ export function availableOrders({ battle, difficulty, actor }: OrderContext, tar
   const basic = basicOrders.filter(([id]) => !walk || id === "move" || id === "interact");
   const skills = abilitySlots.flatMap((id): [Action, string, string][] => {
     const ability = getAbility(actor, id);
-    if (!ability || isPassive(ability) || (walk && ability.id !== "traverse")) return [];
+    if (!ability || isPassive(ability) || walk) return [];
     return [[id, ability.name, ability.description]];
   });
   return [...basic, ...skills].flatMap(([action, label, description]) => {

@@ -21,15 +21,15 @@ export function eventCall(battle: Battle, trigger: string) {
 
 export function radioCall(before: Battle, after: Battle) {
   if (isWalk(after.mission)) return;
-  const task = after.objectives.find(
-    (objective, index) => objective.progress > before.objectives[index].progress
-  );
-  if (!task) return;
-  return entry(
-    level(after.mission, after.route)
-      .objective(task.id)
-      .onProgress(task.progress, task.progress === task.needed)
-  );
+  const story = level(after.mission, after.route);
+  const parts = after.objectives.flatMap((task, index) => {
+    const old = before.objectives[index].progress;
+    // Several steps can land at once. Play each authored step in order.
+    return Array.from({ length: Math.max(0, task.progress - old) }, (_, n) => old + n + 1).flatMap(
+      (step) => [...story.objective(task.id).onProgress(step, step === task.needed)]
+    );
+  });
+  return entry(parts.filter((part, i) => parts.findIndex((p) => p.id === part.id) === i));
 }
 
 export function radioParts(battle: Battle, call: RadioEntry) {

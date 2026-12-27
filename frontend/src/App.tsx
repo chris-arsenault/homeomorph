@@ -28,7 +28,7 @@ function Screen({
   session,
   onChange,
 }: Readonly<{ session: Session; onChange: (session: Session) => void }>) {
-  if (isEpisodePaused(session.mission)) return <EpisodeEnd />;
+  if (isEpisodePaused(session)) return <EpisodeEnd />;
   if (session.stage === "briefing" && !session.reading)
     return <Briefing session={session} onChange={onChange} />;
   if (["briefing", "debrief", "interlude", "opening", "introduction"].includes(session.stage))
@@ -67,11 +67,11 @@ function CampaignTools({
   onNew,
   storageMessage,
 }: ToolProps) {
-  const paused = session && isEpisodePaused(session.mission);
+  const paused = session && isEpisodePaused(session);
   const journalAvailable =
     !paused ||
     (session.mission === releasedMissionCount &&
-      session.stage === "interlude" &&
+      (session.stage === "introduction" || session.stage === "briefing") &&
       session.page === 0);
   return (
     <header className="app-bar">

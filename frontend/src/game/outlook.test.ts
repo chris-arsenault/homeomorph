@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { optionalDeadline } from "./objectives";
 import { transition } from "./actions";
 import { deploy, difficulties, dispatch, newSession } from "./campaign";
 import { declareIntents } from "./intents";
@@ -21,8 +20,9 @@ function finalDefense() {
   battle.units[0].position = battle.objectives[2].position;
   battle.units = [
     battle.units[0],
-    createUnit("retrieval-officer", "one", { x: 8, y: 7 }),
-    createUnit("retrieval-officer", "two", { x: 10, y: 7 }),
+    // Both shoot from two tiles away, so neither contests the marker.
+    createUnit("retrieval-officer", "one", { x: 11, y: 7 }),
+    createUnit("retrieval-officer", "two", { x: 13, y: 5 }),
   ];
   declareIntents(battle);
   return battle;
@@ -37,14 +37,14 @@ describe("activation forecast", () => {
     const forecast = endOutlook(battle, standard);
     expect(battle).toEqual(before);
     const actual = transition(battle, { type: "end" }, standard).state;
-    expect(actual.units[0].vitality).toBe(3);
+    expect(actual.units[0].vitality).toBe(1);
     expect(actual.round).toBe(4);
     expect(actual.outcome).toBe("won");
     expect(forecast.outcome).toBe(actual.outcome);
     expect(forecast.changes).toEqual([
-      "Mara Ell · 8 → 3 HP, marked",
-      "Ferries across · 3/3 rounds",
-      "Defense complete",
+      "Mara Ell · 8 → 1 HP, marked",
+      `${battle.objectives[2].name} · 3/3`,
+      "Mission complete",
     ]);
   });
 
@@ -59,7 +59,7 @@ describe("activation forecast", () => {
 
   it("warns of a full lock before another crew member can act", () => {
     const battle = finalDefense();
-    battle.units[1] = createUnit("lock-engineer", "engineer", { x: 8, y: 7 });
+    battle.units[1] = createUnit("lock-engineer", "engineer", { x: 12, y: 7 });
     battle.units.push(createUnit("iven", "iven", { x: 2, y: 1 }));
     battle.pressure = 7;
     declareIntents(battle);
@@ -78,10 +78,5 @@ describe("activation forecast", () => {
     expect(freeOrder(battle, standard)).toBe("skill3");
     actor.used.push("turn-gone");
     expect(freeOrder(battle, standard)).toBeNull();
-  });
-
-  it("caps optional time at the last playable round on Story", () => {
-    const battle = deploy({ ...newSession(), mission: 1 }).battle!;
-    expect(optionalDeadline(battle, difficulties[0])).toBe(7);
   });
 });

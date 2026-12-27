@@ -1,4 +1,5 @@
 import { alive, condition, damage, distance, open, same, strike, visible } from "./board";
+import { findTask, sabotage, vulnerable } from "./objectives";
 import type { Battle, Intent, Unit } from "./types";
 export { declareIntents } from "./planning";
 
@@ -7,6 +8,11 @@ export function intentBlock(battle: Battle, intent: Intent): string | null {
   if (!enemy || !alive(enemy)) return "incapacitated or surrendered";
   if (enemy.conditions.includes("jammed")) return "jammed";
   if (intent.path.some((point) => !open(battle, point, enemy.id))) return "declared path blocked";
+  if (intent.action === "sabotage") {
+    const task = findTask(battle, intent.targetId);
+    if (!task || !vulnerable(battle, task)) return "nothing left to damage";
+    return distance(intent.destination, task.position) > 1 ? "target moved away" : null;
+  }
   if (intent.action !== "strike") return null;
   return targetBlock(battle, intent, enemy);
 }
@@ -42,14 +48,11 @@ function commandBonus(battle: Battle, enemy: Unit): number {
     : 0;
 }
 
-export function describeIntent(battle: Battle, intent: Intent): string {
-  const enemy = battle.units.find((unit) => unit.id === intent.unitId);
-  const blocked = intentBlock(battle, intent);
-  if (blocked) return `Guard (${blocked})`;
-  if (intent.action === "lock") return "Channel lock: +1 pressure (failure at 8)";
-  if (!enemy) return "Guard";
-  if (intent.action === "guard")
-    return `Move to ${intent.destination.x},${intent.destination.y}; Guard: reduce next damaging strike by 1`;
+function moveText(enemy: Unit, { destination }: Intent) {
+  return same(enemy.position, destination) ? "" : `Move to ${destination.x},${destination.y}; `;
+}
+
+function describeStrike(battle: Battle, intent: Intent, enemy: Unit) {
   const target = battle.units.find((unit) => unit.id === intent.targetId);
   if (!target) return "Guard";
   const afterMove = { ...enemy, position: intent.destination };
@@ -57,12 +60,49 @@ export function describeIntent(battle: Battle, intent: Intent): string {
     target.vitality,
     damage(battle, afterMove, target, commandBonus(battle, afterMove))
   );
-  const move = same(enemy.position, intent.destination)
-    ? ""
-    : `Move to ${intent.destination.x},${intent.destination.y}; `;
   const status = enemy.template === "restraint-drone" ? "; Restrained" : "; Marked";
   const applies = loss > 0 && ["restraint-drone", "retrieval-officer"].includes(enemy.template);
-  return `${move}${target.name}: −${loss} vitality${applies ? status : ""}`;
+  return `${moveText(enemy, intent)}${target.name}: −${loss} vitality${applies ? status : ""}`;
+}
+
+function describeSabotage(battle: Battle, intent: Intent, enemy: Unit) {
+  const task = findTask(battle, intent.targetId)!;
+  return `${moveText(enemy, intent)}Sabotage · ${task.name}: ${task.integrity} → ${task.integrity - 1} integrity`;
+}
+
+function describeGuard({ destination: { x, y } }: Intent, enemy: Unit) {
+  if (enemy.assignment === "flee")
+    return `Carry it to ${enemy.exit!.x},${enemy.exit!.y}; now at ${x},${y}`;
+  const action = same(enemy.position, { x, y }) ? "Stay here" : `Move to ${x},${y}`;
+  return `${action}; Guard: reduce next damaging strike by 1`;
+}
+
+export function describeIntent(battle: Battle, intent: Intent): string {
+  const enemy = battle.units.find((unit) => unit.id === intent.unitId);
+  const blocked = intentBlock(battle, intent);
+  if (blocked) return `Guard (${blocked})`;
+  if (!enemy) return "Guard";
+  switch (intent.action) {
+    case "lock":
+      return "Channel lock: +1 pressure";
+    case "sabotage":
+      return describeSabotage(battle, intent, enemy);
+    case "guard":
+      return describeGuard(intent, enemy);
+    default:
+      return describeStrike(battle, intent, enemy);
+  }
+}
+
+/** Runners who reach their exit take the prize with them. */
+function escape(battle: Battle, enemy: Unit) {
+  if (enemy.assignment !== "flee" || !enemy.exit || !same(enemy.position, enemy.exit)) return false;
+  const task = findTask(battle, enemy.goal);
+  if (task) task.failed = true;
+  battle.units = battle.units.filter((unit) => unit.id !== enemy.id);
+  battle.intents = battle.intents.filter((intent) => intent.unitId !== enemy.id);
+  battle.log.push(`${enemy.name} gets away. ${task?.name ?? "The chance"} is lost.`);
+  return true;
 }
 
 export function resolveEnemy(battle: Battle, enemy: Unit): void {
@@ -77,9 +117,14 @@ export function resolveEnemy(battle: Battle, enemy: Unit): void {
     return;
   }
   enemy.position = intent.destination;
+  if (escape(battle, enemy)) return;
+  if (intent.action === "sabotage") {
+    battle.log.push(sabotage(battle, enemy, findTask(battle, intent.targetId)!));
+    return;
+  }
   if (intent.action === "lock") {
     battle.pressure += 1;
-    battle.log.push(`${enemy.name}: lock pressure +1 (${battle.pressure}/8).`);
+    battle.log.push(`${enemy.name}: lock pressure +1 (now ${battle.pressure}).`);
     return;
   }
   const target = battle.units.find((unit) => unit.id === intent.targetId);

@@ -4,31 +4,36 @@ import { encounters } from "./encounters";
 import { sites } from "./sites";
 import { characters } from "./characters";
 
+const arrivals = (index: number) => encounters[index].waves.flatMap((wave) => wave.trigger ?? []);
+
 function checkBoard(parts: Passage[], index: number) {
-  const { tasks, enemyArrival } = encounters[index];
-  for (const task of tasks) {
+  for (const task of encounters[index].tasks) {
     const found = parts.filter((p) => p.game?.key === task.id);
     if (found.length !== 1 || found[0].kind !== (task.optional ? "optional" : "objective"))
       throw Error("Invalid objective " + levelIds[index] + "/" + task.id);
   }
+  checkUnbound(parts, index);
+  checkEvents(parts, index);
+}
+function checkUnbound(parts: Passage[], index: number) {
+  const { tasks } = encounters[index];
   for (const p of parts.filter((p) => ["objective", "optional"].includes(p.kind))) {
     if (!tasks.some((t) => t.id === p.game?.key) || p.guard)
       throw Error("Unbound or conditional objective " + p.id);
   }
-  if (enemyArrival && !parts.some((p) => p.game?.trigger === enemyArrival.trigger))
-    throw Error("Missing arrival event " + enemyArrival.trigger);
-  checkEvents(parts, index);
+  const silent = arrivals(index).find((name) => !parts.some((p) => p.game?.trigger === name));
+  if (silent) throw Error("Missing arrival event " + silent);
 }
 function validStep(hook: string, needed: number) {
   const [, n, rest] = hook.split(".");
   return rest === undefined && Number.isInteger(Number(n)) && Number(n) > 0 && Number(n) <= needed;
 }
 function checkEvents(parts: Passage[], index: number) {
-  const { tasks, enemyArrival } = encounters[index];
+  const { tasks } = encounters[index];
+  const known = ["enter", "success", "failure", "surrender", ...arrivals(index)];
   for (const p of parts) {
     const hook = p.game?.trigger;
-    if (!hook || ["enter", "success", "failure", "surrender", enemyArrival?.trigger].includes(hook))
-      continue;
+    if (!hook || known.includes(hook)) continue;
     const [key, n] = hook.split(".");
     const task = tasks.find((t) => t.id === key);
     if (!task || (n && !validStep(hook, task.needed))) throw Error("Unknown event " + hook);
@@ -59,7 +64,10 @@ export function validateBindings(data: Data) {
 
 function checkCast(data: Data) {
   for (const p of characters) if (!data.cast[p.id]) throw Error("Missing crew member " + p.id);
-  for (const { cast } of encounters.flatMap((encounter) => encounter.enemies)) {
+  for (const { cast } of encounters.flatMap((e) => [
+    ...e.enemies,
+    ...e.waves.flatMap((wave) => wave.units),
+  ])) {
     if (cast && !data.cast[cast]) throw Error("Missing encounter character " + cast);
   }
 }

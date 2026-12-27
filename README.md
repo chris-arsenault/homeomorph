@@ -4,8 +4,8 @@ Seventeen years ago Mara cut a bridge and watched a whole district fall out of t
 Today its garden bell rings. A rescue fleet has come to pin the streets of Whorl in place.
 Get a maintenance crew through the blockade as the city turns.
 
-Homeomorph is a deterministic tactical RPG set in the Glass Frontier.
-Play nine missions and an epilogue across six hand-built maps. Deploy four of the five
+Homeomorph is a deterministic, turn-based tactical shooter set in the Glass Frontier.
+Play nine missions and an epilogue across six hand-built districts. Deploy four of the five
 protagonists, read enemy plans and decide which routes to protect before the streets move.
 The crew's choices come back in conversations, help during the final defense and the accounts
 people give in the epilogue.
@@ -75,12 +75,16 @@ and both production builds. Individual targets are also available.
 
 Choose a difficulty and deploy four crew members. Swap starting positions to preview the first
 enemy plan. Skill choices unlock after Receiving Light, The Unreceived and The Quiet Map.
-You can switch them before every fight. At the orchard and in the epilogue, walk and Interact in any order. Select a completed visit to read the account again.
+You can switch them before every fight. The orchard and the epilogue are puzzles without
+combat. Get everyone across the timed crossings before the ferry leaves, then hold streets open for
+one another. Select a completed visit to read the account again.
 
-A standing teammate on or beside the same marker doubles interaction progress. In The Unreceived, hold the kitchen line for two round ends. Return to the same switch to guide three ferries through a storm. You can swap callers or leave and come back. The [balance notes](docs/design/difficulty.md)
+A standing teammate on or beside the same marker doubles interaction progress. An enemy on or
+beside a marker blocks work there. Hold objectives count when a round ends with a worker at the
+marker and no enemy beside it. Progress brings more opponents, and so does a round without any. Their arrival tiles are shown. The [balance notes](docs/design/difficulty.md)
 compare routes and difficulty settings.
 
-Select a ready person, choose an action, inspect a board tile, and confirm the preview. Each activation has two AP. Check **If you end now** for
+Select a ready person, choose an action, inspect a board tile, and confirm the preview. Each activation has two AP and one attack. Check **If you end now** for
 changes to crew health, conditions and the lock. Ending resolves the next declared enemy action.
 After the final crew member, all remaining enemies act.
 
@@ -89,8 +93,8 @@ action controls. Selecting an objective or enemy in the list locates its tile. S
 selected move. Dashed lines show the next enemy route and dotted red lines show its attack. Touch and mouse use the
 same inspect-and-confirm flow. The header offers larger text, save export, and save import.
 
-Objectives win missions. Incapacitated enemies can be bypassed, and isolated injured people can
-surrender. The prologue is untimed, and the epilogue is an untimed walk. Rewinds restore the start of the
+Objectives win missions, and enemies fight for them. If the board empties, the next objective
+completes or calls its wave. Isolated injured people can surrender. Rewinds restore the start of the
 last activation, including enemy consequences. Restarting a mission preserves earlier choices.
 
 Progress saves after each change, using IndexedDB and a localStorage fallback. Export a JSON backup

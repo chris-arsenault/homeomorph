@@ -8,12 +8,12 @@ import {
   open,
   pathTo,
   setTile,
-  strike,
   tileAt,
   unitAt,
   visible,
 } from "./board";
-import { work } from "./objectives";
+import { attack, requireReachable, takeDown } from "./attack";
+import { complete, contesting, prerequisite, work } from "./objectives";
 import { intentBlock } from "./intents";
 import { isPassive, type Ability } from "./abilityCatalog";
 export { core, selectable, getAbility, isPassive } from "./abilityCatalog";
@@ -143,6 +143,7 @@ const effects: Record<string, Effect> = {
       throw new Error("Move Sela within 3 tiles with a clear line of sight.");
     const blocked = surrenderBlock(context.battle, target, threshold);
     if (blocked) throw new Error(blocked);
+    requireReachable(context.battle, target);
     target.surrendered = true;
     return `${target.name} surrenders. They remain safe on the board.`;
   },
@@ -150,7 +151,7 @@ const effects: Record<string, Effect> = {
     const target = requireTarget(context, "enemy", 1);
     let bonus = target.kind === "human" ? 2 : 3;
     if (target.kind !== "human" && context.actor.skills.includes("tarn-shear-pin")) bonus += 2;
-    return strike(context.battle, context.actor, target, bonus);
+    return attack(context.battle, context.actor, target, bonus);
   },
   interpose: (context) => {
     const target = requireTarget(context, "enemy", 6);
@@ -168,23 +169,25 @@ const effects: Record<string, Effect> = {
     );
     if (
       objective &&
-      ((context.battle.mission === 6 && objective.id.startsWith("relay-")) ||
-        objective.id === "renn") &&
+      objective.kind === "breach" &&
+      context.battle.mission === 6 &&
+      objective.id.startsWith("relay-") &&
       distance(context.actor.position, context.point) <= 1
     ) {
-      if (objective.progress >= objective.needed)
-        throw new Error("This device is already repaired or disabled.");
+      if (complete(objective)) throw new Error("This device is already disabled.");
+      const [blocker] = contesting(context.battle, objective);
+      if (blocker) throw new Error(`${blocker.name} blocks this marker.`);
       return work(context.battle, objective, context.actor, true);
     }
     const target = requireTarget(context, "enemy", 1);
-    if (target.kind !== "drone")
-      throw new Error("Choose an adjacent drone, lock relay or Renn's lock.");
-    target.vitality = 0;
-    return "Device safely disabled.";
+    if (target.kind !== "drone") throw new Error("Choose an adjacent drone or lock relay.");
+    return takeDown(context.battle, target, "Device safely disabled.");
   },
   order: (context) => {
     const target = requireTarget(context, "ally", 1);
-    const objective = context.battle.objectives.find((entry) => entry.progress < entry.needed);
+    const objective = context.battle.objectives.find(
+      (entry) => !complete(entry) && !entry.failed && !prerequisite(context.battle, entry)
+    );
     if (!objective || target.id === context.actor.id)
       throw new Error("Choose another ally while an objective remains.");
     const candidates = context.battle.tiles
@@ -298,8 +301,7 @@ const effects: Record<string, Effect> = {
   disable: (context) => {
     const target = requireTarget(context, "enemy", 3);
     if (target.kind === "human") throw new Error("Choose a machine.");
-    target.vitality = 0;
-    return "Machine safely disabled.";
+    return takeDown(context.battle, target, "Machine safely disabled.");
   },
   jam: (context) => {
     condition(requireTarget(context, "enemy", 4), "jammed");
@@ -308,8 +310,8 @@ const effects: Record<string, Effect> = {
   return: (context) => {
     const target = requireTarget(context, "enemy", 4);
     if (target.template !== "field-coordinator") throw new Error("Choose a field coordinator.");
-    target.surrendered = true;
-    return "The coordinator accepts the returned order and stands down.";
+    const result = "The coordinator accepts the returned order and stands down.";
+    return takeDown(context.battle, target, result, true);
   },
   stand: ({ battle, actor }) => {
     const willing = battle.units.filter(

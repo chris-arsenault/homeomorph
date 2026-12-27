@@ -15,14 +15,10 @@ function epilogueAccounts(route: string[]) {
 }
 
 describe("campaign rhythm", () => {
-  it.each([4, 9])("gives every stop a voice and leaves the walk untimed in %i", (mission) => {
+  it.each([4, 9])("gives every stop a voice and keeps the walk free of combat in %i", (mission) => {
     const encounter = encounters[mission];
-    expect(encounter).toMatchObject({
-      enemies: [],
-      reinforcement: null,
-      shiftRound: 0,
-      deadline: 0,
-    });
+    expect(encounter).toMatchObject({ enemies: [], waves: [], shiftRound: 0 });
+    expect(encounter.streets!.streets.length).toBeGreaterThan(0);
     const lines = encounter.tasks.map((task) => {
       expect(task).toMatchObject({ needed: 1, optional: false });
       return account(mission, task.id, ["tram=ari", "ring=vale", "tow=garden"])!.line;
@@ -31,10 +27,15 @@ describe("campaign rhythm", () => {
     expect(new Set(lines).size).toBe(lines.length);
   });
   it("returns to the kitchen line without new opponents in the last act", () => {
-    const roles = (i: number) => encounters[i].enemies.map((enemy) => enemy.id);
+    const roles = (i: number) =>
+      [...encounters[i].enemies, ...encounters[i].waves.flatMap((wave) => wave.units)].map(
+        (post) => post.role
+      );
     const learned = new Set([1, 2, 3, 5, 6].flatMap(roles));
     expect([7, 8].flatMap(roles).every((role) => learned.has(role))).toBe(true);
-    expect(encounters.flatMap((e, i) => (e.hold ? [i] : []))).toEqual([3, 7]);
+    expect(
+      encounters.flatMap((e, i) => (e.tasks.some((t) => t.kind === "hold") ? [i] : []))
+    ).toEqual([0, 3, 7]);
   });
 });
 

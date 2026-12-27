@@ -3,20 +3,20 @@ import { characters } from "../content/characters";
 import { enemies } from "../content/enemies";
 import type { Point, Unit } from "./types";
 
-const profiles: Record<string, readonly [number, number, number, number, number]> = {
+export const profiles: Record<string, readonly [number, number, number, number, number]> = {
   mara: [8, 1, 4, 3, 4],
   iven: [6, 0, 4, 4, 5],
   sela: [7, 0, 3, 3, 4],
   tarn: [8, 1, 4, 2, 4],
   nera: [7, 1, 4, 3, 4],
-  "retrieval-officer": [4, 0, 3, 3, 3],
-  "brace-carrier": [6, 1, 3, 2, 2],
-  "lock-engineer": [4, 0, 2, 2, 3],
-  surveyor: [4, 0, 4, 6, 2],
-  "restraint-drone": [3, 0, 2, 3, 4],
-  "linebreaker-rig": [7, 1, 4, 1, 2],
-  "field-coordinator": [5, 0, 3, 3, 3],
-  "departure-auxiliary": [4, 0, 3, 2, 4],
+  "retrieval-officer": [5, 0, 4, 3, 3],
+  "brace-carrier": [7, 1, 4, 2, 3],
+  "lock-engineer": [5, 0, 2, 2, 3],
+  surveyor: [5, 0, 4, 6, 2],
+  "restraint-drone": [4, 0, 3, 3, 4],
+  "linebreaker-rig": [9, 1, 5, 1, 2],
+  "field-coordinator": [7, 0, 4, 3, 3],
+  "departure-auxiliary": [5, 0, 4, 2, 4],
 };
 
 export function createUnit(
@@ -51,5 +51,9 @@ export function createUnit(
     moved: false,
     used: [],
     skills: [...skills],
+    assignment: "hunt",
+    goal: null,
+    exit: null,
+    leading: false,
   };
 }

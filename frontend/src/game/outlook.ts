@@ -1,4 +1,3 @@
-import { encounters } from "../content/encounters";
 import { actionCost, objectiveSummary, transition } from "./actions";
 import { alive, key, same } from "./board";
 import { getAbility, isPassive } from "./abilityCatalog";
@@ -23,15 +22,17 @@ export function endOutlook(battle: Battle, difficulty: Difficulty) {
     return change ? [change] : [];
   });
   after.objectives.forEach((task, i) => {
-    if (task.progress !== battle.objectives[i].progress)
-      changes.push(
-        `${encounters[battle.mission].hold?.label} · ${task.progress}/${task.needed} rounds`
-      );
+    const old = battle.objectives[i];
+    if (task.progress !== old.progress)
+      changes.push(`${task.name} · ${task.progress}/${task.needed}`);
+    if (task.integrity < old.integrity)
+      changes.push(`${task.name} · ${old.integrity} → ${task.integrity} integrity`);
+    if (task.failed && !old.failed) changes.push(`${task.name} · lost`);
   });
   if (battle.pressure !== after.pressure)
-    changes.push(`Lock pressure rises to ${after.pressure}/8`);
+    changes.push(`Lock pressure rises to ${after.pressure}/${difficulty.pressureLimit}`);
   if (after.outcome === "lost") changes.push(objectiveSummary(after));
-  else if (after.outcome === "won") changes.push("Defense complete");
+  else if (after.outcome === "won") changes.push("Mission complete");
   else if (after.round !== battle.round) changes.push(roundChange(battle, after));
   return { changes, outcome: after.outcome };
 }
@@ -39,8 +40,8 @@ export function endOutlook(battle: Battle, difficulty: Difficulty) {
 function roundChange(before: Battle, after: Battle) {
   const events = [`Round ${after.round} begins`];
   if (before.tiles.join("") !== after.tiles.join("")) events.push("routes shift");
-  if (after.reinforcementsArrived && !before.reinforcementsArrived)
-    events.push(`${after.units[after.units.length - 1].name} arrives`);
+  const arrived = after.units.filter((unit) => !before.units.some((old) => old.id === unit.id));
+  if (arrived.length) events.push(`${arrived.map((unit) => unit.name).join(", ")} arrive`);
   return events.join(" · ");
 }
 

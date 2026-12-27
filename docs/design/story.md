@@ -100,7 +100,8 @@ Lettering can change with the player’s decisions. Reveal the ten dossiers and 
 journal articles as the crew learns what happened. A later choice must never change what
 happened on the ferry. Optional rescues are distinct from help earned elsewhere.
 
-Use the existing objective rules, skill milestones, two untimed walks and deployments.
+Stage every mission as the fight defined in [levels](levels.md). The two walks are puzzles.
+Keep the skill milestones and deployments.
 Keep the original identifiers for tasks and skills. Migrate previous flags to facts and preserve earned assistance. Display names come
 from current content. Older saves retain tactical progress and carry equivalent assistance
 into the new story. No action checks for the presence of a particular character.

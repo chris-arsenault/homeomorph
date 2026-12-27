@@ -48,12 +48,19 @@ const dimensions: readonly {
     ],
   },
   {
-    field: "reinforcementDelay",
-    label: "Reinforcement delay",
+    field: "waveDelay",
+    label: "Wave timing",
     options: [
-      [-1, "One round earlier"],
-      [0, "Authored timing"],
+      [0, "Next round"],
       [1, "One round later"],
+    ],
+  },
+  {
+    field: "waveExtra",
+    label: "Wave size",
+    options: [
+      [0, "Standard"],
+      [1, "One extra officer"],
     ],
   },
   {
@@ -65,12 +72,12 @@ const dimensions: readonly {
     ],
   },
   {
-    field: "optionalRounds",
-    label: "Time limits from mission 2",
+    field: "pressureLimit",
+    label: "Pressure limit",
     options: [
-      [3, "Primary +2 rounds · optional +3"],
-      [0, "Standard"],
-      [-2, "Primary −1 round · optional −2"],
+      [10, "10"],
+      [8, "8"],
+      [6, "6"],
     ],
   },
 ];
@@ -95,10 +102,10 @@ export function DifficultyPicker({
         ))}
       </div>
       <p>
-        {value.name === "Story" && "Unlimited rewinds, extra time and later reinforcements."}
+        {value.name === "Story" && "Unlimited rewinds, slower waves and more room under pressure."}
         {value.name === "Standard" && "Three rewinds per mission."}
         {value.name === "Exacting" &&
-          "One rewind, tighter deadlines, earlier reserves and stronger elites."}
+          "One rewind, larger waves, stronger elites and less room under pressure."}
         {value.name === "Custom" && "Custom settings."} Every mode shows enemy plans and exact
         damage.
       </p>

@@ -1,104 +1,167 @@
 # Campaign and levels
 
-Each chapter uses one map. The crew’s choices change who helps and what survives.
-Nine comics lead from one assignment to the next. The story walks use
-the same movement and interaction controls with no timer, enemies, shifts or side tasks.
+Eight tactical missions, two walk puzzles and nine linking comics. All ten sequences follow this
+design. Exact positions and waves live in `frontend/src/content/missions`. Objective types and
+shared rules are defined in [combat](combat.md#objectives).
+
+Keys in parentheses bind an objective to its Yarnomancy story event. They stay stable.
+Counts are for Standard. At most six enemies stand at once.
 
 ## Act I — Receiving
 
-### 0. Before the Turn
+### 0. Before the Turn — ambush
 
-A second tram crashes into the depot under the Sway. Brace the west and north rails and
-get the passengers to shelter. Completing the west brace reveals two Safekeeping officers
-looking for a rope under the street. Their intents are shown before they act. The round
-two shift opens the upper route. A bell rings inside the wall.
+Teaches shooting, cover, contested markers and a hold, in that order.
 
-### 1. Receiving Light
+- **Breach the west rail** (`west`). Two officers drop in behind the tram. One heads for the
+  north rail and blocks work there until shot or displaced.
+- **Breach the north rail** (`north`). Finishing it calls three more officers.
+- **Hold the platform** (`residents`) for two rounds while the passengers get out. The first held
+  round calls another two.
+- **Shift:** the middle closes in round 2. The upper passage becomes the officers' flank.
 
-A thousand ships eclipse the sun. Rescue downed pilots, brace the dock and lift the
-market gate in any order. Read the retrieval officer’s plan and watch the brace carrier’s
-cover. Salvage Vale’s winch if there’s time.
-Tow the wreck back to him or use it to break the blockade.
+### 1. Receiving Light — breakthrough
 
-### 2. Runaway
+- **Breach the wreck** (`survey`) and pull the pilots out between two officers.
+- **Breach the dock brace** (`anchor`). The noise brings two officers along the quay.
+- **Defeat the gate guard** (`exit`): a brace carrier and the officer it shields. The gate lifts
+  when both are down. Break the formation with Tool Strike, a flank or a lure.
+- **Optional, Vale's winch** (`equipment`): an officer carries it toward the ship on a displayed
+  route. Drop the officer before they board.
+- **Board:** sixteen by ten. The wreck is by the west landing, the dock is halfway along the quay and
+  the market gate is at the far east.
+- **Escalation:** each breach adds a patrol and three officers join the last fight, so the gate guard has company if left alone.
 
-Return to Receiving. Fish a key out of the sump and break the wheel clamps before a
-prison tram is hauled aboard. Introduce paired work and Davi, the auxiliary. Free the
-ferry pilots on the upper route if possible. The first message
-from Iven’s sibling comes in over the tram radio. Pull the boarding party aboard
-or light a beacon for the next district.
+### 2. Runaway — train robbery
 
-### 3. The Unreceived
+- **Clock:** a winch operator on the platform adds one pressure each round, hauling the tram up.
+  The operator uses the lock engineer's rules. The second clamp brings another operator.
+- **Breach the sump** (`keys`) for the switch key while Davi goes after whoever is working.
+- **Breach the wheel clamps** (`route`), three points of work under an officer and a brace carrier.
+  The first two points each bring another wave. So does the last primary objective left.
+  Mara cuts the tow cable in the debrief.
+- **Optional, the ferry pilots** (`detained`): defeat their guard to open the cage.
+- **Tension:** shooting the operator buys time. Working ends the problem.
 
-Connect two aerials and hold the lower kitchen switch at two round ends in any order.
-A drone threatens restraint. The stranded fleet medic can help the crew listen in.
-Mara recognises her mother’s voice. Throw a rope to the stranded patrol or light the channel.
+### 3. The Unreceived — street defense
+
+- **Breach two aerials** (`house-a`, `house-b`). Each draws the patrol to the roofs and
+  away from the kitchen.
+- **Hold the kitchen** (`house-c`) for two rounds. Search teams go house to house and stop the count
+  while they stand beside the switch. The first held round brings a team from each side.
+- **The secret holds.** The teams are chasing the crew and the radio signal. Nobody learns about the door to High
+  Orchard, because Renn must still ask which house it is in. The last team is beaten in the street.
+  The next patrol passes the kitchen.
+- **Shift:** round 3 closes the central approach and opens the upper one. The crew must turn its
+  firing line around.
+- **Optional, the fleet medic** (`medic`): breach the stairs during the fight. The medic heals two.
+- **Order matters:** the east aerial sends an officer to the switch. Starting the hold early means
+  fewer defenders there.
 
 ## Act II — The other side of the sky
 
-### 4. One Crossing
+### 4. One Crossing — timetable puzzle
 
-Walk Windfall. Meet Ari, Sela, Eni and Iven in any order. A truce lasts for one
-crossing. Light every lantern, run dark or give Ari the helm. The last tram brings
-back the people who benefited. The water stops flowing.
+No combat. Get everyone aboard before the ferry leaves at the end of round 5.
 
-### 5. The Quiet Map
+- Two canals have four crossings, which open and close on a printed timetable. The board shows when.
+- Meet Ari (`gather`), Sela (`crossing`) and Iven (`guide`). Each meeting puts a family in that
+  worker's care. Visit Eni (`transport`) on deck to load the ferry.
+- A worker moves three tiles for each action alone and two with a family.
+- A crossing that closes under someone puts them back on the near bank.
+- All four stops must be visited and all four workers on deck at departure. Sending each worker to
+  the nearest stop misses the ferry. Four assignments of workers to stops succeed.
+- Iven's choice to sail or stay remains open in the story afterwards.
+- Missing the ferry restarts the walk. Rewinds are unlimited.
 
-Wind the sky and canal drums in either order before running the model. Surveyors and
-a coordinator defend the hall. The clinic lift offers a way out for wounded people.
-Discover what the Span must become. Send the ring’s rhythm up the beacon chain or
-open a hidden route. Nera defies Renn and joins the crew.
+### 5. The Quiet Map — last stand around the model
 
-### 6. A Safe Shape
+- **Breach both drums** (`record-a`, `record-b`), three points of work and two. The model runs loudly enough to call a wave
+  from the side of the drum just wound. Surveyors cover the long lanes.
+- **Protect the model** (`transmit`) for three rounds. The first wave brings a linebreaker rig and
+  a coordinator with orders to smash it. The model has three integrity.
+- **Shift:** round 3 closes the center. Winding order decides which wave has to go the long way.
+- **Optional, the clinic lift** (`privacy`): breach it to get the fleet's wounded out.
+  It then gives the crew a covered firing post.
 
-Disable three relays in the works before pressure hits eight. Introduce lock engineers
-and the linebreaker rig. Rescue Vale’s team if possible. Send the riggers to the ring
-or put the dockhands to work recovering steel. The freed ring has a beat the pilots can use.
+### 6. A Safe Shape — sabotage raid
+
+- **Clock:** each standing engineer adds one pressure. Eight tears the ring apart.
+- **Breach the upper and lower relays** (`relay-a`, `relay-c`), three points of work and four. An engineer and escort guard each.
+  Cutting one brings more troops. The lower relay also sends an engineer to the hub.
+- **Defeat the hub rig** (`relay-b`). It guards the third relay and attacks workers in reach.
+  Its armor opens after it attacks. Dropping it cuts the relay.
+- **Board:** sixteen by ten. Three ways lead east from the landing, and the hub sits behind a wall
+  that is open only at its north and south ends.
+- **Shift:** round 4 closes the central crossing and opens the northern way to the upper relay.
+- **Optional, Vale's team** (`vale`): breach their ladder. With his riggers safe, the next wave has
+  one engineer fewer. Vale joins the crew only if chosen in the debrief.
 
 ## Act III — The fall
 
-### 7. The Last Tram
+### 7. The Last Tram — moving defense
 
-Return to the kitchen switch. Hold it at three round ends, light the landing and
-launch the tram. Rotate workers or protect one. Gaps keep progress. Each successful
-hold brings a ferry through the storm. Rescue the beacon crew along the way. Mora
-admits his lie. Decide who brings the tram in. Both final battles use familiar tools.
+- **Breach the landing light** (`relay-a`) under a coordinator's guns.
+- **Escort the last tram** (`relay-b`). Once launched it moves two tiles each round along eleven
+  tiles of marked track, east along the bridge and then down to the switch. It has four integrity. Enemies board it from adjacent tiles for one integrity
+  and stop it by standing on the rail.
+- **Ambush on the line:** officers come at launch. Five tiles along, a surveyor covers the bridge
+  while two more officers close in from the far end.
+- **Hold the kitchen switch** (`relay-c`) for three ferries. The first two boats each call a wave.
+- Mora's line plays at launch. The escort ends when the tram clears the bridge and hangs from its
+  last rail. The debrief decides who brings it home.
+- **Board:** sixteen by ten. The crew starts on the west landing and the switch is at the far east.
+- Splitting the crew between switch and tram is the mission. The track ends beside the switch, so
+  its escorts can join the final hold.
+- **Optional, the beacon crew** (`witness`): defeat the drone pinning them. They light one enemy
+  each round, removing its cover.
 
-### 8. Homeomorph
+### 8. Homeomorph — assault and counterattack
 
-Catch the school tower, terraces and spring house, disable Renn’s lock and keep the
-escape lane open. Two shifts change the route. The district rises into view as the
-crew works. Earlier decisions change the size of the job and who stops the fleet.
-Tow the garden or the workshop. The Span falls.
+- **Breach three anchors** (`anchor-a`, `anchor-b`, `anchor-c`) in any order. An officer
+  contests each of the two far anchors at the start.
+  Each needs two work. A caught anchor has three integrity and can be sabotaged. Losing all three
+  points loses that anchor, and it must be caught again.
+- **Defeat the lane guard** (`passage`): an auxiliary and a drone beside the ferry lane.
+- **Defeat the lock crew** (`renn`): an engineer and a rig around the central lock, then a second
+  engineer from the final wave. The lock shields them until all three anchors are caught. The
+  engineers drive pressure throughout.
+- **Escalation:** every anchor caught brings an officer sent to break it. The final attack on the
+  lock happens while the crew defends what it has won.
+- **Final wave:** a second engineer, two officers and a drone. One officer enters by the center.
+- **Board:** sixteen by ten, cut in two by a central wall. The school tower is in the west, the east
+  terraces and the lock are in the east, and the spring house sits on the southern way through.
+  Reaching all three quickly means splitting the crew.
+- **Shifts:** round 3 cuts the center and round 6 restores it, opening the direct assault on the lock.
 
-## Epilogue — Aftershape
+Earlier choices change the fight. Repairs reduce anchor work to one. An open passage starts with
+its lane guard defeated. The watch removes the coordinator from the second wave. Beacons give
+the crew Guard.
 
-Walk the depot beside the new garden. Hear five voices, meet Mara’s mother and choose
-how the crew spends its first morning. Let the player see the empty space left by the bridge.
+## Epilogue — Aftershape — street puzzle
 
-## Reuse plan
+No combat or clock. Reach all five people and bring everyone to the dispatch desk.
+Mara's mother opens the door behind it in the debrief.
 
-Six base maps cover ten sequences. The depot returns in the epilogue, Receiving serves
-missions 1 and 2, the residential shell serves 3 and 7, and the works serve 5 and 6.
-The orchard and central ring each have one visit.
+- Violet plates hold streets open while a worker stands on them. Stepping off closes the street.
+- Five rooms sit in a line behind four linked streets. Each street has a plate on either side of
+  the crew's route, so somebody must hold the way open and somebody else must let them out.
+- The five meetings are `mara`, `iven`, `sela`, `tarn` and `nera`. Nobody can reach them alone.
+- Every move can be undone and no position is a dead end.
 
-## Playable routes
+## Shape of the campaign
 
-Coordinates start at (0,0) in the upper left. The four crew start on the west edge. The first
-shift opens (5,1) and closes the marked central crossing, subject to safe displacement. Each
-encounter sets its own enemy posts and activation order. Round numbers below are the start
-of the named round.
+| Mission         | Fight                | Main objective types    | Final pressure                          |
+| --------------- | -------------------- | ----------------------- | --------------------------------------- |
+| Before the Turn | Ambush               | Breach, Hold            | Two-round platform defense              |
+| Receiving Light | Breakthrough         | Breach, Defeat          | Shielded gate guard and patrols         |
+| Runaway         | Robbery against time | Breach, enemy clock     | Clamps with boarders arriving           |
+| The Unreceived  | Street defense       | Hold                    | Kitchen attacked from two streets       |
+| The Quiet Map   | Last stand           | Breach, Protect         | Rig and coordinator at the model        |
+| A Safe Shape    | Sabotage raid        | Defeat, enemy clock     | Rig joined by surviving defenders       |
+| The Last Tram   | Moving defense       | Escort, Hold            | Third ferry and the tram's last stretch |
+| Homeomorph      | Assault              | Breach, Protect, Defeat | Lock assault during a counterattack     |
 
-| Map         | Decisions on the ground                                                                                                                                                                                                                                                                                                                                      |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Depot       | The west brace reveals two officers whose plans are shown immediately. Cross the center before round 2 or send the northern crew through the newly opened passage. The epilogue starts with both passages open.                                                                                                                                              |
-| Receiving   | In Receiving Light an officer declares a route through the upper crossing toward Iven. He can vacate the line, or another worker can block the approach. The crossing closes in round 2. On the return, a brace carrier backs the lower approach while an officer and an auxiliary watch the keys and detained passengers. The crossing lasts until round 3. |
-| Civic shell | The western spur reaches the first aerial before the round 3 shift. The lower lane skirts the drone and reaches the medic. On the return, the coordinator and an officer start together on the crew side. The kitchen switch counts one round at a time. A drone covers the lower route. Bring relief for a wounded caller.                                  |
-| Orchard     | Both crossings stay open. Hear Ari at the gathering point, Sela by the ovens, Eni aboard the transport and Iven on the jetty. The crew can split up or walk together.                                                                                                                                                                                        |
-| Works       | The pump hall crossing moves north in round 3. The drums can be wound in either order before the model runs. At the stabilizers the shift comes in round 4 and a drone guards an additional permanent southern passage at (5,7). Completing any relay stops the automatic pressure increase.                                                                 |
-| Anchor      | Two engineers in cover and the central lock can add three pressure per round. Each point of work buys time. A surveyor and an officer threaten the west, and the coordinator supports the rig at the central crossing. The lower lane stays open when the crossing closes in round 3. In round 6 the central route returns.                                  |
-
-Releasing the pilots, rescuing the medic, freeing the clinic lift, rescuing the riggers
-and saving the beacon crew each take two points of work. Recovering the winch takes one.
-Victory ends the mission immediately. Finish optional work before the last primary task.
-See [story](story.md) for how the crew’s help returns.
+Six base maps cover the ten sequences. They are twelve by nine. Receiving Light, A Safe
+Shape, The Last Tram and Homeomorph use larger sixteen-by-ten layouts in the same districts. Encounters may change walls, cover, entries and shifts to
+serve these fights.

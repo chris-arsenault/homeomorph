@@ -1,15 +1,20 @@
 import { briefing } from "../content/story";
-import { deadline } from "../game/objectives";
 import { campaign } from "../content/campaign";
 
-import { encounters } from "../content/encounters";
+import { encounters, type Encounter } from "../content/encounters";
 
 import type { Session } from "../game/types";
 import "./Story.css";
 
+function stakes({ streets, deadline, enemies }: Encounter) {
+  if (!streets)
+    return `${enemies.length || "No"} opponents at the start · more as you make progress`;
+  const clock = deadline ? `ferry leaves after round ${deadline}` : "no clock";
+  return `Street puzzle · ${clock}`;
+}
+
 export function Assignment({ session }: Readonly<{ session: Session }>) {
-  const { mission, difficulty } = session;
-  const last = deadline(mission, difficulty);
+  const { mission } = session;
   const definition = campaign[mission];
   const encounter = encounters[mission];
   const copy = briefing(mission, session.story);
@@ -24,9 +29,8 @@ export function Assignment({ session }: Readonly<{ session: Session }>) {
         <p className="briefing-text">{copy.brief}</p>
         <p className="task">{copy.instructions}</p>
         <strong className="mission-stakes">
-          {encounter.enemies.length ? `${encounter.enemies.length} opponents` : "No combat"}
-          {" · "}
-          {last ? `${last} rounds` : "No deadline"} · 2 AP per person
+          {stakes(encounter)}
+          {" · "}2 AP per person
         </strong>
       </div>
       <div aria-hidden="true" className={`sector sector-${encounter.map}`} />

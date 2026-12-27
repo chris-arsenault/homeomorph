@@ -5,6 +5,7 @@ import { encounters } from "../content/encounters";
 import { names, story } from "../content/story";
 import { advance, choices, readPrevious } from "../game/progression";
 import { reading, type ReadingStep } from "../game/reading";
+import { isEpisodePaused } from "../game/release";
 import type { Session } from "../game/types";
 import { Comic } from "./Comic";
 import { Portrait } from "./Portrait";
@@ -149,7 +150,10 @@ function choiceControl({ session, onChange }: Props, options: readonly Passage[]
 function continueLabel(session: Session, last: boolean) {
   if (!last) return "Continue";
   if (session.stage === "briefing") return "Prepare for the assignment";
-  if (session.stage === "interlude") return "Continue to " + campaign[session.mission].title;
+  if (session.stage === "interlude")
+    return isEpisodePaused({ ...session, stage: "briefing" })
+      ? "End episode"
+      : "Continue to " + campaign[session.mission].title;
   return "Continue";
 }
 

@@ -22,7 +22,7 @@ function enter(s: Session, stage: Session["stage"]): Session {
   const next = { ...s, stage, page: 0, reading: null };
   const first = readingSteps(next)[0];
   if (first) return at(next, first);
-  if (stage === "briefing" || stage === "ending" || isEpisodePaused(next.mission)) return next;
+  if (stage === "briefing" || stage === "ending") return next;
   return finish(next);
 }
 export function start(s: Session) {
@@ -45,7 +45,7 @@ function revealsPassages(before: ReadingStep, after?: ReadingStep) {
 }
 
 export function advance(s: Session, term = ""): Session {
-  if (isEpisodePaused(s.mission)) return s;
+  if (isEpisodePaused(s)) return s;
   const book = reading(s);
   if (!book) return s;
   const { step, index, steps } = book;
@@ -70,7 +70,7 @@ function choose(s: Session, step: ReadingStep, index: number, term: string) {
 }
 
 export function readPrevious(s: Session): Session {
-  if (isEpisodePaused(s.mission)) return s;
+  if (isEpisodePaused(s)) return s;
   const book = reading(s);
   const previous = book?.steps[book.index - 1];
   return previous ? at(s, previous) : s;

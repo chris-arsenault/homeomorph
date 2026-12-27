@@ -3,12 +3,14 @@ import { finishQuietActivation, scatter } from "./incidental";
 import { characters } from "../content/characters";
 import { deploymentPoints, encounters, mapTiles } from "../content/encounters";
 import { skillChoices } from "../content/skills";
-import { account, level, names, story } from "../content/story";
+import { account, level, story } from "../content/story";
 import { isWalk } from "../content/levels";
 import { transition } from "./actions";
 import { declareIntents } from "./intents";
 import type { Battle, Command, Difficulty, Session } from "./types";
 import { createUnit } from "./units";
+import { syncStreets } from "./streets";
+import { opponent, syncTargets } from "./waves";
 
 export { advance, continueStory, debrief } from "./progression";
 
@@ -16,25 +18,28 @@ export const difficulties: readonly Difficulty[] = [
   {
     name: "Story",
     rewinds: -1,
-    reinforcementDelay: 1,
+    waveDelay: 1,
+    waveExtra: 0,
     eliteVitality: 0,
-    optionalRounds: 3,
+    pressureLimit: 10,
     preview: 2,
   },
   {
     name: "Standard",
     rewinds: 3,
-    reinforcementDelay: 0,
+    waveDelay: 0,
+    waveExtra: 0,
     eliteVitality: 0,
-    optionalRounds: 0,
+    pressureLimit: 8,
     preview: 1,
   },
   {
     name: "Exacting",
     rewinds: 1,
-    reinforcementDelay: -1,
+    waveDelay: 0,
+    waveExtra: 1,
     eliteVitality: 1,
-    optionalRounds: -2,
+    pressureLimit: 6,
     preview: 1,
   },
 ];
@@ -93,17 +98,20 @@ function finaleAssistance(battle: Battle, flags: string[]): void {
     battle.log.push("Vale's team prepares the anchors: each repair now needs 1 interaction.");
   }
   if (flags.includes("passage=yes")) {
-    const passage = battle.objectives.find((task) => task.id === "passage");
-    if (passage) passage.progress = passage.needed;
+    battle.units
+      .filter((unit) => unit.side === "enemy" && unit.goal === "passage")
+      .forEach((unit) => {
+        unit.surrendered = true;
+      });
+    syncTargets(battle);
     battle.log.push("Civilian crews keep voluntary passage open.");
   }
   if (flags.includes("watch=yes")) {
-    const enemy = battle.units.find((unit) => unit.template === "field-coordinator");
-    if (enemy) enemy.surrendered = true;
-    battle.log.push("The coordinator turns away from the fight and lowers a line to the orchard.");
+    battle.log.push(
+      "A coordinator refuses the order to join this fight and lowers a line to the orchard."
+    );
   }
   if (flags.includes("guard=yes")) {
-    battle.pressure = 0;
     battle.units
       .filter((unit) => unit.side === "crew")
       .forEach((unit) => {
@@ -111,6 +119,13 @@ function finaleAssistance(battle: Battle, flags: string[]): void {
       });
     battle.log.push("The districts light the ring. Everyone begins with Guard.");
   }
+}
+
+function prepareWalk(battle: Battle) {
+  const { streets } = encounters[battle.mission];
+  if (!streets) return;
+  for (const unit of battle.units) unit.movement = streets.pace[0];
+  syncStreets(battle);
 }
 
 export function deploy(session: Session): Session {
@@ -140,34 +155,34 @@ export function deploy(session: Session): Session {
           isWalk(session.mission) ? [] : skillSelection(session, id)
         )
       ),
-      ...(encounter.enemyArrival ? [] : encounter.enemies).map(({ id, position, cast }, index) => {
-        const unit = createUnit(
-          id,
-          `enemy-${index}`,
-          position,
-          [],
-          session.difficulty.eliteVitality
-        );
-        if (cast) unit.name = names[cast];
-        return unit;
-      }),
+      ...encounter.enemies.map((post, index) =>
+        opponent(post, `enemy-${index}`, session.difficulty.eliteVitality)
+      ),
     ],
-    objectives: encounter.tasks.map((task) => ({
-      ...task,
-      name: narrative.objective(task.id).text!,
-      optional: task.optional ?? false,
-      flag: narrative.objective(task.id).sets ?? null,
+    objectives: encounter.tasks.map(({ id, kind, position, needed, optional, integrity }) => ({
+      id,
+      kind,
+      position,
+      needed,
+      optional,
+      integrity,
+      name: narrative.objective(id).text!,
+      flag: narrative.objective(id).sets ?? null,
       progress: 0,
+      failed: false,
     })),
     intents: [],
     shifted: false,
-    reinforcementsArrived: false,
+    incoming: [],
+    ground: 0,
+    called: [],
     pressure: 0,
     outcome: "playing",
     storyEvents: 0,
     log: ["Round 1. Choose a ready crew member."],
   };
   finaleAssistance(battle, story.resolve(session.story));
+  prepareWalk(battle);
   declareIntents(battle);
   const arrival = eventCall(battle, "enter");
   if (arrival) {
@@ -198,8 +213,12 @@ export function dispatch(session: Session, command: Command): Session {
   return command.type === "end" ? finishQuietActivation(session.battle, next) : next;
 }
 
+/** The walks are puzzles, so trying a step again is always free. */
+export const rewindLimit = (session: Session) =>
+  isWalk(session.mission) ? -1 : session.difficulty.rewinds;
+
 export function rewind(session: Session): Session {
-  const limit = session.difficulty.rewinds;
+  const limit = rewindLimit(session);
   if (!session.checkpoint || (limit >= 0 && session.rewindsUsed >= limit)) return session;
   return {
     ...session,

@@ -22,6 +22,18 @@
   grid-template-columns: repeat(12, 1fr);
   grid-template-rows: repeat(9, 1fr);
 }
+.board-surface.wide {
+  aspect-ratio: 16/10;
+}
+.wide .board-grid {
+  grid-template-columns: repeat(16, 1fr);
+  grid-template-rows: repeat(10, 1fr);
+}
+@media (max-width: 560px) {
+  .board-surface.wide {
+    min-width: 704px;
+  }
+}
 .routes {
   fill: none;
   stroke-linecap: round;
@@ -332,4 +344,56 @@ button.board-cell:hover:not(:disabled)::after {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+.objective-token.blocked {
+  background: #ff9a7a;
+  outline: 2px solid #a12a17;
+}
+.arrival-mark::before {
+  content: "▼";
+}
+.arrival-mark {
+  position: absolute;
+  top: 2%;
+  left: 6%;
+  z-index: 3;
+  color: #fff;
+  background: #a12a17;
+  border-radius: 3px;
+  padding: 0 0.2em;
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+.street-plate {
+  position: absolute;
+  inset: 14%;
+  border: 3px solid #7542ae;
+  border-radius: 6px;
+  background: #d7a5ff70;
+}
+.street-closed {
+  position: absolute;
+  inset: 6%;
+  border: 3px dashed #d7a5ff;
+  border-radius: 6px;
+  background: #3b1d5ecc;
+}
+.street-closed::before {
+  content: "×";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #ecd4ff;
+  font-size: 1.8rem;
+}
+.tram-line {
+  position: absolute;
+  inset: 40% 0;
+  border-block: 3px dashed #a12a17;
+}
+.tram-line.down {
+  inset: 0 40%;
+  border-block: 0;
+  border-inline: 3px dashed #a12a17;
 }

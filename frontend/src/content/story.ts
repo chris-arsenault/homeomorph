@@ -43,9 +43,8 @@ export function briefing(mission: number, state: Route = []) {
       .join(" ");
   return { instructions: text("instruction"), brief: text("briefing") };
 }
-export function levelComics(mission: number, state: Route, includeInterlude = true) {
-  const stages: Screen["stage"][] = ["introduction", "briefing", "debrief"];
-  if (includeInterlude) stages.push("interlude");
+export function levelComics(mission: number, state: Route) {
+  const stages: Screen["stage"][] = ["introduction", "briefing", "debrief", "interlude"];
   return stages
     .flatMap((stage) => story.stage(levelIds[mission], stage, state))
     .flatMap((screen) => screen.pages.filter((page) => page.layout === "Comic"));

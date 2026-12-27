@@ -13,8 +13,10 @@ internet connection after load.
 - five playable protagonists, four deployed at a time;
 - five principal NPCs;
 - eight enemy roles, including machines and local auxiliaries;
-- prologue, eight tactical missions, and playable epilogue;
-- six base maps assembled from four environment kits;
+- eight tactical missions, one walk puzzle and a playable epilogue puzzle;
+- five objective types shared by all tactical missions;
+- six base maps assembled from four environment kits, with four larger layouts for Receiving
+  Light, A Safe Shape, The Last Tram and Homeomorph;
 - thirty selectable skills plus ten core character actions;
 - three difficulty presets and five custom dimensions;
 - one convergent finale with scene and assistance variants.

@@ -2,8 +2,8 @@ import { useMemo, useState } from "react";
 import { markers } from "../game/incidental";
 import { isWalk } from "../content/levels";
 import { campaign } from "../content/campaign";
-import { deadline } from "../game/objectives";
-import { debrief, restart, rewind } from "../game/campaign";
+import { encounters } from "../content/encounters";
+import { debrief, restart, rewind, rewindLimit } from "../game/campaign";
 import { forecastIntents } from "../game/intents";
 import type { Battle, Point, Session } from "../game/types";
 import { ActionPanel, TileActions } from "./ActionPanel";
@@ -25,7 +25,12 @@ function BoardKey({ battle }: Readonly<{ battle: Battle }>) {
     <div className="board-key">
       <span>● Crew</span>
       <span>◆ Objective</span>
-      {!isWalk(battle.mission) && <span>▬ Cover −1</span>}
+      {isWalk(battle.mission) ? (
+        <span className="street-key">× Closed street · violet: open</span>
+      ) : (
+        <span>▬ Cover −1</span>
+      )}
+      {battle.incoming.length > 0 && <span className="hostile">▼ Arriving</span>}
       {battle.intents.length > 0 && <span className="hostile">■ Enemy · dashed route</span>}
     </div>
   );
@@ -99,9 +104,9 @@ export function TacticalGame(props: Props) {
 
 function MissionToolbar({ session, battle, onChange }: Props) {
   const [confirmRestart, setConfirmRestart] = useState(false);
-  const remaining =
-    session.difficulty.rewinds < 0 ? "∞" : String(session.difficulty.rewinds - session.rewindsUsed);
-  const lastRound = deadline(battle.mission, session.difficulty);
+  const limit = rewindLimit(session);
+  const remaining = limit < 0 ? "∞" : String(limit - session.rewindsUsed);
+  const lastRound = encounters[battle.mission].deadline;
   const definition = campaign[battle.mission];
   return (
     <>

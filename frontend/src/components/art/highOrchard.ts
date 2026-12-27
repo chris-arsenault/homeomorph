@@ -1,7 +1,14 @@
+import { boardSize } from "../../game/board";
 import type { Battle, Objective } from "../../game/types";
 import { ink, brass, ivory, type Brush } from "./paint";
 
 type Surface = CanvasRenderingContext2D;
+// The skyline is drawn for a twelve by nine board and stretched to fit a larger one.
+const SCENE = { width: 768, height: 576 };
+const scale = (battle: Battle) => {
+  const { width, height } = boardSize(battle);
+  return { across: (width * 64) / SCENE.width, down: (height * 64) / SCENE.height };
+};
 const complete = (o: Objective) => o.progress >= o.needed;
 
 function canopy({ oval, line }: Brush, x: number, y: number, size: number) {
@@ -153,19 +160,29 @@ export function horizon(c: Surface, b: Brush, battle: Battle) {
       (o) => o.id.startsWith("anchor-") && complete(o)
     ).length;
     const lock = battle.objectives.find((o) => o.id === "renn");
+    const { across, down } = scale(battle);
+    c.save();
+    c.scale(across, down);
     sky(c, b, caught + Number(lock !== undefined && complete(lock)));
     span(b);
-    if (lock) fleetLock(b, lock.position.y * 64 + 32, complete(lock));
+    c.restore();
+    if (!lock) return;
+    c.save();
+    c.translate((across - 1) * SCENE.width, 0);
+    fleetLock(b, lock.position.y * 64 + 32, complete(lock));
+    c.restore();
   }
 }
 
 function ring(c: Surface, b: Brush, battle: Battle) {
   const anchors = battle.objectives.filter((o) => o.id.startsWith("anchor-"));
+  const { across, down } = scale(battle);
+  const centre = { x: 384 * across, y: 288 * down };
   anchors.forEach((o, i) => {
     const live = complete(o);
     const start = -3.32 + (i * 2 * Math.PI) / 3;
     c.beginPath();
-    c.ellipse(384, 288, 286, 192, 0, start, start + 2.065);
+    c.ellipse(centre.x, centre.y, 286 * across, 192 * down, 0, start, start + 2.065);
     for (const [width, color] of [
       [15, "#503742a6"],
       [12, brass],
@@ -190,7 +207,9 @@ function ring(c: Surface, b: Brush, battle: Battle) {
     const a = ((k + (battle.shifted ? 0.5 : 0)) * Math.PI) / 30;
     const x = Math.cos(a),
       y = Math.sin(a);
-    b.line("#fbe4ac", 2, 384 + x * 280, 288 + y * 186, 384 + x * 292, 288 + y * 198);
+    const rim = (inset: number) =>
+      [centre.x + x * (286 * across + inset), centre.y + y * (192 * down + inset)] as const;
+    b.line("#fbe4ac", 2, ...rim(-6), ...rim(6));
   }
 }
 

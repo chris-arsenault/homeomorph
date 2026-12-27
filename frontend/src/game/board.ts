@@ -1,8 +1,13 @@
 import type { Battle, Point, Unit } from "./types";
 import { damageAfterProtection, gridDistance } from "./combat";
 
-export const WIDTH = 12;
-export const HEIGHT = 9;
+/** Boards differ in size. The authored tile rows are the only record of it. */
+export const boardSize = ({ tiles }: Pick<Battle, "tiles">) => ({
+  width: tiles[0].length,
+  height: tiles.length,
+});
+export const sameSize = (a: readonly string[], b: readonly string[]) =>
+  a.length === b.length && a.every((row, y) => row.length === b[y].length);
 export const distance = gridDistance;
 export const same = (a: Point, b: Point): boolean => a.x === b.x && a.y === b.y;
 export const key = (p: Point): string => `${p.x},${p.y}`;

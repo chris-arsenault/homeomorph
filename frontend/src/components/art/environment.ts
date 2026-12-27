@@ -1,4 +1,5 @@
 import { encounters } from "../../content/encounters";
+import { boardSize } from "../../game/board";
 import type { Battle } from "../../game/types";
 import {
   axis,
@@ -210,10 +211,12 @@ function drawObstacle(
   kit: Kit,
   x: number,
   y: number,
-  open: boolean
+  battle: Battle
 ) {
-  if (x === 0 || y === 0 || x === 11 || y === 8) {
-    if (!open) border(b, kit, x, y);
+  const { width, height } = boardSize(battle);
+  if (x === 0 || y === 0 || x === width - 1 || y === height - 1) {
+    // The last two maps show the skyline here instead of a bulkhead.
+    if (battle.mission < 8) border(b, kit, x, y);
   } else wall(b, kit, x, y);
   if ((x === 0) !== (y === 0)) plaque(c, b, x || y);
 }
@@ -225,7 +228,7 @@ function paintTile(c: CanvasRenderingContext2D, b: Brush, battle: Battle, x: num
   c.save();
   c.translate(x * 64, y * 64);
   if (tile === "#") {
-    drawObstacle(c, b, kit, x, y, battle.mission === 8 || battle.mission === 9);
+    drawObstacle(c, b, kit, x, y, battle);
   } else {
     floor(b, kit, x, y);
     decoration(b, district, x, y);

@@ -51,19 +51,28 @@ describe("validateContent", () => {
 describe("encounter deployments", () => {
   it("rejects overlapping or off-board placements and unknown reserve roles", () => {
     const encounter = structuredClone(encounters[1]);
-    encounter.enemies[0].position = encounter.tasks[0].position;
-    encounter.enemies[1].position = { x: 12, y: 3 };
-    encounter.reinforcement = "unknown";
+    encounter.enemies[0].position = encounter.enemies[2].position;
+    encounter.enemies[1].position = { x: 16, y: 3 };
+    encounter.waves[0].units[0].role = "unknown";
     expect(validateDeployment(encounter, mapTiles(1))).toEqual([
       "spawn or objective outside playable terrain.",
-      "overlapping spawn or objective.",
+      "overlapping spawn.",
       "unknown enemy.",
     ]);
   });
 
-  it("keeps six starting opponents and five hostile roles as upper bounds", () => {
+  it("keeps six starting opponents as an upper bound", () => {
     const encounter = structuredClone(encounters[8]);
-    encounter.enemies.push({ id: "restraint-drone", position: { x: 3, y: 5 } });
+    encounter.enemies.push({ ...encounter.enemies[0], position: { x: 3, y: 5 } });
     expect(validateDeployment(encounter, mapTiles(8))).toContain("enemy budget exceeded.");
+  });
+
+  it("rejects an objective nobody fights over and a mission without a last wave", () => {
+    const encounter = structuredClone(encounters[1]);
+    encounter.waves = [];
+    encounter.enemies = encounter.enemies.filter((post) => post.goal !== "survey");
+    const errors = validateDeployment(encounter, mapTiles(1));
+    expect(errors).toContain("missing final wave.");
+    expect(errors).toContain("survey has no fight.");
   });
 });

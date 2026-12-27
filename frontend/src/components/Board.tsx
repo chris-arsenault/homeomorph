@@ -1,9 +1,11 @@
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useMemo, useRef } from "react";
 import type { KeyboardEvent } from "react";
 import type { BanterLine } from "../content/story";
-import { alive, key, same, tileAt, unitAt, WIDTH, HEIGHT, pathTo } from "../game/board";
+import { alive, key, same, boardSize, tileAt, unitAt, pathTo } from "../game/board";
 import { intentBlock } from "../game/intents";
-import type { Battle, Intent, Point, Unit } from "../game/types";
+import { encounters } from "../content/encounters";
+import { contesting } from "../game/objectives";
+import type { Battle, Intent, Objective, Point, Unit } from "../game/types";
 import { useBoardFeedback } from "./art/useBoardFeedback";
 import { paint } from "./art/environment";
 import { UnitArt } from "./art/UnitArt";
@@ -29,10 +31,8 @@ interface Props {
     | "openMenu"
   >;
 }
-const cells = Array.from({ length: WIDTH * HEIGHT }, (_, index) => ({
-  x: index % WIDTH,
-  y: Math.floor(index / WIDTH),
-}));
+const cellsOf = (tiles: readonly string[]): Point[] =>
+  tiles.flatMap((row, y) => [...row].map((_, x) => ({ x, y })));
 
 const terrain: Record<string, string> = {
   "#": "wall",
@@ -47,6 +47,7 @@ function describeUnit(unit: Unit, activeId: Battle["activeId"]) {
     unitState(unit, activeId),
     `${unit.vitality} vitality`,
     unit.guard ? "guard" : "",
+    unit.leading ? "leading a family" : "",
     ...unit.conditions,
   ]
     .filter(Boolean)
@@ -59,6 +60,9 @@ function tileLabel(battle: Battle, point: Point) {
   const info = [
     ...units.map((unit) => describeUnit(unit, battle.activeId)),
     objective ? `${objective.name}, ${objective.progress}/${objective.needed}` : "",
+    battle.incoming.some((entry) => same(entry.post.position, point)) ? "Opponent arriving" : "",
+    groundMarks(battle, point)["street-closed"] ? "Closed street" : "",
+    groundMarks(battle, point)["street-plate"] ? "Street plate" : "",
   ];
   return `${point.x}, ${point.y}: ${terrain[tileAt(battle, point)]}. ${info.join(" ")}`;
 }
@@ -73,10 +77,41 @@ function Token({ unit, active }: Readonly<{ unit: Unit; active: boolean }>) {
     >
       <UnitArt template={unit.template} />
       {unit.guard > 0 && <span className="unit-guard">G</span>}
+      {unit.leading && <span className="unit-guard">+2</span>}
       {unit.conditions.length > 0 && <span className="unit-status">!</span>}
       <span className="unit-health">{unit.surrendered ? "SAFE" : unit.vitality}</span>
     </span>
   );
+}
+
+function blocked(battle: Battle, task: Objective) {
+  return ["breach", "hold", "escort"].includes(task.kind) && contesting(battle, task).length > 0;
+}
+
+const has = (points: readonly Point[], point: Point) => points.some((p) => same(p, point));
+
+/** Marks under a unit: plates, closed streets, the tram line and announced arrivals. */
+function groundMarks(battle: Battle, point: Point) {
+  const { streets, tasks } = encounters[battle.mission];
+  const all = streets?.streets ?? [];
+  const plates = all.flatMap((street) => (street.kind === "plate" ? street.plates : []));
+  const gates = all.map((street) => street.gate);
+  const track = tasks.flatMap((task) => task.track);
+  const down = has(track, { x: point.x, y: point.y - 1 });
+  const arrivals = battle.incoming.map((entry) => entry.post.position);
+  return {
+    "street-plate": has(plates, point),
+    "street-closed": has(gates, point) && tileAt(battle, point) === "#",
+    "tram-line": has(track, point) && !down,
+    "tram-line down": has(track, point) && down,
+    "arrival-mark": has(arrivals, point),
+  };
+}
+
+function GroundMarks({ battle, point }: Readonly<{ battle: Battle; point: Point }>) {
+  return Object.entries(groundMarks(battle, point))
+    .filter(([, shown]) => shown)
+    .map(([name]) => <span key={name} className={name} />);
 }
 
 function cellContent(battle: Battle, point: Point) {
@@ -86,9 +121,12 @@ function cellContent(battle: Battle, point: Point) {
   const done = objective && objective.progress >= objective.needed;
   return (
     <>
+      <GroundMarks battle={battle} point={point} />
       {unit && <Token unit={unit} active={unit.id === battle.activeId} />}
       {objective && (
-        <span className={`objective-token ${done ? "complete" : ""}`}>
+        <span
+          className={`objective-token ${done ? "complete" : ""} ${blocked(battle, objective) ? "blocked" : ""}`}
+        >
           <span>{done ? "✓" : index + 1}</span>
         </span>
       )}
@@ -102,7 +140,8 @@ function Terrain({ battle }: Readonly<{ battle: Battle }>) {
     const context = canvas.current?.getContext("2d");
     if (context) paint(context, battle);
   }, [battle]);
-  return <canvas ref={canvas} width={WIDTH * 128} height={HEIGHT * 128} aria-hidden="true" />;
+  const { width, height } = boardSize(battle);
+  return <canvas ref={canvas} width={width * 128} height={height * 128} aria-hidden="true" />;
 }
 
 function route(points: Point[]) {
@@ -112,9 +151,10 @@ function route(points: Point[]) {
 function movementRoute({ battle, orders }: Props) {
   const { target, order, reachable } = orders;
   const actor = battle.units.find((u) => u.id === battle.activeId);
+  const { width, height } = boardSize(battle);
   const move =
     actor && order?.action === "move" && reachable.has(key(target))
-      ? pathTo(battle, actor, target, WIDTH * HEIGHT)
+      ? pathTo(battle, actor, target, width * height)
       : null;
   return actor && move ? (
     <polyline className="move-route" points={route([actor.position, ...move])} />
@@ -125,9 +165,10 @@ function Routes(props: Props) {
   const { battle, intent } = props;
   const enemy = battle.units.find((u) => u.id === intent?.unitId);
   const plan = intent && !intentBlock(battle, intent) ? intent : null;
+  const { width, height } = boardSize(battle);
   const victim = plan?.action === "strike" && battle.units.find((u) => u.id === plan.targetId);
   return (
-    <svg className="routes" viewBox="0 0 12 9" aria-hidden="true">
+    <svg className="routes" viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
       {enemy && plan && (
         <polyline className="enemy-route" points={route([enemy.position, ...plan.path])} />
       )}
@@ -157,17 +198,19 @@ function tileButton(target: EventTarget | null) {
   return target instanceof Element ? target.closest<HTMLButtonElement>(".board-cell") : null;
 }
 
-function bubbleEdge(x: number) {
+function bubbleEdge(x: number, width: number) {
   if (x < 3) return "left";
-  return x > 8 ? "right" : "middle";
+  return x > width - 4 ? "right" : "middle";
 }
 
 function BoardCells({
   board,
+  cells,
   banter,
   onNavigate,
 }: Readonly<{
   board: Props;
+  cells: readonly Point[];
   banter: (BanterLine & { position: Point }) | null;
   onNavigate: (event: KeyboardEvent<HTMLButtonElement>) => void;
 }>) {
@@ -194,7 +237,7 @@ function BoardCells({
           {banter && same(banter.position, point) && (
             <span
               className="banter-bubble"
-              data-edge={bubbleEdge(point.x)}
+              data-edge={bubbleEdge(point.x, boardSize(battle).width)}
               data-below={point.y < 2}
               aria-hidden="true"
             >
@@ -215,6 +258,9 @@ export function Board(props: Props) {
     (unit) => unit.template === props.banter?.speaker && alive(unit)
   );
   const bubble = props.banter && speaker ? { ...props.banter, position: speaker.position } : null;
+  const { width } = boardSize(battle);
+  const layout = battle.tiles.join("/");
+  const cells = useMemo(() => cellsOf(layout.split("/")), [layout]);
   const grid = useRef<HTMLDivElement>(null);
   useBoardFeedback(grid, battle);
   function navigate(event: KeyboardEvent<HTMLButtonElement>) {
@@ -236,11 +282,11 @@ export function Board(props: Props) {
     setHover(null);
     const x = current.x + offset.x;
     const y = current.y + offset.y;
-    if (x >= 0 && x < WIDTH) grid.current?.querySelectorAll("button")[y * WIDTH + x]?.focus();
+    if (x >= 0 && x < width) grid.current?.querySelectorAll("button")[y * width + x]?.focus();
   }
   return (
     <div className="board-scroll">
-      <div className="board-surface">
+      <div className={width > 12 ? "board-surface wide" : "board-surface"}>
         <Terrain battle={battle} />
         <Routes {...props} />
         <div
@@ -261,7 +307,7 @@ export function Board(props: Props) {
             openMenu(cells[Number(tile.dataset.index)]);
           }}
         >
-          <BoardCells board={props} banter={bubble} onNavigate={navigate} />
+          <BoardCells board={props} cells={cells} banter={bubble} onNavigate={navigate} />
         </div>
         <span className="board-announcer" role="status">
           {speaker && props.banter ? `${speaker.name}: ${props.banter.text}` : ""}

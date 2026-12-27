@@ -5,11 +5,13 @@ import { reading } from "../game/reading";
 import { isEpisodePaused } from "../game/release";
 import { characters } from "../content/characters";
 import { enemies } from "../content/enemies";
-import { encounters } from "../content/encounters";
+import { encounters, mapTiles } from "../content/encounters";
+import { sameSize } from "../game/board";
 import { skillChoices } from "../content/skills";
-import { deploy, restart } from "../game/campaign";
+import { resumeRules } from "./oldRules";
 import { isRadio, restoreRadio } from "../game/radio";
-import type { Session } from "../game/types";
+import type { TaskDefinition } from "../content/types";
+import type { Point, Session } from "../game/types";
 
 type Check = (value: unknown) => boolean;
 const record = (value: unknown): value is Record<string, unknown> =>
@@ -36,10 +38,13 @@ const shape =
   (schema: Record<string, Check>): Check =>
   (value) =>
     record(value) && Object.entries(schema).every(([key, check]) => check(value[key]));
-const point = shape({ x: number(0, 11), y: number(0, 8) });
+const point = shape({ x: number(0, 15), y: number(0, 9) });
 const heroIds = characters.map((character) => character.id);
 const templateIds = [...heroIds, ...enemies.map((enemy) => enemy.id)];
 const skillIds = skillChoices.map((skill) => skill.id);
+
+const assignments = ["hunt", "contest", "guard", "flee"];
+const kinds = ["breach", "defeat", "hold", "protect", "escort", "visit"];
 
 const unit = shape({
   id: text,
@@ -62,39 +67,61 @@ const unit = shape({
   moved: bool,
   used: array(text),
   skills: array(oneOf(skillIds), 3),
+  assignment: oneOf(assignments),
+  goal: nullable(text),
+  exit: nullable(point),
+  leading: bool,
 });
 const intent = shape({
   unitId: text,
   destination: point,
   targetId: nullable(text),
-  action: oneOf(["strike", "guard", "lock"]),
+  action: oneOf(["strike", "guard", "lock", "sabotage"]),
   path: array(point, 20),
   aim: nullable(point),
 });
+const arrival = shape({
+  id: text,
+  round: number(1, 100000),
+  post: shape({
+    role: oneOf(templateIds),
+    position: point,
+    assignment: oneOf(assignments),
+    goal: nullable(text),
+    cast: nullable(text),
+    exit: nullable(point),
+    unless: nullable(text),
+  }),
+});
 const objective = shape({
+  kind: oneOf(kinds),
+  integrity: number(0, 10),
+  failed: bool,
   id: text,
   name: text,
   position: point,
-  needed: number(1, 10),
-  progress: number(0, 10),
+  needed: number(1, 20),
+  progress: number(0, 20),
   optional: bool,
   flag: nullable(text),
 });
 const tiles: Check = (value) =>
   Array.isArray(value) &&
-  value.length === 9 &&
-  value.every((row) => typeof row === "string" && /^[#.c+]{12}$/.test(row));
+  value.length <= 10 &&
+  value.every((row) => typeof row === "string" && /^[#.c+]{1,16}$/.test(row));
 const battle = shape({
   mission: number(0, 9),
   round: number(1, 100000),
   tiles,
-  units: array(unit, 30),
+  units: array(unit, 500),
   objectives: array(objective, 20),
   activeId: nullable(text),
   ap: number(0, 2),
   intents: array(intent, 20),
   shifted: bool,
-  reinforcementsArrived: bool,
+  incoming: array(arrival, 20),
+  ground: number(0, 100),
+  called: array(text, 20),
   pressure: number(0, 20),
   outcome: oneOf(["playing", "won", "lost"]),
   storyEvents: (value) => value === undefined || number(0, Number.MAX_SAFE_INTEGER)(value),
@@ -103,9 +130,10 @@ const battle = shape({
 const difficulty = shape({
   name: oneOf(["Story", "Standard", "Exacting", "Custom"]),
   rewinds: number(-1, 20),
-  reinforcementDelay: number(-1, 3),
+  waveDelay: number(0, 3),
+  waveExtra: number(0, 2),
   eliteVitality: number(0, 2),
-  optionalRounds: number(-2, 4),
+  pressureLimit: number(4, 20),
   preview: number(1, 2),
 });
 const skills: Check = (value) =>
@@ -151,6 +179,19 @@ function validProgress(session: Session): boolean {
   );
 }
 
+function onRoute(position: Point, task: TaskDefinition) {
+  return [task.position, ...task.track].some((p) => p.x === position.x && p.y === position.y);
+}
+
+function onBoard({ tiles, units, intents, incoming }: NonNullable<Session["battle"]>) {
+  const points = [
+    ...units.flatMap((entry) => [entry.position, entry.exit]),
+    ...intents.flatMap((entry) => [entry.destination, entry.aim, ...entry.path]),
+    ...incoming.flatMap(({ post }) => [post.position, post.exit]),
+  ];
+  return points.every((p) => !p || tiles[p.y]?.[p.x] !== undefined);
+}
+
 function validBattle(value: NonNullable<Session["battle"]>, session: Session): boolean {
   const ids = new Set(value.units.map((entry) => entry.id));
   const expected = encounters[session.mission].tasks;
@@ -160,18 +201,23 @@ function validBattle(value: NonNullable<Session["battle"]>, session: Session): b
       (entry, index) =>
         entry.id === expected[index].id &&
         entry.progress <= entry.needed &&
-        entry.position.x === expected[index].position.x &&
-        entry.position.y === expected[index].position.y
+        onRoute(entry.position, expected[index])
     );
   return (
     value.mission === session.mission &&
     ids.size === value.units.length &&
     objectivesMatch &&
+    sameSize(value.tiles, mapTiles(session.mission)) &&
+    onBoard(value) &&
     validActive(value) &&
     validUnits(value, session) &&
     value.units.filter((entry) => entry.side === "crew").length === 4 &&
     value.intents.every(
-      (entry) => ids.has(entry.unitId) && (entry.targetId === null || ids.has(entry.targetId))
+      (entry) =>
+        ids.has(entry.unitId) &&
+        (entry.targetId === null ||
+          ids.has(entry.targetId) ||
+          expected.some((task) => task.id === entry.targetId))
     )
   );
 }
@@ -222,33 +268,10 @@ function validSelections(session: Session): boolean {
   );
 }
 
-// Early version-one saves used these same stops for an armed escort.
-function resumeOrchard(session: Session): Session {
-  const old = session.battle;
-  if (
-    session.mission !== 4 ||
-    session.stage !== "battle" ||
-    !old?.units.some((u) => u.side === "enemy")
-  )
-    return session;
-  const walk = deploy(restart(session));
-  const battle = walk.battle!;
-  const won = old.outcome === "won";
-  const visited = old.objectives.filter((o) => o.progress === o.needed).map((o) => o.id);
-  for (const stop of battle.objectives) {
-    stop.progress = Number(won || visited.includes(stop.id));
-  }
-  if (won) battle.outcome = "won";
-  if (visited.includes("guide") || old.units.some((u) => u.side === "enemy" && u.surrendered))
-    walk.story = [...new Set([...walk.story, "enemy=spared"])];
-  battle.route = walk.story;
-  battle.log.push("The pilots have called a truce. Select a completed stop to hear its account.");
-  return walk;
-}
-
 export function parseSession(input: string): Session {
   const raw: unknown = JSON.parse(input);
-  const value = record(raw) ? migrate(raw) : raw;
+  const migrated = record(raw) ? migrate(raw) : raw;
+  const value = record(migrated) ? resumeRules(migrated) : migrated;
   if (record(value) && value.version !== 2)
     throw new Error(
       "This save uses an unsupported version. Your existing save has not been replaced."
@@ -287,7 +310,7 @@ function validateSession(session: Session) {
       task.optional = encounters[session.mission].tasks[index].optional;
     });
   }
-  return resumeOrchard(restoreReading(session));
+  return restoreReading(session);
 }
 
 function restoreReading(session: Session) {
@@ -295,7 +318,7 @@ function restoreReading(session: Session) {
   const position = reading(session)?.step;
   if (position && session.reading)
     return { ...session, page: position.screenIndex, reading: position.id };
-  if (position || isEpisodePaused(session.mission)) return session;
+  if (position || isEpisodePaused(session)) return session;
   if (session.stage === "briefing") return { ...session, reading: null };
   throw Error("This story page is unavailable.");
 }

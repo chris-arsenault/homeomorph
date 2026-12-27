@@ -1,45 +1,51 @@
 # Design Pillars
 
-## Familiar tactics, strange place
+Homeomorph is a turn-based tactical shooter in the XCOM tradition. Every feature must pass these
+tests. When story, setting or tone conflicts with a good fight, change the staging until both work.
 
-The novelty belongs to the habitat and its people, not to an opaque ruleset. Movement, cover,
-action points, telegraphed attacks, displacement, and objectives should be understandable without
-experimentation. The Long Turn changes authored routes at known times; it is not a general-purpose
-topology simulation.
+## The objective is the fight
 
-## One home in depth
+Every tactical objective is a combat problem: take someone down, break through, hold ground,
+protect something, or get someone out under fire. Enemies know what the crew wants and try to stop
+it. An objective that would play the same on an empty map is not finished.
 
-Nacre is not a sample platter of the entire Glass Frontier. The campaign visits the same sectors
-before, during, and after transformation so familiarity acquires meaning. Every map must reveal a
-practice, dependency, argument, or relationship specific to this place.
+## The fight lasts until the mission ends
 
-## Opponents remain people
+Progress provokes a response. The hardest moment comes near the end, and winning it wins the
+mission. The crew never crosses a cleared map to finish chores.
 
-The Safekeeping is wrong to impose rescue, but its fear is earned and its personnel are not
-disposable monsters. Objectives prioritize access, delay, extraction, persuasion, and disabling
-machinery. Most defeated people are incapacitated. Mercy changes tactical conditions rather than
-serving as a morality score.
+## Position, focus fire and tempo
+
+Cover, flanks, range, displacement and activation order decide fights. Each round should offer at
+least two credible plans: shoot or work, advance or dig in, save an ally or stop the clock.
 
 ## Information replaces luck
 
-No attack has a hidden hit roll. Damage, ranges, enemy intents, reinforcements, and scheduled map
-shifts are visible before commitment. Difficulty comes from competing objectives and positional
-consequences, not surprise arithmetic.
+No attack has a hidden hit roll. Damage, enemy intents, incoming waves, entry tiles and map shifts
+are visible before commitment. Difficulty comes from having more threats than actions.
 
-## Choice changes meaning, not production scale
+## Every clock has a body
 
-Choices alter dialogue, voluntary departures, allied assistance, optional objectives, and the
-epilogue. They do not create alternate campaigns or unique maps. The player can express a position
-without multiplying the content budget.
+Time pressure comes from an enemy the crew can shoot, block or jam. A bare round limit is
+reserved for the ferry timetable in One Crossing.
 
-## Hope is permitted, not guaranteed
+## The streets are a weapon
 
-The tone rejects fatalism and cruelty as maturity. It still permits anger, institutional failure,
-injury, compromised choices, and people who cannot reconcile. Hope appears through practical
-solidarity and preserved agency; it is a guide, not the plot's thesis.
+The Long Turn opens flanks, cuts off reinforcements and breaks firing lines at announced times.
+Each shift must change the fight for both sides.
+
+## Few rules, new fights
+
+Reuse a small set of objective types in new combinations. A mission earns its place through its
+enemy mix, ground and escalation. It does not need a new mechanic.
+
+## Story rides on the action
+
+Dialogue and choices explain why the fight matters and change who helps in later ones. Opponents
+are people, and defeat normally means incapacitation. That is fiction for the fight. It never
+makes fighting optional or enemies passive.
 
 ## Finishability is a feature
 
 Any proposed system must earn its implementation, tuning, content, interface, and testing costs.
-If it does not deepen tactical decisions or this specific story, it is cut. A polished six-hour
-game fulfills the promise better than an unfinished simulation.
+Prefer a small complete game over evidence that a larger game could exist.

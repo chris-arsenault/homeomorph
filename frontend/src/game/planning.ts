@@ -1,5 +1,7 @@
-import { alive, coverFor, distance, key, movement, neighbors, open, same, visible } from "./board";
-import type { Battle, Intent, Point, Unit } from "./types";
+import { alive, coverFor, distance, key, movement, neighbors, open, same, tileAt } from "./board";
+import { visible } from "./board";
+import { complete, findTask, primaries, prerequisite, vulnerable } from "./objectives";
+import type { Battle, Intent, Objective, Point, Unit } from "./types";
 
 interface Post {
   point: Point;
@@ -20,6 +22,20 @@ function reachablePosts(battle: Battle, enemy: Unit, reserved: Set<string>) {
     }
   }
   return posts;
+}
+
+/** Walking distance from every tile to the nearest goal, ignoring people. */
+export function corridors(battle: Battle, goals: readonly Point[]) {
+  const queue = goals.filter((point) => tileAt(battle, point) !== "#");
+  const costs = new Map(queue.map((point) => [key(point), 0]));
+  for (const point of queue) {
+    for (const near of neighbors(point)) {
+      if (costs.has(key(near)) || tileAt(battle, near) === "#") continue;
+      costs.set(key(near), costs.get(key(point))! + 1);
+      queue.push(near);
+    }
+  }
+  return costs;
 }
 
 function inRange(battle: Battle, enemy: Unit, post: Post, target: Unit) {
@@ -44,9 +60,7 @@ function firingPost(battle: Battle, enemy: Unit, posts: Post[], target: Unit) {
 function targets(battle: Battle, enemy: Unit) {
   const crew = battle.units.filter((unit) => unit.side === "crew" && alive(unit));
   const atWork = (unit: Unit) =>
-    battle.objectives.some(
-      (o) => o.progress < o.needed && distance(o.position, unit.position) <= 1
-    );
+    battle.objectives.some((o) => !complete(o) && distance(o.position, unit.position) <= 1);
   return crew.sort((a, b) => {
     // Auxiliaries know the evacuation stops. They try to intercept workers there first.
     if (enemy.template === "departure-auxiliary" && atWork(a) !== atWork(b))
@@ -55,9 +69,60 @@ function targets(battle: Battle, enemy: Unit) {
   });
 }
 
+/** The objective a contester is after now. Finished work sends them to the next one. */
+export function contestGoal(battle: Battle, enemy: Unit): Objective | undefined {
+  if (enemy.assignment !== "contest") return;
+  const available = (task: Objective) =>
+    vulnerable(battle, task) || (!complete(task) && !prerequisite(battle, task));
+  const own = findTask(battle, enemy.goal);
+  if (own && available(own)) return own;
+  return primaries(battle).find((task) => task.kind !== "defeat" && available(task));
+}
+
+function guarding(battle: Battle, enemy: Unit) {
+  const task = findTask(battle, enemy.goal);
+  return enemy.assignment === "guard" && (!task || !complete(task));
+}
+
+function nearest(posts: Post[], costs: Map<string, number>) {
+  const cost = ({ point }: Post) => costs.get(key(point)) ?? 100;
+  return [...posts].sort((a, b) => cost(a) - cost(b) || a.path.length - b.path.length)[0];
+}
+
+type Plan = Omit<Intent, "action"> & { action: Intent["action"] };
+
+function moveTo(plan: Plan, post: Post): Plan {
+  return { ...plan, destination: post.point, path: post.path };
+}
+
+function shoot(battle: Battle, enemy: Unit, crew: Unit[], posts: Post[], plan: Plan) {
+  for (const target of crew) {
+    const post = firingPost(battle, enemy, posts, target);
+    if (!post) continue;
+    const aim = enemy.template === "surveyor" ? { ...target.position } : null;
+    return { ...moveTo(plan, post), action: "strike" as const, targetId: target.id, aim };
+  }
+}
+
+function contestPlan(
+  battle: Battle,
+  enemy: Unit,
+  task: Objective,
+  posts: Post[],
+  plan: Plan,
+  crew: Unit[]
+) {
+  const zone = posts.filter((post) => distance(post.point, task.position) <= 1);
+  if (!zone.length) return moveTo(plan, nearest(posts, corridors(battle, [task.position])));
+  const held = distance(enemy.position, task.position) <= 1 ? [posts[0]] : zone;
+  if (vulnerable(battle, task))
+    return { ...moveTo(plan, held[0]), action: "sabotage" as const, targetId: task.id };
+  return shoot(battle, enemy, crew, held, plan) ?? moveTo(plan, held[0]);
+}
+
 function planEnemy(battle: Battle, enemy: Unit, reserved: Set<string>): Intent {
   const crew = targets(battle, enemy);
-  const plan: Intent = {
+  const plan: Plan = {
     unitId: enemy.id,
     destination: enemy.position,
     targetId: crew[0]?.id ?? null,
@@ -66,23 +131,25 @@ function planEnemy(battle: Battle, enemy: Unit, reserved: Set<string>): Intent {
     aim: null,
   };
   if (!crew.length) return plan;
-  if (enemy.template === "lock-engineer" && battle.mission >= 6) return { ...plan, action: "lock" };
+  if (enemy.template === "lock-engineer") return { ...plan, action: "lock" };
   const posts = reachablePosts(battle, enemy, reserved);
-  for (const target of crew) {
-    const post = firingPost(battle, enemy, posts, target);
-    if (!post) continue;
-    return {
-      ...plan,
-      action: "strike",
-      destination: post.point,
-      path: post.path,
-      targetId: target.id,
-      aim: enemy.template === "surveyor" ? { ...target.position } : null,
-    };
-  }
-  const range = (post: Post) => distance(post.point, crew[0].position);
-  const advance = posts.sort((a, b) => range(a) - range(b))[0];
-  return { ...plan, destination: advance.point, path: advance.path };
+  if (enemy.assignment === "flee" && enemy.exit)
+    return moveTo(plan, nearest(posts, corridors(battle, [enemy.exit])));
+  const goal = contestGoal(battle, enemy);
+  if (goal) return contestPlan(battle, enemy, goal, posts, plan, crew);
+  const shot = shoot(battle, enemy, crew, posts, plan);
+  if (shot) return shot;
+  if (guarding(battle, enemy)) return plan;
+  return moveTo(
+    plan,
+    nearest(
+      posts,
+      corridors(
+        battle,
+        crew.map((unit) => unit.position)
+      )
+    )
+  );
 }
 
 export function declareIntents(battle: Battle): void {

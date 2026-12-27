@@ -1,4 +1,4 @@
-import type { Point } from "../content/types";
+import type { Assignment, Point, Post, TaskKind } from "../content/types";
 export type { Point } from "../content/types";
 export type Condition = "marked" | "restrained" | "braced" | "jammed" | "exposed";
 export type Side = "crew" | "enemy";
@@ -35,13 +35,18 @@ export interface Unit {
   moved: boolean;
   used: string[];
   skills: string[];
+  assignment: Assignment;
+  goal: string | null;
+  exit: Point | null;
+  /** Someone from the shore is walking beside this worker. */
+  leading: boolean;
 }
 
 export interface Intent {
   unitId: string;
   destination: Point;
   targetId: string | null;
-  action: "strike" | "lock" | "guard";
+  action: "strike" | "lock" | "guard" | "sabotage";
   path: Point[];
   aim: Point | null;
 }
@@ -49,11 +54,21 @@ export interface Intent {
 export interface Objective {
   id: string;
   name: string;
+  kind: TaskKind;
   position: Point;
   needed: number;
   progress: number;
+  integrity: number;
+  /** The chance to finish this optional objective has gone. */
+  failed: boolean;
   optional: boolean;
   flag: string | null;
+}
+
+export interface Arrival {
+  id: string;
+  post: Post;
+  round: number;
 }
 
 export interface RadioEntry {
@@ -73,7 +88,12 @@ export interface Battle {
   ap: number;
   intents: Intent[];
   shifted: boolean;
-  reinforcementsArrived: boolean;
+  /** Announced opponents who have not reached the board. */
+  incoming: Arrival[];
+  /** Waves already called, by their authored key. */
+  called: string[];
+  /** Most primary progress held at the end of any round. A round that adds none calls a patrol. */
+  ground: number;
   pressure: number;
   outcome: "playing" | "won" | "lost";
   storyEvents: number;
@@ -83,9 +103,10 @@ export interface Battle {
 export interface Difficulty {
   name: "Story" | "Standard" | "Exacting" | "Custom";
   rewinds: number;
-  reinforcementDelay: number;
+  waveDelay: number;
+  waveExtra: number;
   eliteVitality: number;
-  optionalRounds: number;
+  pressureLimit: number;
   preview: number;
 }
 

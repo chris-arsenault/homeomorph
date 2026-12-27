@@ -63,7 +63,7 @@ function journal(session: Session | null) {
   const places = ordered.filter((p) => p.layout === "Lore").map(splitLore);
   const pages = Array.from({ length: Math.min(through, releasedMissionCount) }, (_, i) => {
     const page = i + 1;
-    return levelComics(i, flags, page < releasedMissionCount).map((comic) => ({
+    return levelComics(i, flags).map((comic) => ({
       title: comic.game.title,
       location: comic.game.location,
       page,

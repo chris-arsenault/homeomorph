@@ -119,8 +119,8 @@ describe("enemy forecast", () => {
     declareIntents(battle);
     const before = JSON.stringify(battle);
     const predictions = forecastIntents(battle);
-    expect(predictions[0].description).toContain("−1 vitality");
-    expect(predictions[1].description).toContain("−3 vitality");
+    expect(predictions[0].description).toContain("−2 vitality");
+    expect(predictions[1].description).toContain("−4 vitality");
     expect(JSON.stringify(battle)).toBe(before);
   });
 });
@@ -244,8 +244,14 @@ describe("Nera's service kit", () => {
     expect(redirect(officer.position).legal).toBe(false);
   });
 
-  it("uses codes on Renn's device and leaves local anchor repairs to Interact", () => {
-    const { battle, difficulty } = selected("nera");
+  it("uses codes on the lock relays and leaves everything else to Interact", () => {
+    const { battle, difficulty } = dispatch(
+      deploy({ ...newSession(), mission: 6, roster: ["mara", "iven", "sela", "nera"] }),
+      { type: "select", unitId: "nera" }
+    ) as ReturnType<typeof selected>;
+    const [far] = battle.units.filter((unit) => unit.side === "enemy");
+    far.position = { x: 1, y: 7 };
+    battle.units = [...battle.units.filter((unit) => unit.side === "crew"), far];
     const actor = battle.units[3];
     function service(id: string) {
       const task = battle.objectives.find((item) => item.id === id)!;
@@ -256,9 +262,8 @@ describe("Nera's service kit", () => {
         difficulty
       );
     }
-    expect(service("renn").state.objectives.find((task) => task.id === "renn")!.progress).toBe(2);
-    expect(service("anchor-a").legal).toBe(false);
-    expect(service("passage").legal).toBe(false);
+    expect(service("relay-a").state.objectives[0].progress).toBe(2);
+    expect(service("vale").legal).toBe(false);
   });
 });
 

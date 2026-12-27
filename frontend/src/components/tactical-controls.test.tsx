@@ -4,6 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { App } from "../App";
 import { deploy, newSession } from "../game/campaign";
 import { loadSession, saveSession } from "../storage/saves";
+import { TacticalGame } from "./TacticalGame";
 
 let container: HTMLDivElement;
 let root: Root;
@@ -85,4 +86,24 @@ it("places ambient lines at their sprites only after ending a quiet activation",
   expect(container.querySelector(".mission-story")).toBeNull();
   await act(async () => tile(1, 3).click());
   expect(container.querySelector(".banter-bubble")).toBeNull();
+});
+
+it("moves the keyboard to the far edges of a larger board", async () => {
+  await act(async () => root.unmount());
+  const completed = [0, 1, 2, 3, 4, 5, 6];
+  const session = deploy({ ...newSession(), mission: 7, completed });
+  const ignore = vi.fn();
+  root = createRoot(container);
+  await act(async () =>
+    root.render(<TacticalGame session={session} battle={session.battle!} onChange={ignore} />)
+  );
+  expect(container.querySelectorAll(".board-cell")).toHaveLength(160);
+  const press = (from: HTMLButtonElement, key: string) =>
+    act(async () => from.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true })));
+  await press(tile(14, 8), "ArrowRight");
+  expect(document.activeElement).toBe(tile(15, 8));
+  await press(tile(15, 8), "ArrowRight");
+  expect(document.activeElement).toBe(tile(15, 8));
+  await press(tile(15, 8), "ArrowDown");
+  expect(document.activeElement).toBe(tile(15, 9));
 });

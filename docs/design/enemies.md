@@ -1,7 +1,13 @@
 # Enemies
 
-The eight roles belong to one expedition. At round start each enemy picks a reachable shot
-against the nearest legal target. Auxiliaries give priority to workers at unfinished markers.
+The eight roles belong to one expedition. Each encounter gives every enemy an assignment:
+
+- **Hunter:** pick a reachable shot against the nearest legal target.
+- **Contester:** reach an objective, block it and shoot from there. Sabotage a protected object.
+- **Guard:** stay near a post or shield a named target until attacked or alarmed.
+
+The assignment and next action are both visible. Auxiliaries give priority to workers at
+unfinished markers whatever their assignment.
 Enemies hold a clear firing position when possible. When moving to fire, they prefer cover
 and then the longest legal range. A unit that cannot fire advances and guards.
 
@@ -20,6 +26,17 @@ The field guide shows the next plan and a counter when choosing a worker.
 | Field coordinator   | Adds one power to allies within two tiles | Jam it, separate attackers or use Return Order                 |
 | Departure auxiliary | Intercepts workers at stops               | Protect the worker or isolate the auxiliary for surrender      |
 
+| Role                | Vitality | Armor | Power | Range | Move |
+| ------------------- | -------- | ----- | ----- | ----- | ---- |
+| Retrieval officer   | 5        | 0     | 4     | 3     | 3    |
+| Brace carrier       | 7        | 1     | 4     | 2     | 3    |
+| Lock engineer       | 5        | 0     | 2     | 2     | 3    |
+| Surveyor            | 5        | 0     | 4     | 6     | 2    |
+| Restraint drone     | 4        | 0     | 3     | 3     | 4    |
+| Linebreaker rig     | 9        | 1     | 5     | 1     | 2    |
+| Field coordinator   | 7        | 0     | 4     | 3     | 3    |
+| Departure auxiliary | 5        | 0     | 4     | 2     | 4    |
+
 ## Damage language
 
 Safekeeping weapons communicate restraint: adhesive lines, concussive pulses, braces, and remote
@@ -29,13 +46,11 @@ has no consequences.
 
 ## Command encounters
 
-At the works a linebreaker occupies the central approach. Shutting down any relay cancels
-the automatic pressure increase, leaving the engineer as a separate threat. In The Last Tram,
-a coordinator supports attacks while the crew guides the ferries. At the central anchor
-two engineers in cover channel independently of Renn's lock. Disabling the central lock
-stops the round-end pulse. The engineers still have their own declared actions.
+In A Safe Shape the engineers run the clock and the linebreaker holds the hub. At the model, a
+coordinator backs the rig sent to smash it. In The Last Tram, a coordinator supports the troops
+at the landing. In Homeomorph the engineer and rig are shielded until all three anchors are caught.
 
 ## Encounter budget
 
-Each map fields at most six initial enemies and five hostile roles. A reserve has a published
-arrival round and three possible entry tiles. Inspect the forecast before committing a worker.
+At most six enemies stand at once, drawn from no more than six roles. Later waves arrive through
+alarms with their units and entry tiles shown. An arrival waits if all its entries are blocked.

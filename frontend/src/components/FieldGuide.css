@@ -5,3 +5,11 @@
 .objectives .together {
   color: var(--nacre);
 }
+.contested {
+  color: #ffb199;
+  font-weight: 700;
+}
+.streets {
+  margin: 0;
+  padding-left: 1.1rem;
+}

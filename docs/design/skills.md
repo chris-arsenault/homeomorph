@@ -10,7 +10,7 @@ the shell after the crew gets her on the line. Try them after the truce, in the 
 Nera shows the crew where to strike when the fleet turns its guns. The last three fights ask which of those techniques to use.
 
 The default selection is the first skill at each tier. A saved battle keeps its deployed kit
-through the encounter. A combat deployment fills any newly available tiers from the defaults. The two story walks keep the previous roster, set skill loadouts aside and offer Move, Interact and Iven’s Traverse.
+through the encounter. A combat deployment fills any newly available tiers from the defaults. The two story walks keep the previous roster, set skill loadouts aside and offer Move and Interact.
 The game has no experience points, gear levels or currencies.
 
 ## Mara — Anchor / Coordinator
@@ -69,7 +69,8 @@ Renn's central lock. Nacre's anchors and the passage lane use ordinary interacti
 
 ## Tuning constraints
 
-- A tier-three skill may change one encounter but cannot solve a primary objective alone.
+- A tier-three skill may change one encounter but cannot solve a primary objective alone. Skills
+  that instantly disable a target deal three damage to a named Defeat target instead.
 - Extra actions are limited to Mara's once-per-mission capstone.
 - Player damage remains mostly flat; growth adds position, information, and objective tools.
 - Every branch must be valuable in at least three missions and optional in every mission.

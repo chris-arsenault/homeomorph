@@ -23,7 +23,8 @@ screen. Each campaign also retains its incidental seed, placements, finds, heard
 mission snapshot and activation checkpoint. Save data uses JSON in IndexedDB
 with a localStorage fallback. Available stores receive timestamped copies; load selects the newest.
 The `storage` boundary validates imported and persisted data before passing it to the game. Migration
-functions are required before a released schema changes. Content definitions and transient UI state
+functions are required before a released schema changes. `storage/oldRules.ts` returns a battle saved
+under the earlier objective rules to its briefing and keeps the rest of the campaign. Content definitions and transient UI state
 do not enter saves.
 
 ## Determinism
@@ -83,8 +84,9 @@ the upcoming mission, while its pages belong to the previous mission. The journa
 its entries from completed levels, specific decisions and collected finds. Its open state
 and current selection are transient.
 
-The player reaches the episode splash after the released level's debrief and choices. The save
-keeps its normal position at the next interlude, introduction, or briefing. To release more,
-move `episodeEnd` in `frontend/campaign-release.ts` to the stable key of the last playable level
-and rebuild. Use `aftershape` for the full campaign. The complete script and assets ship in each
-build, and the release boundary controls what the player can reach in the game.
+The episode includes the last released level's debrief, choices, and closing interlude. The
+continuation splash appears at the first screen of the next level, and the save keeps that
+position. To release more, move `episodeEnd` in `frontend/campaign-release.ts` to the stable key
+of the last playable level and rebuild. Use `aftershape` for the full campaign. The complete
+script and assets ship in each build, and the release boundary controls what the player can
+reach in the game.

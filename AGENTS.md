@@ -1,6 +1,6 @@
 # Homeomorph Agent Guide
 
-Homeomorph is a design-first, browser-only tactical RPG in the Glass Frontier. Preserve its
+Homeomorph is a browser-only, turn-based tactical shooter in the Glass Frontier. Preserve its
 small authored scope and legible deterministic rules.
 
 ## Read before changing the game
@@ -16,12 +16,14 @@ TypeScript implementation the source of truth.
 
 ## Non-negotiable constraints
 
-- One habitat, one primary opposing society, five protagonists, nine tactical missions, and one
-  playable epilogue.
+- One habitat, one primary opposing society, five protagonists, eight tactical missions, one
+  walk puzzle and a playable epilogue puzzle.
 - Four units deploy. Units receive two action points. Attacks are deterministic.
 - Enemy intent and habitat shifts are shown before they resolve.
-- Most mission objectives are not extermination. Defeat means incapacitation unless a story
-  event explicitly says otherwise.
+- This is a turn-based tactical shooter. Every tactical objective is a combat problem that enemies
+  contest, and the fight lasts until the mission ends. See `docs/design/combat.md#objectives`.
+- The two story walks have no combat and must be real spatial or timing puzzles.
+- Defeat means incapacitation unless a story event explicitly says otherwise.
 - No procedural levels, random loot, crafting, base building, relationship simulation, open
   world, branching campaign graph, online services, or metaprogression.
 - Story choices alter scenes, assistance, optional objectives, and epilogues—not level count.

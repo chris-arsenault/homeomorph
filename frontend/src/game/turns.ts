@@ -1,29 +1,23 @@
-import { encounters } from "../content/encounters";
-import { alive, clear, distance, neighbors, open, same, setTile } from "./board";
+import { encounters, thresholdOf } from "../content/encounters";
+import { isWalk } from "../content/levels";
+import { alive, clear, neighbors, open, same, setTile } from "./board";
 import { declareIntents, resolveEnemy } from "./intents";
+import { complete, destroyed, primaries, roundObjectives } from "./objectives";
+import { syncStreets, walkFinished } from "./streets";
 import type { Battle, Difficulty, Point } from "./types";
-import { missedDeadline, roundObjectives } from "./objectives";
-import { createUnit } from "./units";
+import { arrive, callPatrol, callWaves, settle, syncTargets } from "./waves";
 
-export function checkOutcome(battle: Battle, difficulty: Difficulty, roundComplete = false): void {
-  if (!battle.units.some((unit) => unit.side === "crew" && alive(unit))) {
+export function checkOutcome(battle: Battle, difficulty: Difficulty): void {
+  syncTargets(battle);
+  if (!battle.units.some((unit) => unit.side === "crew" && alive(unit))) battle.outcome = "lost";
+  else if (battle.pressure >= difficulty.pressureLimit || destroyed(battle))
     battle.outcome = "lost";
-    return;
-  }
-  const completed = battle.objectives
-    .filter((task) => !task.optional)
-    .every((task) => task.progress >= task.needed);
-  if (completed) {
+  else if (isWalk(battle.mission) ? walkFinished(battle) : primaries(battle).every(complete))
     battle.outcome = "won";
-    return;
-  }
-  if (battle.pressure >= 8 || (roundComplete && missedDeadline(battle, difficulty)))
-    battle.outcome = "lost";
 }
 
 export function shiftPoint(battle: Battle): Point {
-  const original = encounters[battle.mission].map === "receiving" ? { x: 5, y: 3 } : { x: 5, y: 4 };
-  return original;
+  return thresholdOf(battle.mission);
 }
 
 export function displacement(battle: Battle): Point | null {
@@ -37,7 +31,7 @@ function applyShift(battle: Battle): void {
   const point = shiftPoint(battle);
   const occupant = battle.units.find((unit) => alive(unit) && same(unit.position, point));
   const destination = displacement(battle);
-  setTile(battle, { x: 5, y: 1 }, ".");
+  setTile(battle, encounters[battle.mission].passage, ".");
   if (occupant && !destination) {
     battle.log.push(
       "The threshold remains open around the braced or blocked unit. The upper route opens."
@@ -53,76 +47,24 @@ function applyShift(battle: Battle): void {
   battle.shifted = true;
 }
 
-export function reinforcementPoint(battle: Battle): Point {
-  return (
-    [
-      { x: 10, y: 1 },
-      { x: 10, y: 7 },
-      { x: 9, y: 1 },
-    ].find((point) => open(battle, point)) ?? { x: 10, y: 1 }
-  );
-}
-
-function arrivalTile(battle: Battle, position: Point): Point {
-  if (open(battle, position)) return position;
-  return battle.tiles
-    .flatMap((row, y) => [...row].map((_, x) => ({ x, y })))
-    .filter((point) => open(battle, point))
-    .sort((a, b) => distance(a, position) - distance(b, position))[0];
-}
-
-export function revealEnemies(before: Battle, after: Battle): string | undefined {
-  const { enemyArrival, enemies } = encounters[after.mission];
-  if (!enemyArrival) return;
-  const index = after.objectives.findIndex((task) => task.id === enemyArrival.after);
-  const { progress, needed } = after.objectives[index];
-  if (progress < needed || before.objectives[index].progress >= needed) return;
-  enemies.forEach(({ id, position }, i) =>
-    after.units.push(createUnit(id, `enemy-${i}`, arrivalTile(after, position)))
-  );
-  declareIntents(after);
-  return enemyArrival.trigger;
-}
-
-function reinforce(battle: Battle, difficulty: Difficulty): void {
-  const encounter = encounters[battle.mission];
-  if (
-    !encounter.reinforcement ||
-    battle.reinforcementsArrived ||
-    battle.round < 5 + difficulty.reinforcementDelay
-  )
-    return;
-  const point = reinforcementPoint(battle);
-  if (!open(battle, point)) {
-    battle.log.push("Reinforcement delayed: all announced entry tiles are occupied.");
-    return;
+function moveStreets(battle: Battle) {
+  const { shiftRound, returnRound } = encounters[battle.mission];
+  if (!battle.shifted && shiftRound > 0 && battle.round >= shiftRound) applyShift(battle);
+  if (returnRound > 0 && battle.round === returnRound) {
+    setTile(battle, shiftPoint(battle), "+");
+    battle.log.push("The second Turn reconnects the central threshold.");
   }
-  const unit = createUnit(
-    encounter.reinforcement,
-    `reinforcement-${battle.mission}`,
-    point,
-    [],
-    difficulty.eliteVitality
-  );
-  unit.guard = battle.units.some((hero) => hero.skills.includes("nera-known-procedure")) ? 0 : 1;
-  battle.units.push(unit);
-  battle.reinforcementsArrived = true;
-  battle.log.push(`Reinforcement: ${unit.name} at ${point.x},${point.y}.`);
+  syncStreets(battle);
 }
 
 function newRound(battle: Battle, difficulty: Difficulty): void {
   battle.round += 1;
-  const encounter = encounters[battle.mission];
-  if (!battle.shifted && encounter.shiftRound > 0 && battle.round >= encounter.shiftRound)
-    applyShift(battle);
-  if (battle.mission === 8 && battle.round === 6) {
-    setTile(battle, shiftPoint(battle), "+");
-    battle.log.push("The second Turn reconnects the central threshold.");
-  }
-  reinforce(battle, difficulty);
+  moveStreets(battle);
+  arrive(battle, difficulty);
   battle.units.forEach((unit) => {
     unit.ready = alive(unit);
   });
+  spotlight(battle);
   declareIntents(battle);
   battle.log.push(
     battle.intents.length
@@ -132,6 +74,31 @@ function newRound(battle: Battle, difficulty: Difficulty): void {
   checkOutcome(battle, difficulty);
 }
 
+/** The beacon crew light up the opponent nearest to them each round. */
+function spotlight(battle: Battle) {
+  const beacon = encounters[battle.mission].tasks.find((task) => task.reward === "spotlight");
+  const done = battle.objectives.some((task) => task.id === beacon?.id && complete(task));
+  if (!beacon || !done) return;
+  const range = ({ position: p }: { position: Point }) =>
+    Math.abs(p.x - beacon.position.x) + Math.abs(p.y - beacon.position.y);
+  const [target] = battle.units
+    .filter((unit) => unit.side === "enemy" && alive(unit))
+    .sort((a, b) => range(a) - range(b));
+  if (!target || target.conditions.includes("marked")) return;
+  target.conditions.push("marked");
+  battle.log.push(`The beacon crew light up ${target.name}. Marked.`);
+}
+
+function resolveRemaining(battle: Battle, difficulty: Difficulty) {
+  const next = () =>
+    battle.units.find((unit) => unit.side === "enemy" && alive(unit) && unit.ready);
+  for (let enemy = next(); enemy; enemy = next()) {
+    resolveEnemy(battle, enemy);
+    checkOutcome(battle, difficulty);
+    if (battle.outcome !== "playing") return;
+  }
+}
+
 export function endActivation(battle: Battle, difficulty: Difficulty): void {
   const actor = battle.units.find((unit) => unit.id === battle.activeId);
   if (!actor) throw new Error("Choose a ready crew member first.");
@@ -139,19 +106,27 @@ export function endActivation(battle: Battle, difficulty: Difficulty): void {
   clear(actor, "jammed");
   battle.activeId = null;
   battle.ap = 0;
-  const next = () =>
-    battle.units.find((unit) => unit.side === "enemy" && alive(unit) && unit.ready);
-  const enemy = next();
+  const enemy = battle.units.find((unit) => unit.side === "enemy" && alive(unit) && unit.ready);
   if (enemy) resolveEnemy(battle, enemy);
   checkOutcome(battle, difficulty);
   if (battle.outcome !== "playing") return;
   if (battle.units.some((unit) => unit.side === "crew" && alive(unit) && unit.ready)) return;
-  for (let remaining = next(); remaining; remaining = next()) {
-    resolveEnemy(battle, remaining);
-    checkOutcome(battle, difficulty);
-    if (battle.outcome !== "playing") return;
-  }
+  resolveRemaining(battle, difficulty);
+  if (battle.outcome !== "playing") return;
+  const before = structuredClone(battle);
   roundObjectives(battle);
-  checkOutcome(battle, difficulty, true);
+  checkOutcome(battle, difficulty);
+  // Call these waves before the round advances so they arrive when the forecast says.
+  callWaves(before, battle, difficulty);
+  if (!isWalk(battle.mission)) {
+    callPatrol(battle, difficulty);
+    settle(battle, difficulty);
+  }
+  if (battle.outcome === "playing" && ferryLeft(battle)) battle.outcome = "lost";
   if (battle.outcome === "playing") newRound(battle, difficulty);
+}
+
+function ferryLeft(battle: Battle) {
+  const { deadline } = encounters[battle.mission];
+  return deadline > 0 && battle.round >= deadline;
 }

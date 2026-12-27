@@ -5,11 +5,9 @@ import { App } from "../App";
 import { levelComics, story } from "../content/story";
 import { loadSession, saveSession } from "../storage/saves";
 import { declareIntents } from "../game/intents";
-import { continueStory, debrief, deploy, newSession } from "../game/campaign";
-import { choices, start } from "../game/progression";
+import { debrief, deploy, newSession } from "../game/campaign";
+import { advance, choices, start } from "../game/progression";
 import * as release from "../game/release";
-
-vi.mock("../../campaign-release", () => ({ episodeEnd: "emergency-custody" }));
 
 let container: HTMLDivElement;
 let root: Root;
@@ -121,10 +119,12 @@ describe("orchard truce", () => {
     await resumeCampaign();
     expect(container.querySelector(".deployment-grid")).toBeNull();
     await click("Begin One Crossing");
-    await click("Mara Ell");
-    await act(async () => boardTile(3, 2).click());
-    await act(async () => boardTile(4, 2).click());
+    await click("Tarn Vey");
+    expect(container.textContent).toContain("5,2 open in round 2, 5");
+    await act(async () => boardTile(1, 5).click());
+    await act(async () => boardTile(1, 7).click());
     expect(container.querySelector(".walk-voice")?.textContent).toContain("Ari Tann");
+    expect(container.textContent).toContain("Leading a family: Tarn Vey");
     await click("End activation");
     await click("Visit Eni");
     expect(container.querySelector(".walk-voice")).toBeNull();
@@ -134,24 +134,27 @@ describe("orchard truce", () => {
 });
 
 describe("episodic release", () => {
-  it("saves the final decision, pauses through reload, and resumes at the next interlude", async () => {
-    const won = deploy({ ...newSession(), mission: 2, completed: [0, 1] });
+  it("reads the Act I finale, pauses through reload, and resumes at the Act II opening", async () => {
+    const won = deploy({ ...newSession(), mission: 3, completed: [0, 1, 2] });
     won.battle!.outcome = "won";
     await saveSession(debrief(won));
     await resumeCampaign();
-    await readTo("Haul the officers in");
+    await readTo("Rig a rope crossing");
     const option = choices((await loadSession())!)[0];
     await click(option.text!);
-    expect(container.textContent).toContain("What did you do that for?");
     expect((await loadSession())?.story).toContain(option.sets);
-    await click("Continue");
+    await readTo("End episode");
+    expect(container.querySelector(".comic-page")?.getAttribute("aria-label")).toBe(
+      "Halfway across"
+    );
+    await click("End episode");
 
     const parked = (await loadSession())!;
-    expect(parked).toMatchObject({ stage: "interlude", mission: 3, completed: [0, 1, 2] });
+    expect(parked).toMatchObject({ stage: "briefing", mission: 4, completed: [0, 1, 2, 3] });
     expect(parked.story).toContain(option.sets);
-    expect(continueStory(parked)).toBe(parked);
+    expect(advance(parked)).toBe(parked);
     expect(container.querySelector("h1")?.textContent).toBe("To be continued");
-    expect(container.textContent).not.toContain("The Unreceived");
+    expect(container.textContent).not.toContain("Windfall, on Ari’s boat");
     expect(button("Export save")).toBeTruthy();
 
     await click("Journal");
@@ -160,9 +163,9 @@ describe("episodic release", () => {
       b.textContent?.startsWith("Comics")
     )!;
     await act(async () => comics.click());
-    expect(dialog.querySelectorAll(".journal-index button")).toHaveLength(3);
-    expect(dialog.textContent).toContain("Someone in the walls");
-    expect(dialog.textContent).not.toContain("Halfway across");
+    expect(dialog.querySelectorAll(".journal-index button")).toHaveLength(4);
+    expect(dialog.textContent).toContain("Halfway across");
+    expect(dialog.textContent).not.toContain("The dry end");
 
     await act(async () => root.unmount());
     root = createRoot(container);
@@ -174,10 +177,8 @@ describe("episodic release", () => {
     await act(async () => root.unmount());
     root = createRoot(container);
     await resumeCampaign();
-    expect(container.textContent).toContain("The old kitchen under the Sway, that night");
-    await readTo("Begin The Unreceived");
+    expect(container.textContent).toContain("Windfall, on Ari’s boat");
     expect((await loadSession())?.story).toEqual(parked.story);
-    expect(button("Begin The Unreceived")).toBeTruthy();
   });
 
   it("keeps a save from a later act intact while that act is unavailable", async () => {
@@ -185,7 +186,7 @@ describe("episodic release", () => {
     await saveSession(later);
     await resumeCampaign();
     expect(container.querySelector("h1")?.textContent).toBe("To be continued");
-    expect(container.querySelector(".deployment-grid, .board, .journal-button")).toBeNull();
+    expect(container.querySelector(".deployment-grid, .board-grid, .journal-button")).toBeNull();
     expect(await loadSession()).toEqual(later);
   });
 });
@@ -202,14 +203,14 @@ describe("board actions", () => {
     expect(preview.objectives[0].progress).toBe(0);
     expect(preview.units.filter((u) => u.side === "enemy")).toHaveLength(0);
     await hoverTile(boardTile(3, 2));
-    expect(container.textContent).toContain("Opponents enter and declare their plans.");
+    expect(container.textContent).toContain("Opponents on the way: round 2.");
     await act(async () => boardTile(3, 2).click());
     const committed = (await loadSession())!.battle!;
     expect(committed.objectives[0].progress).toBe(1);
-    expect(committed.units.filter((u) => u.side === "enemy")).toHaveLength(2);
-    expect(committed.intents).toHaveLength(2);
+    expect(committed.incoming).toHaveLength(2);
+    expect(container.textContent).toContain("On the way");
     expect(container.querySelector(".mission-story")?.textContent).toContain(
-      "You can win with both officers still standing."
+      "An officer on or beside a marker stops your work there."
     );
     await click("End activation");
     await act(async () => boardTile(2, 2).click());

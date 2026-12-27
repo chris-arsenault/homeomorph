@@ -1,5 +1,6 @@
 import { choices, start } from "./progression";
-import { activation } from "./trials/plan";
+import { activation, playMission } from "./trials/plan";
+import { crossFerry, walkDepot } from "./trials/walk";
 import { describe, expect, it, vi } from "vitest";
 import { transition } from "./actions";
 import { pathTo, setTile } from "./board";
@@ -55,7 +56,9 @@ describe("deterministic commands", () => {
     const command = { type: "act", action: "strike", target: target.position } as const;
     const result = transition(battle, command, session.difficulty);
     expect(result.legal).toBe(true);
-    expect(result.state.units.find((unit) => unit.id === target.id)?.vitality).toBe(1);
+    expect(result.state.units.find((unit) => unit.id === target.id)?.vitality).toBe(
+      target.vitality - 3
+    );
     expect(result.state.units.find((unit) => unit.id === target.id)?.conditions).toEqual([]);
     setTile(battle, { x: 2, y: 2 }, "#");
     expect(transition(battle, command, session.difficulty).legal).toBe(false);
@@ -103,10 +106,11 @@ describe("intent and round boundaries", () => {
     expect(battleOf(resolved).units[0].vitality).toBe(hero.vitality);
   });
 
-  it("starts each scheduled upper passage closed and leaves the epilogue open", () => {
+  it("starts each scheduled upper passage closed", () => {
     encounters.forEach((encounterDefinition, index) => {
-      const battle = battleOf(encounter(index));
-      expect(battle.tiles[1][5]).toBe(encounterDefinition.shiftRound ? "#" : ".");
+      if (!encounterDefinition.shiftRound) return;
+      const { x, y } = encounterDefinition.passage;
+      expect(battleOf(encounter(index)).tiles[y][x]).toBe("#");
     });
   });
 
@@ -142,25 +146,36 @@ describe("intent and round boundaries", () => {
     expect(battleOf(session).tiles[4][5]).toBe("+");
   });
 
-  it("lets the crew hear Eni first without racing a timer", () => {
-    const session = dispatch(encounter(4), { type: "select", unitId: "mara" });
-    const battle = battleOf(session);
-    battle.units[0].position = { x: 10, y: 5 };
-    const visit = dispatch(session, {
-      type: "act",
-      action: "interact",
-      target: { x: 10, y: 6 },
-    }).battle!;
-    expect(visit.log.join(" ")).toContain("hold still");
-    expect(visit.objectives[2].progress).toBe(visit.objectives[2].needed);
-    expect(visit.objectives[0].progress).toBe(0);
-  });
   it("respects lock failure", () => {
     const session = encounter(6);
     const battle = battleOf(session);
     battle.pressure = 8;
     checkOutcome(battle, session.difficulty);
     expect(battle.outcome).toBe("lost");
+  });
+});
+
+describe("One Crossing", () => {
+  it("lets the crew hear Eni in any order and sends each family off with a worker", () => {
+    const session = dispatch(encounter(4), { type: "select", unitId: "mara" });
+    const battle = battleOf(session);
+    const [family, , eni] = battle.objectives;
+    battle.units[0].position = eni.position;
+    const visit = dispatch(session, { type: "act", action: "interact", target: eni.position });
+    expect(battleOf(visit).log.join(" ")).toContain("hold still");
+    expect(battleOf(visit).units[0].leading).toBe(false);
+    battle.units[0].position = family.position;
+    const led = dispatch(session, { type: "act", action: "interact", target: family.position });
+    expect(battleOf(led).units[0]).toMatchObject({ leading: true, movement: 2 });
+  });
+  it("sails without anyone who is late", () => {
+    let session = encounter(4);
+    battleOf(session).round = encounters[4].deadline;
+    for (const { id } of battleOf(session).units) {
+      session = dispatch(session, { type: "select", unitId: id });
+      session = dispatch(session, { type: "end" });
+    }
+    expect(battleOf(session).outcome).toBe("lost");
   });
 });
 
@@ -176,10 +191,8 @@ describe("campaign progression", () => {
     expect(
       battle.objectives.filter((task) => task.id.startsWith("anchor")).map((task) => task.needed)
     ).toEqual([1, 1, 1]);
-    expect(battle.objectives.find((task) => task.id === "passage")?.progress).toBe(1);
-    expect(battle.units.find((unit) => unit.template === "field-coordinator")?.surrendered).toBe(
-      true
-    );
+    const passage = battle.objectives.find((task) => task.id === "passage")!;
+    expect(passage.progress).toBe(passage.needed);
     expect(battle.outcome).toBe("playing");
   });
 
@@ -190,20 +203,20 @@ describe("campaign progression", () => {
   });
 
   it("validates every authored spawn and routes to every objective", () => {
-    for (let mission = 0; mission < 10; mission += 1) {
+    for (const [mission, { shiftRound, streets, passage }] of encounters.entries()) {
       const battle = battleOf(encounter(mission));
       for (const unit of battle.units)
         expect(battle.tiles[unit.position.y][unit.position.x]).not.toBe("#");
       const crew = battle.units[0];
       battle.units = [crew];
-      for (const objective of battle.objectives)
-        expect(pathTo(battle, crew, objective.position, 100)).not.toBeNull();
-      if (encounters[mission].shiftRound) {
-        setTile(battle, shiftPoint(battle), "#");
-        setTile(battle, { x: 5, y: 1 }, ".");
-        for (const objective of battle.objectives)
-          expect(pathTo(battle, crew, objective.position, 100)).not.toBeNull();
-      }
+      // The walks move their own streets, and their solvers prove every stop can be reached.
+      const reachable = () =>
+        battle.objectives.every((task) => pathTo(battle, crew, task.position, 100) !== null);
+      if (!streets) expect(reachable(), `Mission ${mission}`).toBe(true);
+      if (!shiftRound) continue;
+      setTile(battle, shiftPoint(battle), "#");
+      setTile(battle, passage, ".");
+      expect(reachable(), `Mission ${mission} after the Turn`).toBe(true);
     }
   });
 });
@@ -224,9 +237,11 @@ describe("authored campaign completion", () => {
     for (let mission = 0; mission < 10; mission += 1) {
       session = readUntil(session, (s) => s.stage === "briefing" && !s.reading);
       session = deploy(session);
-      for (let turn = 0; turn < 48 && battleOf(session).outcome === "playing"; turn += 1) {
+      if (mission === 4) session = crossFerry(session);
+      if (mission === 9) session = walkDepot(session);
+      for (let turn = 0; turn < 80 && battleOf(session).outcome === "playing"; turn += 1)
         session = parseSession(JSON.stringify(activation(session)));
-      }
+      session = parseSession(JSON.stringify(session));
       expect(battleOf(session).outcome, `Mission ${mission}`).toBe("won");
       session = readUntil(debrief(session), (s) => s.stage !== "debrief");
       expect(session.stage).toBe(mission < 9 ? "interlude" : "ending");
@@ -234,57 +249,28 @@ describe("authored campaign completion", () => {
     }
     expect(session.stage).toBe("ending");
     expect(session.completed).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
-  });
-
-  it.each(["mara", "iven", "sela", "tarn", "nera"])(
-    "completes the finale with %s omitted from deployment",
-    (omitted) => {
-      const roster = ["mara", "iven", "sela", "tarn", "nera"].filter((id) => id !== omitted);
-      let session = deploy({ ...newSession(), mission: 8, roster });
-      for (let turn = 0; turn < 48 && battleOf(session).outcome === "playing"; turn += 1)
-        session = activation(session, { fixedOrder: true });
-      expect(battleOf(session).outcome, battleOf(session).log.join("\n")).toBe("won");
-    }
-  );
-  it.each(Array.from({ length: 10 }, (_, index) => index))(
-    "mission %i can be completed through legal commands on Standard",
-    (mission) => {
-      let session = encounter(mission);
-      for (let turn = 0; turn < 48 && battleOf(session).outcome === "playing"; turn += 1)
-        session = activation(session, { fixedOrder: mission === 8 });
-      const battle = battleOf(session);
-      expect(
-        battle.outcome,
-        `Mission ${mission}, round ${battle.round}: ${battle.log.join("\n")}`
-      ).toBe("won");
-    }
-  );
+  }, 30_000);
 });
 
 describe("encounter routes", () => {
   it.each([1, 2, 3, 5, 6, 7])(
     "can complete the optional goal and still win mission %i",
     (mission) => {
-      let session = encounter(mission);
-      for (let turn = 0; turn < 48 && battleOf(session).outcome === "playing"; turn++)
-        session = activation(session, { optional: true });
-      const battle = battleOf(session);
+      const session = encounter(mission);
+      const { battle } = playMission(session, { player: "mixed", optional: true });
       const optional = battle.objectives.find((task) => task.optional)!;
       expect(optional.progress).toBe(optional.needed);
       expect(battle.outcome).toBe("won");
-      expect(debrief(session).story).toContain(optional.flag);
+      expect(debrief({ ...session, battle }).story).toContain(optional.flag);
     }
   );
 
-  it.each([6, 7, 8, 9])("supports all rosters with earned skills in mission %i", (mission) => {
+  it("lets any four workers finish the last walk", () => {
     const heroes = ["mara", "iven", "sela", "tarn", "nera"];
-    const completed = Array.from({ length: mission }, (_, i) => i);
     for (const omitted of heroes) {
       const roster = heroes.filter((id) => id !== omitted);
-      let session = deploy({ ...newSession(), mission, roster, completed });
-      for (let turn = 0; turn < 48 && battleOf(session).outcome === "playing"; turn++)
-        session = activation(session, { fightFirst: mission === 8 });
-      expect(battleOf(session).outcome, `omitted ${omitted}`).toBe("won");
+      const end = walkDepot(deploy({ ...newSession(), mission: 9, roster }));
+      expect(battleOf(end).outcome, `omitted ${omitted}`).toBe("won");
     }
   });
 });

@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 import type { RefObject } from "react";
-import { WIDTH, HEIGHT, pathTo, same } from "../../game/board";
+import { boardSize, pathTo, same } from "../../game/board";
 import type { Battle, Point, Unit } from "../../game/types";
 
 // Rewind restores a ready crew without an active actor. A regular activation
@@ -16,7 +16,8 @@ function committed(before: Battle, after: Battle) {
 function walk(before: Battle, old: Unit, end: Point) {
   const order = before.intents.find((plan) => plan.unitId === old.id);
   if (order && same(order.destination, end)) return order.path;
-  return pathTo(before, old, end, WIDTH * HEIGHT);
+  const { width, height } = boardSize(before);
+  return pathTo(before, old, end, width * height);
 }
 
 function travel(token: Element, before: Battle, old: Unit, end: Point, stride: number) {
@@ -58,9 +59,10 @@ function shiftFeedback(before: Battle, after: Battle, at: (point: Point) => Elem
   );
 }
 function animateChanges(board: HTMLElement, before: Battle, after: Battle) {
-  const at = ({ x, y }: Point) => board.children[y * WIDTH + x];
+  const { width } = boardSize(after);
+  const at = ({ x, y }: Point) => board.children[y * width + x];
   const animations: Animation[] = [];
-  const stride = board.getBoundingClientRect().width / WIDTH;
+  const stride = board.getBoundingClientRect().width / width;
   animateUnits(before, after, at, stride, animations);
   after.objectives.forEach((task, index) => {
     if (task.progress <= before.objectives[index].progress) return;

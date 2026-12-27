@@ -3,9 +3,8 @@
 ## Current playable build
 
 The offline campaign includes all ten sequences, [illustrations](art-prompts.md), animated
-miniatures, [music](music/README.md), conversations and a playable epilogue. Automated routes
-complete the campaign on Standard, each optional objective and all roster omissions after Nera
-joins. The [worksheet](design/difficulty.md) records encounter pressure.
+miniatures, [music](music/README.md), conversations and a playable epilogue. Automated players
+win every fight on all three difficulties and with every roster after Nera joins. The [worksheet](design/difficulty.md) records encounter pressure.
 
 The next playtest should ask unfamiliar players to predict an enemy response and an approaching
 shift, find an optional route and explain a consequence of their choices. Measure encounter length
@@ -14,7 +13,14 @@ target still need human validation.
 
 ## Production roadmap
 
-The next implementation work follows production risk, not story chronology.
+### Tactical redesign — playtest next
+
+The contested objectives, waves and both walk puzzles are built. Their automated
+[checks](design/difficulty.md#automated-checks) pass. People still need to judge whether the fights
+are fun and clear. Watch the pace of The Unreceived. Check that the larger boards in
+Receiving Light, A Safe Shape, The Last Tram and Homeomorph feel worth the extra walking.
+
+The Yarnomancy Gameplay cards still show board images of the earlier layouts.
 
 ### Proof of rules — implemented
 

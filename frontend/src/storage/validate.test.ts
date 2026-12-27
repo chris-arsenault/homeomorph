@@ -1,35 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { deploy, dispatch, newSession, rewind } from "../game/campaign";
+import { debrief, deploy, dispatch, newSession, rewind } from "../game/campaign";
+import type { Session } from "../game/types";
 import { eventCall, latestRadio, logText, radioParts } from "../game/radio";
 import { createUnit } from "../game/units";
 import { parseSession } from "./validate";
 
 describe("local save boundary", () => {
-  it("carries completed stops and help from the old escort into the truce", () => {
-    const old = deploy({
-      ...newSession(),
-      mission: 4,
-      completed: [0, 1, 2, 3],
-      story: ["passage=yes"],
-    });
-    const battle = old.battle!;
-    battle.units.push(createUnit("departure-auxiliary", "enemy-0", { x: 4, y: 3 }));
-    battle.objectives[0].progress = 1;
-    battle.objectives[1].needed = 3;
-    battle.objectives[1].progress = 2;
-    Object.assign(battle.objectives[3], { optional: true, progress: 1, flag: "mercy" });
-    const active = dispatch(old, { type: "select", unitId: "mara" });
-    const resumed = parseSession(
-      JSON.stringify({ ...active, version: 1, flags: ["open-passage"] })
-    );
-    expect(resumed.story).toEqual(["passage=yes", "iven=sails", "enemy=spared"]);
-    expect(resumed.battle!.units).toHaveLength(4);
-    expect(resumed.battle!.objectives.map((o) => o.progress)).toEqual([1, 0, 0, 1]);
-    expect(resumed.checkpoint).toBeNull();
-    expect(parseSession(JSON.stringify(resumed))).toEqual(resumed);
-    battle.outcome = "won";
-    expect(parseSession(JSON.stringify(old)).battle!.outcome).toBe("won");
-  });
   it("can resume an unfinished deployment selection", () => {
     const session = { ...newSession(), roster: ["mara", "iven", "sela"] };
     expect(parseSession(JSON.stringify(session))).toEqual(session);
@@ -63,6 +39,19 @@ describe("local save boundary", () => {
     session.battle.objectives = [];
     expect(() => parseSession(JSON.stringify(session))).toThrow("inconsistent");
   });
+  it("rejects anyone standing beyond the edge of a smaller board", () => {
+    const session = deploy(newSession());
+    session.battle!.units[0].position = { x: 13, y: 2 };
+    expect(() => parseSession(JSON.stringify(session))).toThrow("inconsistent");
+  });
+  it.each([1, 6, 7, 8])("restarts mission %i when it was saved on the smaller board", (mission) => {
+    const completed = Array.from({ length: mission }, (_, i) => i);
+    const session = deploy({ ...newSession(), mission, completed });
+    expect(parseSession(JSON.stringify(session))).toEqual(session);
+    session.battle!.tiles = session.battle!.tiles.slice(0, 9).map((row) => row.slice(0, 12));
+    const resumed = parseSession(JSON.stringify(session));
+    expect(resumed).toMatchObject({ stage: "briefing", mission, completed, battle: null });
+  });
   it("rejects impossible progression and skills belonging to another character", () => {
     expect(() => parseSession(JSON.stringify({ ...newSession(), mission: 8 }))).toThrow(
       "inconsistent"
@@ -70,6 +59,67 @@ describe("local save boundary", () => {
     expect(() =>
       parseSession(JSON.stringify({ ...newSession(), skills: { mara: ["iven-angle-found"] } }))
     ).toThrow("inconsistent");
+  });
+});
+
+/** Rewrite a current battle in the shape used before objectives became fights. */
+function earlierRules(session: Session) {
+  const saved = JSON.parse(JSON.stringify(session));
+  const { waveDelay, waveExtra, pressureLimit, ...difficulty } = saved.difficulty;
+  saved.difficulty = { ...difficulty, reinforcementDelay: 0, optionalRounds: 0 };
+  for (const battle of [saved.battle, saved.checkpoint].filter(Boolean)) {
+    delete battle.incoming;
+    delete battle.called;
+    delete battle.ground;
+    battle.reinforcementsArrived = false;
+    for (const task of battle.objectives)
+      for (const k of ["kind", "integrity", "failed"]) delete task[k];
+  }
+  expect([waveDelay, waveExtra, pressureLimit]).toEqual([0, 0, 8]);
+  return saved;
+}
+const midway = (mission: number, story: string[] = []) =>
+  deploy({
+    ...newSession(),
+    mission,
+    story,
+    completed: Array.from({ length: mission }, (_, i) => i),
+  });
+
+describe("saves from the earlier rules", () => {
+  it("returns an unfinished mission from the earlier rules to its briefing", () => {
+    const old = earlierRules(
+      dispatch(midway(5, ["passage=yes"]), { type: "select", unitId: "mara" })
+    );
+    const resumed = parseSession(JSON.stringify(old));
+    expect(resumed).toMatchObject({
+      stage: "briefing",
+      mission: 5,
+      battle: null,
+      checkpoint: null,
+    });
+    expect(resumed.completed).toEqual([0, 1, 2, 3, 4]);
+    expect(resumed.story).toEqual(["passage=yes"]);
+    expect(resumed.difficulty).toEqual(newSession().difficulty);
+    expect(parseSession(JSON.stringify(resumed))).toEqual(resumed);
+    expect(deploy(resumed).battle!.incoming).toEqual([]);
+  });
+  it("keeps a mission that was already won under the earlier rules", () => {
+    const won = midway(3);
+    won.battle!.outcome = "won";
+    const resumed = parseSession(JSON.stringify(earlierRules(won)));
+    expect(resumed.battle!.outcome).toBe("won");
+    expect(debrief(resumed).stage).toBe("debrief");
+  });
+  it("remembers pilots spared in the old escort", () => {
+    const old = midway(4, ["passage=yes"]);
+    const pilot = createUnit("departure-auxiliary", "enemy-0", { x: 4, y: 3 });
+    pilot.surrendered = true;
+    old.battle!.units.push(pilot);
+    const saved = { ...earlierRules(old), version: 1, flags: ["open-passage"] };
+    const resumed = parseSession(JSON.stringify(saved));
+    expect(resumed.story).toEqual(["passage=yes", "iven=sails", "enemy=spared"]);
+    expect(resumed.stage).toBe("briefing");
   });
 });
 
@@ -116,7 +166,7 @@ it("refreshes old task labels and rewinds the radio with the work", () => {
         .slice(0, 3)
         .map((part) => part.speaker)
   ).toEqual(["tarn", "iven", "tarn"]);
-  expect(loaded.battle!.intents).toHaveLength(2);
+  expect(loaded.battle!.incoming).toHaveLength(2);
   expect(loaded.battle!.objectives[0]).toMatchObject({
     name: "Brace the west rail",
     progress: 1,
@@ -127,7 +177,7 @@ it("refreshes old task labels and rewinds the radio with the work", () => {
     progress: 0,
   });
   expect(latestRadio(before.battle!)).toBeUndefined();
-  expect(before.battle!.units.filter((u) => u.side === "enemy")).toHaveLength(0);
+  expect(before.battle!.incoming).toHaveLength(0);
   expect(before.battle!.intents).toHaveLength(0);
 });
 
